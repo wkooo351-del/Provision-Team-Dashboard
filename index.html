@@ -146,6 +146,25 @@ body{background:var(--premium-bg)!important;font-family:Inter,"Segoe UI",Arial,s
 }
 @media(max-width:520px){#app-header .max-w-7xl{gap:6px!important;flex-wrap:wrap}#app-header .max-w-7xl:before{width:100%}#app-header .max-w-7xl>div:last-child{margin-left:auto}}
 
+
+/* Screenshot Mode: presentation-only styling; does not alter data or calculations. */
+#screenshot-mode-toggle{position:fixed;right:18px;bottom:18px;z-index:90;border:0;border-radius:999px;padding:11px 16px;background:#0b3970;color:#fff;font:800 12px/1.2 Inter,"Segoe UI",Arial,sans-serif;box-shadow:0 7px 22px #0b254755;cursor:pointer;display:none}
+#screenshot-mode-toggle:hover{background:#0879e9}
+body.screenshot-mode{background:#fff!important}
+body.screenshot-mode #premium-sidebar,body.screenshot-mode #app-header{display:none!important}
+body.screenshot-mode #app-main{margin:0!important;width:100%!important;max-width:none!important;padding:12px!important}
+body.screenshot-mode #app-main>.dashboard-section{max-width:none!important;width:100%!important;margin:0!important}
+body.screenshot-mode #app-main .overflow-x-auto,body.screenshot-mode #app-main .overflow-auto{overflow:visible!important}
+body.screenshot-mode #app-main table{width:100%!important;max-width:100%!important;table-layout:fixed!important;font-size:9px!important;border-collapse:collapse!important}
+body.screenshot-mode #app-main table th,body.screenshot-mode #app-main table td{font-size:9px!important;padding:4px 3px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;line-height:1.2!important}
+body.screenshot-mode #app-main table th{font-weight:900!important}
+body.screenshot-mode #app-main .rounded-2xl,body.screenshot-mode #app-main .rounded-xl{break-inside:avoid}
+body.screenshot-mode #app-main h1,body.screenshot-mode #app-main h2,body.screenshot-mode #app-main h3{max-width:100%}
+body.screenshot-mode #screenshot-mode-toggle{display:block;opacity:.22;right:8px;bottom:8px;padding:7px 10px;font-size:10px}
+body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screenshot-mode-toggle:focus{opacity:1}
+@media(max-width:700px){body.screenshot-mode #app-main{padding:6px!important}body.screenshot-mode #app-main table th,body.screenshot-mode #app-main table td{font-size:7px!important;padding:3px 2px!important}}
+@media print{#screenshot-mode-toggle{display:none!important}body.screenshot-mode #app-main{padding:0!important}body.screenshot-mode #app-main table th,body.screenshot-mode #app-main table td{font-size:8px!important}}
+
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
@@ -203,6 +222,8 @@ body{background:var(--premium-bg)!important;font-family:Inter,"Segoe UI",Arial,s
       </nav>
       <div class="side-bottom"><div class="online">● Connected</div>Supabase imported data<br>Provision Team Operations</div>
     </aside>
+
+    <button id="screenshot-mode-toggle" type="button" onclick="toggleScreenshotMode()" aria-pressed="false" title="Fit the current report for screenshots">📸 Screenshot Mode</button>
 
     <header id="app-header" class="hidden sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -1176,6 +1197,25 @@ body{background:var(--premium-bg)!important;font-family:Inter,"Segoe UI",Arial,s
             return '';
         }
 
+
+        function toggleScreenshotMode(forceState) {
+            const enabled = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('screenshot-mode');
+            document.body.classList.toggle('screenshot-mode', enabled);
+            const button = document.getElementById('screenshot-mode-toggle');
+            if (button) {
+                button.textContent = enabled ? '✕ Exit Screenshot Mode' : '📸 Screenshot Mode';
+                button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                button.title = enabled ? 'Exit screenshot layout (or press Esc)' : 'Fit the current report for screenshots';
+            }
+            // Recalculate responsive tables/charts after the available width changes.
+            requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        }
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && document.body.classList.contains('screenshot-mode')) {
+                toggleScreenshotMode(false);
+            }
+        });
 
         function premiumNavigate(sectionId, btn) {
             document.querySelectorAll('#premium-sidebar [data-premium-section]').forEach(el => el.classList.remove('active'));
@@ -5834,6 +5874,7 @@ body{background:var(--premium-bg)!important;font-family:Inter,"Segoe UI",Arial,s
         }
 
         async function dashboardLogout() {
+            toggleScreenshotMode(false);
             if (autoReloadTimerId) {
                 clearInterval(autoReloadTimerId);
                 autoReloadTimerId = null;
