@@ -698,6 +698,24 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     <div><h2 class="text-lg font-black text-slate-900">Import Excel Files</h2><p class="text-xs text-slate-500 mt-1">Select the latest source workbooks for dashboard update</p></div>
                     <span id="import-role-label" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black">Admin access</span>
                 </div>
+                <div id="manager-temp-password-panel" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-3">
+                    <div><h3 class="text-sm font-black text-indigo-950">Manager Temporary Password</h3><p class="text-xs text-indigo-800 mt-1">Admin only — update the existing Manager account. The Manager must change this temporary password at first login.</p></div>
+                    <form id="manager-temp-password-form" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <label class="block text-xs font-bold text-slate-700">Existing Manager email
+                            <input id="manager-temp-email" type="email" required autocomplete="off" placeholder="manager@example.com" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        </label>
+                        <label class="block text-xs font-bold text-slate-700">Temporary password
+                            <input id="manager-temp-password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        </label>
+                        <label class="block text-xs font-bold text-slate-700">Confirm temporary password
+                            <input id="manager-temp-confirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        </label>
+                        <div class="md:col-span-3 flex flex-wrap items-center gap-3">
+                            <button id="manager-temp-submit" type="submit" class="rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-black text-white hover:bg-indigo-800">Set Manager Temporary Password</button>
+                            <span id="manager-temp-status" class="text-xs font-bold text-slate-600" role="status"></span>
+                        </div>
+                    </form>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">YGN - 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">YGN monthly KPI and RMA Repair data</span><input id="import-ygn-file" data-import-kind="regional" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
                     <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">MDY - 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">MDY monthly KPI data</span><input id="import-mdy-file" data-import-kind="regional" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
@@ -1278,7 +1296,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
 
         function switchMasterTab(sectionId, btn) {
-            const canUseImportTab = dashboardActiveRole === 'admin' && dashboardHcScope === 'ALL';
+            const canUseImportTab = ['admin', 'manager'].includes(dashboardActiveRole) && dashboardHcScope === 'ALL';
             if (sectionId === 'section-import' && !canUseImportTab) return;
 
             document.querySelectorAll('.dashboard-section').forEach(el => el.classList.add('hidden'));
@@ -5370,7 +5388,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
         function canEditHcRegion(region) {
             const target = normalizeHcRegion(region);
-            if (dashboardActiveRole === 'admin' && dashboardHcScope === 'ALL') return true;
+            if (['admin', 'manager'].includes(dashboardActiveRole) && dashboardHcScope === 'ALL') return true;
             return dashboardActiveRole === 'hc_editor' && target !== 'ALL' && target === dashboardHcScope;
         }
 
@@ -5660,8 +5678,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         async function importSelectedFilesToSupabase() {
             const status = document.getElementById('import-upload-status');
             if (importUploadInProgress) return;
-            if (String(dashboardActiveRole || '').toLowerCase() !== 'admin' || String(dashboardHcScope || '').toUpperCase() !== 'ALL') {
-                if (status) status.textContent = 'Admin (ALL) account ဖြင့် Login ဝင်ပြီးမှ Import လုပ်နိုင်ပါမယ်။';
+            if (!['admin', 'manager'].includes(String(dashboardActiveRole || '').toLowerCase()) || String(dashboardHcScope || '').toUpperCase() !== 'ALL') {
+                if (status) status.textContent = 'Manager (ALL) သို့မဟုတ် Admin (ALL) account ဖြင့် Login ဝင်ပြီးမှ Import လုပ်နိုင်ပါမယ်။';
                 return;
             }
             const payloads = Object.values(pendingImportPayloads).filter(payload => (payload.sheets || []).some(sheet => sheet.rows && sheet.rows.length));
@@ -5825,7 +5843,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 .eq('user_id', user.id)
                 .single();
 
-            if (roleError || !roleRecord || !['admin', 'viewer', 'hc_editor'].includes(String(roleRecord.role || '').toLowerCase())) {
+            if (roleError || !roleRecord || !['admin', 'manager', 'viewer', 'hc_editor'].includes(String(roleRecord.role || '').toLowerCase())) {
                 await dashboardSupabase.auth.signOut();
                 dashboardActiveUserId = null;
                 dashboardAppStarted = false;
@@ -5837,33 +5855,36 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             if (roleRecord.must_change_password === true) {
                 dashboardActiveUserId = user.id;
                 dashboardActiveRole = role;
-                dashboardHcScope = role === 'admin' ? 'ALL' : normalizeHcRegion(roleRecord.hc_scope || '');
+                dashboardHcScope = ['admin', 'manager'].includes(role) ? 'ALL' : normalizeHcRegion(roleRecord.hc_scope || '');
                 showFirstLoginPasswordScreen();
                 return;
             }
             forcedPasswordChange = false;
             dashboardActiveUserId = user.id;
             dashboardActiveRole = role;
-            dashboardHcScope = role === 'admin' ? 'ALL' : normalizeHcRegion(roleRecord.hc_scope || '');
+            dashboardHcScope = ['admin', 'manager'].includes(role) ? 'ALL' : normalizeHcRegion(roleRecord.hc_scope || '');
             document.getElementById('user-role-badge').textContent = role;
             const importButton = document.getElementById('master-btn-import');
             const importSection = document.getElementById('section-import');
             const importLabel = document.getElementById('import-role-label');
-            if (role === 'admin') {
+            const canImport = ['admin', 'manager'].includes(role) && dashboardHcScope === 'ALL';
+            if (canImport) {
                 importButton.classList.remove('hidden');
-                importLabel.textContent = 'Admin access';
+                importLabel.textContent = role === 'admin' ? 'Admin access' : 'Manager access';
                 importLabel.className = 'px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black';
             } else {
                 importButton.classList.add('hidden');
                 importSection.classList.add('hidden');
             }
+            const managerAdminPanel = document.getElementById('manager-temp-password-panel');
+            if (managerAdminPanel) managerAdminPanel.classList.toggle('hidden', role !== 'admin');
 
             document.getElementById('login-overlay').classList.add('hidden');
             document.getElementById('app-header').classList.remove('hidden');
             document.getElementById('app-main').classList.remove('hidden');
             document.getElementById('premium-sidebar').classList.remove('hidden');
             const premiumImportNav = document.getElementById('premium-import-nav');
-            if (premiumImportNav) premiumImportNav.classList.toggle('hidden', role !== 'admin' || dashboardHcScope !== 'ALL');
+            if (premiumImportNav) premiumImportNav.classList.toggle('hidden', !['admin', 'manager'].includes(role) || dashboardHcScope !== 'ALL');
             premiumNavigate('overview', document.querySelector('#premium-sidebar [data-premium-section="overview"]'));
 
             if (!dashboardAppStarted) {
@@ -5939,6 +5960,47 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 }
             });
 
+            const managerTempForm = document.getElementById('manager-temp-password-form');
+            if (managerTempForm) managerTempForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const status = document.getElementById('manager-temp-status');
+                const button = document.getElementById('manager-temp-submit');
+                const email = document.getElementById('manager-temp-email').value.trim();
+                const password = document.getElementById('manager-temp-password').value;
+                const confirm = document.getElementById('manager-temp-confirm').value;
+                if (dashboardActiveRole !== 'admin' || dashboardHcScope !== 'ALL') {
+                    status.textContent = 'Only Admin (ALL) can set a Manager temporary password.';
+                    return;
+                }
+                if (password.length < 8 || password.length > 72) {
+                    status.textContent = 'Password must be 8 to 72 characters.';
+                    return;
+                }
+                if (password !== confirm) {
+                    status.textContent = 'Temporary passwords do not match.';
+                    return;
+                }
+                button.disabled = true;
+                button.textContent = 'Updating...';
+                status.textContent = 'Updating the existing Manager account...';
+                try {
+                    const { data, error } = await dashboardSupabase.functions.invoke('admin-set-manager-temp-password', {
+                        body: { email, password }
+                    });
+                    if (error) throw error;
+                    if (!data || data.success !== true) throw new Error(data?.error || 'Could not update Manager account.');
+                    status.textContent = data.message || 'Manager temporary password set successfully.';
+                    document.getElementById('manager-temp-password').value = '';
+                    document.getElementById('manager-temp-confirm').value = '';
+                } catch (error) {
+                    console.error('Manager temporary password update failed:', error);
+                    status.textContent = `Failed: ${String(error?.message || error)}`;
+                } finally {
+                    button.disabled = false;
+                    button.textContent = 'Set Manager Temporary Password';
+                }
+            });
+
             document.getElementById('password-reset-form').addEventListener('submit', async (event) => {
                 event.preventDefault();
                 const password = document.getElementById('new-password').value;
@@ -5966,13 +6028,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     return;
                 }
                 if (forcedPasswordChange) {
-                    const { data: securityRecord, error: securityError } = await dashboardSupabase
-                        .from('dashboard_users')
-                        .select('must_change_password')
-                        .eq('user_id', dashboardActiveUserId)
-                        .single();
-                    if (securityError || securityRecord?.must_change_password !== false) {
-                        message.textContent = 'Password changed, but the first-login security check is not complete. Please contact an Admin.';
+                    const { error: securityError } = await dashboardSupabase.rpc('complete_first_login_password_change');
+                    if (securityError) {
+                        message.textContent = 'Password changed, but the first-login security check could not be completed. Please ask an Admin to apply the Manager security SQL.';
                         message.className = 'rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700';
                         return;
                     }
