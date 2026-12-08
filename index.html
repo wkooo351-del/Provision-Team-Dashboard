@@ -4134,16 +4134,16 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 let hasValidMac = isValidRegionalMac(mac);
 
                 if (!dateMap[dt]) {
-                    dateMap[dt] = { cleaning: 0, default: 0, terminal: 0, dbm: 0, infra: 0, rma: 0, others: 0 };
+                    dateMap[dt] = { cleaning: 0, default: 0, terminal: 0, infra: 0, rma: 0, qc: 0, others: 0 };
                 }
 
                 let category = '';
                 if (jd.includes('clean')) category = 'cleaning';
                 else if (jd.includes('default')) category = 'default';
                 else if (jd === 'run' || jd.includes('terminal') || jd.includes('term') || jd === 'use' || jd.includes('reprovision')) category = 'terminal';
-                else if (jd.includes('dbm')) category = 'dbm';
                 else if (jd.includes('infra')) category = 'infra';
                 else if (jd.includes('rma') || jd.includes('repair')) category = 'rma';
+                else if (jd.includes('dbm') || jd.includes('speed test') || jd.includes('speedtest') || jd.includes('lan port') || jd.includes('lan-port') || jd.includes('lan test')) category = 'qc';
                 else if (jd) category = 'others';
 
                 if (category && (category === 'cleaning' || hasValidMac || qty > 0)) {
@@ -4174,107 +4174,155 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const container = document.getElementById('regional-kpi-container');
             if (!container) return;
             const categories = [
-                { key: 'cleaning', label: 'Cleaning' }, { key: 'default', label: 'Default' },
-                { key: 'terminal', label: 'Terminal' }, { key: 'dbm', label: 'DBM' },
-                { key: 'infra', label: 'Infra' }, { key: 'rma', label: 'RMA' }, { key: 'others', label: 'Others' }
+                { key: 'cleaning', label: 'Cleaning', head: 'bg-sky-100 text-sky-900' },
+                { key: 'default', label: 'Default', head: 'bg-violet-100 text-violet-900' },
+                { key: 'terminal', label: 'Terminal', head: 'bg-amber-100 text-amber-900' },
+                { key: 'infra', label: 'Infra', head: 'bg-cyan-100 text-cyan-900' },
+                { key: 'rma', label: 'RMA', head: 'bg-rose-100 text-rose-900' },
+                { key: 'qc', label: 'QC', head: 'bg-indigo-100 text-indigo-900' },
+                { key: 'others', label: 'Other JD', head: 'bg-slate-200 text-slate-900' }
             ];
             const regions = ['ENUO', 'HGAO', 'MYFO'];
-            const regionNames = { ENUO: 'ENUO', HGAO: 'HGAO', MYFO: 'MYFO' };
             const empty = () => Object.fromEntries(categories.map(c => [c.key, 0]));
             const perRegion = {};
             const monthSet = new Set();
             for (const r of regions) {
-                const rows = await getRegionalSheetRows(r === 'MYFO' ? 'MYFO' : r);
-                rows.forEach(row => { const d=parseLocalDate(getVal(row,['Date'],0)); const m=d?formatMonthKeyFromDate(d):''; if(m) monthSet.add(m); });
+                const rows = await getRegionalSheetRows(r);
+                rows.forEach(row => {
+                    const d = parseLocalDate(getVal(row, ['Date'], 0));
+                    const m = d ? formatMonthKeyFromDate(d) : '';
+                    if (m) monthSet.add(m);
+                });
                 perRegion[r] = await extractRegionalMetrics(r, []);
             }
-            const sortedMonths = Array.from(monthSet).sort((a,b)=>{
-                const [ma,ya]=a.split("'"); const [mb,yb]=b.split("'");
-                return (`20${ya}-${String(MONTH_SHORT_NAMES.indexOf(ma)+1).padStart(2,'0')}`).localeCompare(`20${yb}-${String(MONTH_SHORT_NAMES.indexOf(mb)+1).padStart(2,'0')}`);
+
+            const sortedMonths = Array.from(monthSet).sort((a, b) => {
+                const [ma, ya] = a.split("'");
+                const [mb, yb] = b.split("'");
+                return (`20${ya}-${String(MONTH_SHORT_NAMES.indexOf(ma) + 1).padStart(2, '0')}`).localeCompare(`20${yb}-${String(MONTH_SHORT_NAMES.indexOf(mb) + 1).padStart(2, '0')}`);
             });
             availableRegionalMonths = sortedMonths;
             selectedRegionalMonths = selectedRegionalMonths.filter(m => availableRegionalMonths.includes(m));
             renderMonthCheckboxList('regional');
             updateRegionalModeButtonsUI();
 
-            let dates = new Set();
-            Object.values(perRegion).forEach(map=>Object.keys(map).forEach(d=>dates.add(d)));
-            // Match 1 HC KPI: date options are derived from real rows in the selected month(s)
-            // and remain the same in Daily and Monthly modes.
+            const dates = new Set();
+            Object.values(perRegion).forEach(map => Object.keys(map).forEach(d => dates.add(d)));
             availableRegionalDates = Array.from(dates).sort();
             selectedRegionalDates = selectedRegionalDates.filter(d => availableRegionalDates.includes(d)).sort();
             if (pendingDateSelections.regional === null) {
                 renderDateCheckboxList('regional', availableRegionalDates, selectedRegionalDates, 'All Dates');
             }
-            let sortedDates = availableRegionalDates.filter(d =>
-                selectedRegionalDates.length === 0 || selectedRegionalDates.includes(d)
-            );
-            const totalsByRegion={};
-            regions.forEach(r=>totalsByRegion[r]=empty());
-            const combined={};
-            sortedDates.forEach(d=>{
-                combined[d]=empty();
-                regions.forEach(r=>categories.forEach(c=>{
-                    const v=Number((perRegion[r][d]||empty())[c.key])||0;
-                    combined[d][c.key]+=v; totalsByRegion[r][c.key]+=v;
-                }));
-            });
-            const activeMap=activeRegionalTab==='ALL'?combined:(perRegion[activeRegionalTab]||{});
-            const displayRegions=activeRegionalTab==='ALL'?regions:[activeRegionalTab];
-            const regionTotals={};
-            displayRegions.forEach(r=>{
-                regionTotals[r]=empty();
-                sortedDates.forEach(d=>categories.forEach(c=>regionTotals[r][c.key]+=Number((perRegion[r][d]||empty())[c.key])||0));
-            });
-            const grand=empty(); categories.forEach(c=>displayRegions.forEach(r=>grand[c.key]+=regionTotals[r][c.key]));
-            const totalCount=categories.reduce((a,c)=>a+grand[c.key],0);
-            const hcTotalByRegion = Object.fromEntries(displayRegions.map(r => [r, sortedDates.reduce((sum,d)=>sum+categories.reduce((z,c)=>z+(Number(regionalHcInputs[`${r}_${d}_${c.key}`])||0),0),0)]));
-            const totalHc=displayRegions.reduce((sum,r)=>sum+(hcTotalByRegion[r]||0),0);
-            const overallKpi=totalHc>0?Math.round(totalCount/totalHc):0;
-            const badge=activeRegionalTab==='ALL'?'bg-indigo-700':activeRegionalTab==='ENUO'?'bg-blue-600':activeRegionalTab==='HGAO'?'bg-amber-500':'bg-emerald-600';
-            let regionCards='';
-            regions.forEach(r=>{
-                const n=categories.reduce((a,c)=>a+totalsByRegion[r][c.key],0);
-                const color=r==='ENUO'?'blue':r==='HGAO'?'amber':'emerald';
-                const maxCategory=Math.max(1,...categories.map(c=>totalsByRegion[r][c.key]));
-                const categoryBars=categories.map(c=>{
-                    const qty=totalsByRegion[r][c.key]||0;
-                    const pct=Math.round((qty/maxCategory)*100);
-                    return `<div class="grid grid-cols-[66px_1fr_42px] items-center gap-2 text-[10px] font-bold"><span class="text-slate-600">${c.label}</span><div class="h-2.5 rounded-full bg-slate-100 border border-slate-200 overflow-hidden"><div class="h-full rounded-full bg-${color}-500" style="width:${pct}%"></div></div><span class="text-right text-slate-800 tabular-nums">${qty.toLocaleString()}</span></div>`;
-                }).join('');
-                regionCards+=`<div class="bg-white rounded-xl border border-slate-300 p-4 shadow-sm space-y-3"><div class="flex items-center justify-between border-b border-slate-200 pb-2"><div class="text-sm font-black text-${color}-700">${regionNames[r]}</div><div class="text-lg font-black text-slate-900">${n.toLocaleString()} <span class="text-[10px] text-slate-500">QTY</span></div></div><div class="space-y-2">${categoryBars}</div></div>`;
-            });
-            let rowsHtml='';
-            const allRegionMode = activeRegionalTab === 'ALL';
-            const tableColCount = allRegionMode ? 6 : 5;
-            if(!sortedDates.length){ rowsHtml=`<tr><td colspan="${tableColCount}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`; }
-            else sortedDates.forEach(d=>{
-                categories.forEach((c, categoryIndex)=>{
-                    const value=Number((activeMap[d]||empty())[c.key])||0;
-                    const regionalHcs = Object.fromEntries(regions.map(r=>[r, Number(regionalHcInputs[`${r}_${d}_${c.key}`])||0]));
-                    const hc = allRegionMode ? regions.reduce((sum,r)=>sum+regionalHcs[r],0) : (regionalHcs[activeRegionalTab]||0);
-                    const kpi=hc>0?Math.round(value/hc):0;
-                    const hcCell = allRegionMode
-                        ? `<div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-bold"><span class="text-blue-700">ENUO ${regionalHcs.ENUO}</span><span class="text-amber-700">HGAO ${regionalHcs.HGAO}</span><span class="text-emerald-700">MYFO ${regionalHcs.MYFO}</span></div>`
-                        : `<select ${canEditHcRegion(activeRegionalTab) ? '' : 'disabled'} onchange="handleHcChange('${activeRegionalTab}','${d}','${c.key}',this.value)" class="w-16 p-1 rounded border border-slate-300 bg-white text-center font-bold">${[0,.5,1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<option value="${v}" ${v===hc?'selected':''}>${v}</option>`).join('')}</select>`;
-                    const dateCell = categoryIndex === 0 ? `<td rowspan="${categories.length}" class="p-2 font-black text-slate-800 whitespace-nowrap align-middle bg-slate-50 border border-slate-300">${d}</td>` : '';
-                    rowsHtml+=`<tr class="border-b border-slate-300 hover:bg-blue-50/60 font-bold">${dateCell}<td class="p-2 font-black text-slate-800 border border-slate-300">${c.label}</td><td class="p-2 text-right font-black border border-slate-300">${value.toLocaleString()}</td><td class="p-2 text-center border border-slate-300">${hcCell}</td>${allRegionMode?`<td class="p-2 text-center font-black text-amber-800 border border-slate-300">${hc.toLocaleString()}</td>`:''}<td class="p-2 text-right font-black text-indigo-700 border border-slate-300">${kpi}</td></tr>`;
+            const sortedDates = availableRegionalDates.filter(d => selectedRegionalDates.length === 0 || selectedRegionalDates.includes(d));
+            const displayRegions = activeRegionalTab === 'ALL' ? regions : [activeRegionalTab];
+            const isAll = activeRegionalTab === 'ALL';
+            const hcFor = (region, date) => {
+                const dailyKey = `${region}_${date}_daily`;
+                if (Object.prototype.hasOwnProperty.call(regionalHcInputs, dailyKey)) return Number(regionalHcInputs[dailyKey]) || 0;
+                // Backward compatibility with older per-category HC entries: use the first populated value once.
+                for (const oldCategory of ['cleaning', 'default', 'terminal', 'dbm', 'infra', 'rma', 'others']) {
+                    const oldValue = regionalHcInputs[`${region}_${date}_${oldCategory}`];
+                    if (oldValue !== undefined && oldValue !== null && oldValue !== '') return Number(oldValue) || 0;
+                }
+                return 0;
+            };
+            const hcTotalByRegion = Object.fromEntries(regions.map(r => [r, sortedDates.reduce((sum, d) => sum + hcFor(r, d), 0)]));
+            const totalHc = displayRegions.reduce((sum, r) => sum + hcTotalByRegion[r], 0);
+            const totalsByRegion = Object.fromEntries(regions.map(r => [r, empty()]));
+            const totalByDate = {};
+            const grand = empty();
+            displayRegions.forEach(r => sortedDates.forEach(d => categories.forEach(c => {
+                const value = Number((perRegion[r][d] || empty())[c.key]) || 0;
+                totalsByRegion[r][c.key] += value;
+                grand[c.key] += value;
+                totalByDate[d] = (totalByDate[d] || 0) + value;
+            })));
+            const totalCount = categories.reduce((sum, c) => sum + grand[c.key], 0);
+            const overallKpi = totalHc > 0 ? Math.round(totalCount / totalHc) : 0;
+            const badge = isAll ? 'bg-indigo-700' : activeRegionalTab === 'ENUO' ? 'bg-blue-600' : activeRegionalTab === 'HGAO' ? 'bg-amber-500' : 'bg-emerald-600';
+            const fmt = value => (Number(value) || 0).toLocaleString();
+            const hcOptions = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+            const header = `<thead><tr>
+                <th class="p-2 text-left bg-slate-800 text-white border border-slate-500">Region</th>
+                <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Date</th>
+                ${categories.map(c => `<th class="p-2 text-center font-black ${c.head} border border-slate-400">${c.label}</th>`).join('')}
+                <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Total</th>
+                <th class="p-2 text-center bg-amber-100 text-amber-900 border border-amber-300">Daily HC</th>
+                <th class="p-2 text-center bg-blue-100 text-blue-900 border border-blue-300">1 HC KPI</th>
+                <th class="p-2 text-center bg-emerald-100 text-emerald-900 border border-emerald-300">MEET KPI</th>
+            </tr></thead>`;
+            let rowsHtml = '';
+            if (!sortedDates.length) {
+                rowsHtml = `<tr><td colspan="${categories.length + 7}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`;
+            } else {
+                displayRegions.forEach(region => {
+                    const regionColor = region === 'ENUO' ? 'bg-blue-50 text-blue-900' : region === 'HGAO' ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900';
+                    let regionQtyTotal = 0;
+                    let regionHcTotal = 0;
+                    const regionCategoryTotals = empty();
+                    const regionDates = sortedDates.filter(d => Object.prototype.hasOwnProperty.call(perRegion[region] || {}, d));
+                    regionDates.forEach((d, index) => {
+                        const values = perRegion[region][d] || empty();
+                        const qty = categories.reduce((sum, c) => sum + (Number(values[c.key]) || 0), 0);
+                        const hc = hcFor(region, d);
+                        const kpi = hc > 0 ? Math.round(qty / hc) : 0;
+                        regionQtyTotal += qty;
+                        regionHcTotal += hc;
+                        categories.forEach(c => regionCategoryTotals[c.key] += Number(values[c.key]) || 0);
+                        const hcCell = isAll
+                            ? `<span class="inline-flex min-w-[52px] justify-center rounded-md border border-amber-300 bg-amber-50 px-2 py-1 font-black text-amber-900">${fmt(hc)}</span>`
+                            : `<select ${canEditHcRegion(region) ? '' : 'disabled'} onchange="handleHcChange('${region}','${d}','daily',this.value)" class="w-[68px] p-1.5 rounded-md border border-amber-300 bg-white text-center font-black text-amber-900 shadow-sm">${hcOptions.map(v => `<option value="${v}" ${v === hc ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+                        const meet = hc > 0 && kpi >= 50;
+                        rowsHtml += `<tr class="hover:bg-slate-50 font-bold">
+                            ${index === 0 ? `<td rowspan="${regionDates.length}" class="p-2 text-center align-middle ${regionColor} border border-slate-300 font-black">${region}</td>` : ''}
+                            <td class="p-2 text-center whitespace-nowrap border border-slate-300 text-slate-800">${d}</td>
+                            ${categories.map(c => `<td class="p-2 text-center border border-slate-300 ${c.key === 'qc' ? 'bg-indigo-50/40' : ''}">${fmt(values[c.key])}</td>`).join('')}
+                            <td class="p-2 text-center border border-slate-300 bg-slate-50 font-black">${fmt(qty)}</td>
+                            <td class="p-1.5 text-center border border-slate-300 bg-amber-50/40">${hcCell}</td>
+                            <td class="p-2 text-center border border-slate-300 bg-blue-50/40 text-blue-900">${fmt(kpi)}</td>
+                            <td class="p-2 text-center border border-slate-300"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${meet ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${meet ? 'YES' : 'NO'}</span></td>
+                        </tr>`;
+                    });
+                    const totalKpi = regionHcTotal > 0 ? Math.round(regionQtyTotal / regionHcTotal) : 0;
+                    const totalMeet = regionHcTotal > 0 && totalKpi >= 50;
+                    rowsHtml += `<tr class="bg-slate-100 border-y-2 border-slate-400 font-black">
+                        <td class="p-2 text-center border border-slate-300 ${regionColor}" colspan="2">${region} TOTAL</td>
+                        ${categories.map(c => `<td class="p-2 text-center border border-slate-300">${fmt(regionCategoryTotals[c.key])}</td>`).join('')}
+                        <td class="p-2 text-center border border-slate-300">${fmt(regionQtyTotal)}</td>
+                        <td class="p-2 text-center border border-slate-300 bg-amber-50 text-amber-900">${fmt(regionHcTotal)}</td>
+                        <td class="p-2 text-center border border-slate-300 bg-blue-50 text-blue-900">${fmt(totalKpi)}</td>
+                        <td class="p-2 text-center border border-slate-300"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${totalMeet ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${totalMeet ? 'YES' : 'NO'}</span></td>
+                    </tr>`;
                 });
-            });
-            const totalCategoryRows=categories.map(c=>`<tr class="border-b border-slate-300"><td class="p-2 font-black border border-slate-300">${c.label}</td><td class="p-2 text-right font-black border border-slate-300">${grand[c.key].toLocaleString()}</td></tr>`).join('');
-            const regionalTotalHc = totalHc;
-            const regionalTotalKpi = regionalTotalHc > 0 ? Math.round(totalCount / regionalTotalHc) : 0;
-            const hcTotalCell = allRegionMode
-                ? `<div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px]"><span class="text-blue-800">ENUO ${hcTotalByRegion.ENUO||0}</span><span class="text-amber-800">HGAO ${hcTotalByRegion.HGAO||0}</span><span class="text-emerald-800">MYFO ${hcTotalByRegion.MYFO||0}</span></div>`
-                : `${regionalTotalHc.toLocaleString()}`;
-            const regionalTotalRow = `<tr class="bg-indigo-50 border-t-2 border-indigo-400 text-slate-900 font-black"><td class="p-2 border border-slate-300" colspan="2">TOTAL</td><td class="p-2 text-right border border-slate-300">${totalCount.toLocaleString()}</td><td class="p-2 text-center border border-slate-300">${hcTotalCell}</td>${allRegionMode?`<td class="p-2 text-center text-amber-800 border border-slate-300">${regionalTotalHc.toLocaleString()}</td>`:''}<td class="p-2 text-right text-indigo-800 border border-slate-300">${regionalTotalKpi.toLocaleString()}</td></tr>`;
-            const comparison=activeRegionalTab==='ALL'?`<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-black text-slate-800">Region Comparison</h3><div class="flex flex-wrap gap-2 text-[10px] font-black"><span class="rounded-full bg-blue-50 text-blue-800 px-2.5 py-1">ENUO</span><span class="rounded-full bg-amber-50 text-amber-800 px-2.5 py-1">HGAO</span><span class="rounded-full bg-emerald-50 text-emerald-800 px-2.5 py-1">MYFO</span></div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${regionCards}</div></div>`:'';
-            container.innerHTML=`<div class="space-y-4">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3"><div class="bg-white p-4 rounded-xl border-t-4 border-indigo-600 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL QTY</div><div class="text-2xl font-black text-indigo-800">${totalCount.toLocaleString()}</div></div><div class="bg-white p-4 rounded-xl border-t-4 border-amber-500 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL HC</div><div class="text-2xl font-black text-amber-800">${totalHc.toLocaleString()}</div></div><div class="bg-white p-4 rounded-xl border-t-4 border-emerald-500 shadow-sm"><div class="text-xs font-bold text-slate-500">OVERALL KPI</div><div class="text-2xl font-black text-emerald-800">${overallKpi.toLocaleString()}</div></div></div>
-                ${comparison}
-                <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><span class="px-3 py-2 rounded-lg text-xs font-black text-white ${badge}">${activeRegionalTab==='ALL'?'ALL REGION':activeRegionalTab} KPI BREAKDOWN</span><span class="text-xs text-slate-500">Daily category breakdown · Regional HC auto total · No horizontal scrolling</span></div>
-                <div class="overflow-hidden rounded-xl border border-slate-200"><table class="w-full table-fixed text-[10px] sm:text-xs border-collapse border border-slate-300"><thead class="bg-slate-800 text-white"><tr><th class="p-2 text-left w-[17%] border border-slate-500">Date</th><th class="p-2 text-left w-[15%] border border-slate-500">Category</th><th class="p-2 text-right w-[13%] border border-slate-500">Total QTY</th><th class="p-2 text-center ${allRegionMode?'w-[31%]':'w-[20%]'} border border-slate-500">${allRegionMode?'Regional HC (ENUO / HGAO / MYFO)':'HC'}</th>${allRegionMode?'<th class="p-2 text-center w-[12%] border border-slate-500">Total HC</th>':''}<th class="p-2 text-right border border-slate-500">KPI</th></tr></thead><tbody>${rowsHtml}${sortedDates.length ? regionalTotalRow : ''}</tbody></table></div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="rounded-xl border border-slate-200 p-3"><h3 class="text-sm font-black mb-2">Category Summary</h3><table class="w-full text-xs"><thead><tr class="text-slate-500"><th class="p-2 text-left">Category</th><th class="p-2 text-right">Total</th></tr></thead><tbody>${totalCategoryRows}</tbody></table></div><div class="rounded-xl border border-slate-200 p-3"><h3 class="text-sm font-black mb-2">Overall Summary</h3><div class="text-3xl font-black text-indigo-800">${totalCount.toLocaleString()}</div><div class="text-xs text-slate-500">Combined JD quantity for selected region and date range</div><div class="mt-3 text-xs font-bold text-slate-600">${sortedDates.length} date(s) · ${activeRegionalMode==='monthly'?'Monthly':'Daily'} view</div></div></div></div></div>`;
+                if (isAll) {
+                    const grandKpi = totalHc > 0 ? Math.round(totalCount / totalHc) : 0;
+                    const grandMeet = totalHc > 0 && grandKpi >= 50;
+                    rowsHtml += `<tr class="bg-slate-900 text-white font-black">
+                        <td class="p-2 text-center border border-slate-600" colspan="2">GRAND TOTAL</td>
+                        ${categories.map(c => `<td class="p-2 text-center border border-slate-600">${fmt(grand[c.key])}</td>`).join('')}
+                        <td class="p-2 text-center border border-slate-600">${fmt(totalCount)}</td>
+                        <td class="p-2 text-center border border-slate-600 text-amber-200">${fmt(totalHc)}</td>
+                        <td class="p-2 text-center border border-slate-600 text-blue-200">${fmt(grandKpi)}</td>
+                        <td class="p-2 text-center border border-slate-600"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${grandMeet ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${grandMeet ? 'YES' : 'NO'}</span></td>
+                    </tr>`;
+                }
+            }
+            const summaryRows = categories.map(c => `<tr><td class="p-2 border border-slate-200 font-bold">${c.label}</td><td class="p-2 text-right border border-slate-200 font-black">${fmt(grand[c.key])}</td></tr>`).join('');
+            container.innerHTML = `<div class="space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-indigo-600 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL QTY</div><div class="text-2xl font-black text-indigo-800">${fmt(totalCount)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-amber-500 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL HC</div><div class="text-2xl font-black text-amber-800">${fmt(totalHc)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-emerald-500 shadow-sm"><div class="text-xs font-bold text-slate-500">OVERALL KPI</div><div class="text-2xl font-black text-emerald-800">${fmt(overallKpi)}</div></div>
+                </div>
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2"><span class="px-3 py-2 rounded-lg text-xs font-black text-white ${badge}">${isAll ? 'ALL REGION' : activeRegionalTab} KPI BREAKDOWN</span><span class="text-xs text-slate-500">Date selection is controlled by the filter above · HC totals are calculated automatically</span></div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-[1180px] w-full text-[10px] sm:text-xs border-collapse">${header}<tbody>${rowsHtml}</tbody></table></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><h3 class="text-sm font-black mb-2">Category Summary</h3><table class="w-full text-xs"><tbody>${summaryRows}</tbody></table></div>
+                    <div class="rounded-xl border border-slate-200 bg-white p-3"><h3 class="text-sm font-black mb-2">Overall Summary</h3><div class="text-3xl font-black text-indigo-800">${fmt(totalCount)}</div><div class="text-xs text-slate-500">Combined JD quantity for selected region and date range</div><div class="mt-3 text-xs font-bold text-slate-600">${sortedDates.length} date(s) · ${activeRegionalMode === 'monthly' ? 'Monthly' : 'Daily'} view</div></div>
+                </div>
+            </div>`;
         }
 
         function renderInboundWeek(weekKey, btn) {
