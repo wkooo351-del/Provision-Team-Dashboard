@@ -720,24 +720,6 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     <div><h2 class="text-lg font-black text-slate-900">Import Excel Files</h2><p class="text-xs text-slate-500 mt-1">Select the latest source workbooks for dashboard update</p></div>
                     <span id="import-role-label" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black">Admin access</span>
                 </div>
-                <div id="manager-temp-password-panel" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-3">
-                    <div><h3 class="text-sm font-black text-indigo-950">Manager Temporary Password</h3><p class="text-xs text-indigo-800 mt-1">Admin only — update the existing Manager account. The Manager must change this temporary password at first login.</p></div>
-                    <form id="manager-temp-password-form" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <label class="block text-xs font-bold text-slate-700">Existing Manager email
-                            <input id="manager-temp-email" type="email" required autocomplete="off" placeholder="manager@example.com" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        </label>
-                        <label class="block text-xs font-bold text-slate-700">Temporary password
-                            <input id="manager-temp-password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        </label>
-                        <label class="block text-xs font-bold text-slate-700">Confirm temporary password
-                            <input id="manager-temp-confirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter password" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        </label>
-                        <div class="md:col-span-3 flex flex-wrap items-center gap-3">
-                            <button id="manager-temp-submit" type="submit" class="rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-black text-white hover:bg-indigo-800">Set Manager Temporary Password</button>
-                            <span id="manager-temp-status" class="text-xs font-bold text-slate-600" role="status"></span>
-                        </div>
-                    </form>
-                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">YGN - 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">YGN monthly KPI and RMA Repair data</span><input id="import-ygn-file" data-import-kind="regional" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
                     <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">MDY - 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">MDY monthly KPI data</span><input id="import-mdy-file" data-import-kind="regional" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
@@ -882,6 +864,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         let availableRegionalDates = [];
         let regionalRawRowsCache = { ENUO: null, HGAO: null, MYFO: null };
         let regionalHcInputs = JSON.parse(localStorage.getItem('regionalHcInputs') || '{}');
+        let regionalLeaveInputs = JSON.parse(localStorage.getItem('regionalLeaveInputs') || '{}');
         let inboundDailyHcInputs = JSON.parse(localStorage.getItem('inboundDailyHcInputs') || '{}');
 
         let activeQcTestRegion = 'ALL';
@@ -1539,8 +1522,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             return rows.filter(row => {
                 const date = parseLocalDate(getVal(row, ['Date'], 0));
                 const name = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim().toLowerCase();
-                const jd = normalizeJdKey(getVal(row, ['Daily JD', 'Daily (JD)', 'JD', 'Daily'], 4));
-                const qty = String(getVal(row, ['QTY', 'Qty', 'Quantity', 'KPI', 'Total'], 3) || '').trim();
+                const jd = normalizeJdKey(getVal(row, ['Daily JD', 'Daily (JD)', 'JD', 'Daily'], 3));
+                const qty = String(getVal(row, ['QTY', 'Qty', 'Quantity', 'KPI', 'Total'], 4) || '').trim();
                 const mac = String(getVal(row, ['MAC', 'Mac Address'], 5) || '').trim().toLowerCase();
                 const key = [date, name, jd, qty, mac].join('|');
                 if (seen.has(key)) return false;
@@ -1636,10 +1619,10 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 let colFMac = String(getVal(row, ['MAC', 'Mac Address'], 5) || '').trim();
                 let hasValidMac = isValidRegionalMac(colFMac);
 
-                let colEDailyJd = String(getVal(row, ['Daily JD', 'Daily (JD)', 'JD', 'Daily'], 4) || '').trim();
+                let colEDailyJd = String(getVal(row, ['Daily JD', 'Daily (JD)', 'JD', 'Daily'], 3) || '').trim();
                 let normE = normalizeJdKey(colEDailyJd);
 
-                let qtyHeaderVal = parseFloat(getVal(row, ['QTY', 'Qty', 'Quantity', 'KPI', 'Total'], 3));
+                let qtyHeaderVal = parseFloat(getVal(row, ['QTY', 'Qty', 'Quantity', 'KPI', 'Total'], 4));
                 let hasQtyHeader = !isNaN(qtyHeaderVal) && qtyHeaderVal > 0;
 
                 let taskLabel = "";
@@ -2321,8 +2304,38 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     code: cls.code,
                     status: cls.status,
                     badgeClass: cls.badgeClass,
-                    textClass: cls.textClass
+                    textClass: cls.textClass,
+                    leaveValue: getRegionalLeaveValue(region, dt, name) || (cls.status === 'Leave' ? 1 : 0)
                 });
+            });
+
+            // Add manually entered full/half-day leave even if the attendance workbook has no row for that staff/date.
+            Object.entries(regionalLeaveInputs || {}).forEach(([key, rawValue]) => {
+                const parts = String(key).split('|');
+                if (parts.length < 3) return;
+                const region = normalizeRegionalLeaveRegion(parts[0]);
+                const date = parts[1];
+                const name = decodeURIComponent(parts.slice(2).join('|'));
+                const leaveValue = Number(rawValue) || 0;
+                if (!name || !date || leaveValue <= 0) return;
+                if (selectedJdKpiMonths.length > 0 && !selectedJdKpiMonths.includes(formatMonthKeyFromDate(date))) return;
+                if (selectedJdKpiMonths.length === 0 && activeJdKpiMonth !== 'ALL' && formatMonthKeyFromDate(date) !== activeJdKpiMonth) return;
+                if (activeJdKpiSource === 'YGN-2026' && !['ENUO', 'HGAO', 'YGN'].includes(region)) return;
+                if (activeJdKpiSource === 'MDY-2026' && !['MYFO', 'MDY', 'PI44'].includes(region)) return;
+
+                const existing = baseRecords.find(item => item.date === date && item.name.toLowerCase() === name.toLowerCase());
+                if (existing) {
+                    existing.leaveValue = leaveValue;
+                    existing.status = 'Leave';
+                    existing.badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+                    existing.textClass = 'text-amber-800';
+                } else {
+                    baseRecords.push({
+                        date, name, region, rawCategory: 'Leave', code: 'Leave', status: 'Leave',
+                        badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
+                        textClass: 'text-amber-800', leaveValue
+                    });
+                }
             });
 
             availableAttendanceDates = Array.from(new Set(baseRecords.map(r => r.date))).sort();
@@ -2337,10 +2350,11 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             let onTimeCount = records.filter(r => r.status === 'ON TIME').length;
             let lateCount = records.filter(r => r.status === 'LATE').length;
             let leaveCount = records.filter(r => r.status === 'Leave').length;
+            let leaveDaysTotal = records.reduce((sum, r) => sum + (Number(r.leaveValue) || 0), 0);
 
             let rowsHtml = "";
             if (records.length === 0) {
-                rowsHtml = `<tr><td colspan="4" class="p-6 text-center text-slate-400">No Attendance records found in Team KPI and Attendance for the selected filter.</td></tr>`;
+                rowsHtml = `<tr><td colspan="5" class="p-6 text-center text-slate-400">No Attendance records found in Team KPI and Attendance for the selected filter.</td></tr>`;
             } else {
                 rowsHtml = records.map(rec => {
                     let rowBg = rec.status === 'Leave'
@@ -2364,6 +2378,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                             <td class="p-2.5 border border-slate-200 text-center whitespace-nowrap">
                                 <span class="px-2.5 py-0.5 rounded-md text-[11px] font-black ${regionBadge}">${rec.region}</span>
                             </td>
+                            <td class="p-2.5 border border-slate-200 text-center whitespace-nowrap text-rose-700">${Number(rec.leaveValue) > 0 ? rec.leaveValue : '—'}</td>
                             <td class="p-2.5 border border-slate-200 text-center whitespace-nowrap">
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${rec.badgeClass}">${rec.status}</span>
                             </td>
@@ -2376,7 +2391,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-3 gap-2">
                     <div>
                         <h3 class="text-sm font-black text-slate-900">Attendance Summary (Team KPI and Attendance)</h3>
-                        <p class="text-xs text-slate-500 font-bold">Total: ${records.length} • ON TIME: <span class="text-emerald-700">${onTimeCount}</span> • LATE: <span class="text-rose-700">${lateCount}</span> • Leave: <span class="text-amber-700">${leaveCount}</span></p>
+                        <p class="text-xs text-slate-500 font-bold">Total: ${records.length} • ON TIME: <span class="text-emerald-700">${onTimeCount}</span> • LATE: <span class="text-rose-700">${lateCount}</span> • Leave: <span class="text-amber-700">${leaveCount}</span> staff / <span class="text-amber-700">${leaveDaysTotal}</span> day(s)</p>
                     </div>
                     <div class="relative flex items-center gap-1.5" id="attendance-date-picker-wrapper">
                         <button type="button" onclick="toggleDateDropdown('attendance-date-dropdown', event)" id="attendance-date-btn" class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-slate-50 text-slate-900 border border-slate-300 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5">
@@ -2403,6 +2418,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                                 <th class="p-2.5 border border-slate-700 bg-slate-900 text-center whitespace-nowrap">Date</th>
                                 <th class="p-2.5 border border-slate-700 bg-slate-800 whitespace-nowrap">STAFF</th>
                                 <th class="p-2.5 border border-slate-700 bg-purple-900 text-center whitespace-nowrap">Region</th>
+                                <th class="p-2.5 border border-slate-700 bg-rose-900 text-center whitespace-nowrap">Leave</th>
                                 <th class="p-2.5 border border-slate-700 bg-emerald-900 text-center whitespace-nowrap">Attendance</th>
                             </tr>
                         </thead>
@@ -2522,7 +2538,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
 
         function parseQcInboundQty(row) {
-            const raw = getVal(row, ['QTY', 'Qty', 'Quantity', 'Total', 'KPI'], 3);
+            const raw = getVal(row, ['QTY', 'Qty', 'Quantity', 'Total', 'KPI'], 4);
             const n = parseFloat(String(raw ?? '').replace(/,/g, '').trim());
             return Number.isFinite(n) && n > 0 ? n : 1;
         }
@@ -2671,7 +2687,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             allRows.forEach((row) => {
                 const sourceDate = parseLocalDate(getVal(row, ['Date'], 0));
                 if (!sourceDate || !/^\d{4}-\d{2}-\d{2}$/.test(sourceDate)) return;
-                const jd = String(getVal(row, ['Daily (JD)', 'JD', 'Daily', 'Daily JD'], 4) || '').trim().toUpperCase();
+                const jd = String(getVal(row, ['Daily (JD)', 'Daily JD', 'JD', 'Daily'], 3) || '').trim().toUpperCase();
                 const rawArr = row['_rawArray'] || [];
                 const fullRowText = rawArr.map(v => String(v || '')).join(' ').toUpperCase();
                 const isFfoCleaningJd = (jd.includes('FFO') && jd.includes('CLEAN')) || fullRowText.includes('FFO CLEANING');
@@ -2700,8 +2716,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 let dt = parseLocalDate(getVal(row, ['Date'], 0));
                 if (!dt || !/^\d{4}-\d{2}-\d{2}$/.test(dt)) return;
 
-                let jd = String(getVal(row, ['Daily (JD)', 'JD', 'Daily', 'Daily JD'], 4) || '').trim().toLowerCase();
-                let qtyRaw = parseFloat(getVal(row, ['KPI', 'Qty', 'QTY', 'Quantity', 'Total'], 3));
+                let jd = String(getVal(row, ['Daily (JD)', 'Daily JD', 'JD', 'Daily'], 3) || '').trim().toLowerCase();
+                let qtyRaw = parseFloat(getVal(row, ['KPI', 'Qty', 'QTY', 'Quantity', 'Total'], 4));
                 let macStr = String(getVal(row, ['MAC', 'Mac Address'], 5) || '').trim().toUpperCase();
                 let hasValidMac = isValidRegionalMac(macStr);
 
@@ -4171,8 +4187,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
                 if (!rowMatchesRegionalTab(row, regionName)) return;
 
-                let jd = String(getVal(row, ['Daily (JD)', 'JD', 'Daily'], 4) || '').trim().toLowerCase();
-                let qty = parseFloat(getVal(row, ['KPI', 'Qty', 'Quantity', 'Total'], 3)) || 0;
+                let jd = String(getVal(row, ['Daily (JD)', 'Daily JD', 'JD', 'Daily'], 3) || '').trim().toLowerCase();
+                let qty = parseFloat(getVal(row, ['KPI', 'Qty', 'Quantity', 'Total'], 4)) || 0;
                 let mac = String(getVal(row, ['MAC', 'Mac Address'], 5) || '').trim();
                 let hasValidMac = isValidRegionalMac(mac);
 
@@ -4195,6 +4211,94 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             });
 
             return dateMap;
+        }
+
+
+        function normalizeRegionalLeaveRegion(region) {
+            const value = String(region || '').trim().toUpperCase();
+            if (value === 'MDY' || value === 'MANDALAY') return 'MYFO';
+            return value;
+        }
+
+        function regionalLeaveRecordKey(region, date, staffName) {
+            return `${normalizeRegionalLeaveRegion(region)}|${date}|${encodeURIComponent(String(staffName || '').trim())}`;
+        }
+
+        function getRegionalLeaveEntries(region, date) {
+            const prefix = `${normalizeRegionalLeaveRegion(region)}|${date}|`;
+            return Object.entries(regionalLeaveInputs || {})
+                .filter(([key, value]) => key.startsWith(prefix) && Number(value) > 0)
+                .map(([key, value]) => ({
+                    name: decodeURIComponent(key.slice(prefix.length)),
+                    value: Number(value) || 0
+                }))
+                .filter(item => item.name);
+        }
+
+        function getRegionalLeaveValue(region, date, staffName) {
+            const key = regionalLeaveRecordKey(region, date, staffName);
+            return Number(regionalLeaveInputs[key]) || 0;
+        }
+
+        function getRegionalLeaveTotal(region, date) {
+            return getRegionalLeaveEntries(region, date).reduce((sum, item) => sum + item.value, 0);
+        }
+
+        function escapeRegionalLeaveHtml(value) {
+            return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function formatRegionalLeaveEntries(region, date) {
+            return getRegionalLeaveEntries(region, date)
+                .map(item => `${item.name}:${item.value}`)
+                .join('; ');
+        }
+
+        async function handleRegionalLeaveChange(region, date, rawValue) {
+            const regionCode = normalizeRegionalLeaveRegion(region);
+            if (!canEditHcRegion(regionCode)) return;
+
+            const entries = [];
+            const tokens = String(rawValue || '').split(/[;,\n]+/).map(value => value.trim()).filter(Boolean);
+            for (const token of tokens) {
+                const match = token.match(/^(.*?)(?:\s*[:=]\s*|\s+)(0(?:\.5)?|1)$/);
+                if (!match || !match[1].trim()) {
+                    alert('Leave format မမှန်ပါ။ ဥပမာ: Staff Name:1; Staff Name:0.5');
+                    return;
+                }
+                const name = match[1].trim();
+                const value = Number(match[2]);
+                if (![0, 0.5, 1].includes(value)) {
+                    alert('Leave value ကို 0, 0.5 သို့မဟုတ် 1 သာ ထည့်ပါ။');
+                    return;
+                }
+                entries.push({ name, value });
+            }
+
+            const prefix = `${regionCode}|${date}|`;
+            const latestByName = new Map();
+            entries.forEach(item => latestByName.set(item.name.toLowerCase(), item));
+            const nextValues = new Map();
+            latestByName.forEach(item => {
+                nextValues.set(regionalLeaveRecordKey(regionCode, date, item.name), item.value);
+            });
+
+            const cloudSaves = [];
+            Object.keys(regionalLeaveInputs || {}).filter(key => key.startsWith(prefix)).forEach(key => {
+                if (!nextValues.has(key)) {
+                    regionalLeaveInputs[key] = 0;
+                    cloudSaves.push(saveDashboardHc('regional_leave', key, 0, regionCode));
+                }
+            });
+            nextValues.forEach((value, key) => {
+                regionalLeaveInputs[key] = value;
+                cloudSaves.push(saveDashboardHc('regional_leave', key, value, regionCode));
+            });
+
+            localStorage.setItem('regionalLeaveInputs', JSON.stringify(regionalLeaveInputs));
+            await Promise.all(cloudSaves);
+            renderRegionalKpiView();
         }
 
         function handleHcChange(region, dt, metricType, val) {
@@ -4222,7 +4326,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 { key: 'terminal', label: 'Terminal', head: 'bg-amber-100 text-amber-900' },
                 { key: 'infra', label: 'Infra', head: 'bg-cyan-100 text-cyan-900' },
                 { key: 'rma', label: 'RMA', head: 'bg-rose-100 text-rose-900' },
-                { key: 'qc', label: 'QC', head: 'bg-indigo-100 text-indigo-900' },
+                { key: 'qc', label: 'QC / DBM', head: 'bg-indigo-100 text-indigo-900' },
                 { key: 'others', label: 'Other JD', head: 'bg-slate-200 text-slate-900' }
             ];
             const regions = ['ENUO', 'HGAO', 'MYFO'];
@@ -4239,6 +4343,14 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 perRegion[r] = await extractRegionalMetrics(r, []);
             }
 
+            Object.keys(regionalLeaveInputs || {}).forEach(key => {
+                const parts = String(key).split('|');
+                if (parts.length >= 3 && regions.includes(normalizeRegionalLeaveRegion(parts[0])) && Number(regionalLeaveInputs[key]) > 0) {
+                    const month = formatMonthKeyFromDate(parts[1]);
+                    if (month) monthSet.add(month);
+                }
+            });
+
             const sortedMonths = Array.from(monthSet).sort((a, b) => {
                 const [ma, ya] = a.split("'");
                 const [mb, yb] = b.split("'");
@@ -4251,6 +4363,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
             const dates = new Set();
             Object.values(perRegion).forEach(map => Object.keys(map).forEach(d => dates.add(d)));
+            Object.keys(regionalLeaveInputs || {}).forEach(key => {
+                const parts = String(key).split('|');
+                if (parts.length < 3 || !regions.includes(normalizeRegionalLeaveRegion(parts[0])) || Number(regionalLeaveInputs[key]) <= 0) return;
+                const date = parts[1];
+                const month = formatMonthKeyFromDate(date);
+                if (!selectedRegionalMonths.length || selectedRegionalMonths.includes(month)) dates.add(date);
+            });
             availableRegionalDates = Array.from(dates).sort();
             selectedRegionalDates = selectedRegionalDates.filter(d => availableRegionalDates.includes(d)).sort();
             if (pendingDateSelections.regional === null) {
@@ -4259,92 +4378,121 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const sortedDates = availableRegionalDates.filter(d => selectedRegionalDates.length === 0 || selectedRegionalDates.includes(d));
             const displayRegions = activeRegionalTab === 'ALL' ? regions : [activeRegionalTab];
             const isAll = activeRegionalTab === 'ALL';
-            const hcFor = (region, date) => {
+            const baseHcFor = (region, date) => {
                 const dailyKey = `${region}_${date}_daily`;
                 if (Object.prototype.hasOwnProperty.call(regionalHcInputs, dailyKey)) return Number(regionalHcInputs[dailyKey]) || 0;
-                // Backward compatibility with older per-category HC entries: use the first populated value once.
+                // Backward compatibility with older per-category HC entries.
                 for (const oldCategory of ['cleaning', 'default', 'terminal', 'dbm', 'infra', 'rma', 'others']) {
                     const oldValue = regionalHcInputs[`${region}_${date}_${oldCategory}`];
                     if (oldValue !== undefined && oldValue !== null && oldValue !== '') return Number(oldValue) || 0;
                 }
                 return 0;
             };
-            const hcTotalByRegion = Object.fromEntries(regions.map(r => [r, sortedDates.reduce((sum, d) => sum + hcFor(r, d), 0)]));
+            const leaveFor = (region, date) => getRegionalLeaveTotal(region, date);
+            const netHcFor = (region, date) => Math.max(0, baseHcFor(region, date) - leaveFor(region, date));
+            const hcTotalByRegion = Object.fromEntries(regions.map(r => [r, sortedDates.reduce((sum, d) => sum + netHcFor(r, d), 0)]));
+            const baseHcTotal = displayRegions.reduce((sum, r) => sum + sortedDates.reduce((v, d) => v + baseHcFor(r, d), 0), 0);
+            const totalLeave = displayRegions.reduce((sum, r) => sum + sortedDates.reduce((v, d) => v + leaveFor(r, d), 0), 0);
             const totalHc = displayRegions.reduce((sum, r) => sum + hcTotalByRegion[r], 0);
-            const totalsByRegion = Object.fromEntries(regions.map(r => [r, empty()]));
-            const totalByDate = {};
             const grand = empty();
             displayRegions.forEach(r => sortedDates.forEach(d => categories.forEach(c => {
-                const value = Number((perRegion[r][d] || empty())[c.key]) || 0;
-                totalsByRegion[r][c.key] += value;
-                grand[c.key] += value;
-                totalByDate[d] = (totalByDate[d] || 0) + value;
+                grand[c.key] += Number((perRegion[r][d] || empty())[c.key]) || 0;
             })));
             const totalCount = categories.reduce((sum, c) => sum + grand[c.key], 0);
             const overallKpi = totalHc > 0 ? Math.round(totalCount / totalHc) : 0;
             const badge = isAll ? 'bg-indigo-700' : activeRegionalTab === 'ENUO' ? 'bg-blue-600' : activeRegionalTab === 'HGAO' ? 'bg-amber-500' : 'bg-emerald-600';
             const fmt = value => (Number(value) || 0).toLocaleString();
-            const hcOptions = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+            const hcOptions = Array.from({ length: 41 }, (_, i) => i / 2);
             const header = `<thead><tr>
                 <th class="p-2 text-left bg-slate-800 text-white border border-slate-500">Region</th>
                 <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Date</th>
                 ${categories.map(c => `<th class="p-2 text-center font-black ${c.head} border border-slate-400">${c.label}</th>`).join('')}
                 <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Total</th>
-                <th class="p-2 text-center bg-amber-100 text-amber-900 border border-amber-300">Daily HC</th>
+                <th class="p-2 text-center bg-rose-100 text-rose-900 border border-rose-300">Leave</th>
+                <th class="p-2 text-center bg-amber-100 text-amber-900 border border-amber-300">Base HC</th>
+                <th class="p-2 text-center bg-orange-100 text-orange-900 border border-orange-300">Daily HC</th>
                 <th class="p-2 text-center bg-blue-100 text-blue-900 border border-blue-300">1 HC KPI</th>
-                <th class="p-2 text-center bg-emerald-100 text-emerald-900 border border-emerald-300">MEET KPI</th>
+                <th class="p-2 text-center bg-emerald-100 text-emerald-900 border border-emerald-300">MEET KPI (≥ 150)</th>
             </tr></thead>`;
             let rowsHtml = '';
             if (!sortedDates.length) {
-                rowsHtml = `<tr><td colspan="${categories.length + 7}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`;
+                rowsHtml = `<tr><td colspan="${categories.length + 8}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`;
             } else {
                 displayRegions.forEach(region => {
                     const regionColor = region === 'ENUO' ? 'bg-blue-50 text-blue-900' : region === 'HGAO' ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900';
                     let regionQtyTotal = 0;
                     let regionHcTotal = 0;
+                    let regionBaseHcTotal = 0;
+                    let regionLeaveTotal = 0;
                     const regionCategoryTotals = empty();
-                    const regionDates = sortedDates.filter(d => Object.prototype.hasOwnProperty.call(perRegion[region] || {}, d));
+                    const regionDates = sortedDates.filter(d => Object.prototype.hasOwnProperty.call(perRegion[region] || {}, d) || getRegionalLeaveTotal(region, d) > 0 || baseHcFor(region, d) > 0);
                     regionDates.forEach((d, index) => {
                         const values = perRegion[region][d] || empty();
                         const qty = categories.reduce((sum, c) => sum + (Number(values[c.key]) || 0), 0);
-                        const hc = hcFor(region, d);
+                        const baseHc = baseHcFor(region, d);
+                        const leave = leaveFor(region, d);
+                        const hc = Math.max(0, baseHc - leave);
                         const kpi = hc > 0 ? Math.round(qty / hc) : 0;
                         regionQtyTotal += qty;
+                        regionBaseHcTotal += baseHc;
+                        regionLeaveTotal += leave;
                         regionHcTotal += hc;
                         categories.forEach(c => regionCategoryTotals[c.key] += Number(values[c.key]) || 0);
-                        const hcCell = isAll
-                            ? `<span class="inline-flex min-w-[52px] justify-center rounded-md border border-amber-300 bg-amber-50 px-2 py-1 font-black text-amber-900">${fmt(hc)}</span>`
-                            : `<select ${canEditHcRegion(region) ? '' : 'disabled'} onchange="handleHcChange('${region}','${d}','daily',this.value)" class="w-[68px] p-1.5 rounded-md border border-amber-300 bg-white text-center font-black text-amber-900 shadow-sm">${hcOptions.map(v => `<option value="${v}" ${v === hc ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
-                        const meet = hc > 0 && kpi >= 50;
+
+                        const baseHcCell = isAll
+                            ? `<span class="inline-flex min-w-[52px] justify-center rounded-md border border-amber-300 bg-amber-50 px-2 py-1 font-black text-amber-900">${fmt(baseHc)}</span>`
+                            : `<select ${canEditHcRegion(region) ? '' : 'disabled'} onchange="handleHcChange('${region}','${d}','daily',this.value)" class="w-[76px] p-1.5 rounded-md border border-amber-300 bg-white text-center font-black text-amber-900 shadow-sm">${hcOptions.map(v => `<option value="${v}" ${v === baseHc ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+
+                        let leaveCell = '';
+                        if (isAll) {
+                            const summary = regions.flatMap(r => getRegionalLeaveEntries(r, d).map(item => `${r}: ${item.name}:${item.value}`)).join('; ');
+                            leaveCell = `<div class="min-w-[190px] text-left text-[10px] font-semibold text-slate-700">${summary ? escapeRegionalLeaveHtml(summary) : '—'}</div><div class="text-[10px] font-black text-rose-700">${fmt(leave)} day(s)</div>`;
+                        } else if (canEditHcRegion(region)) {
+                            const leaveText = formatRegionalLeaveEntries(region, d);
+                            leaveCell = `<textarea rows="2" placeholder="Staff Name:1; Staff Name:0.5" onchange="handleRegionalLeaveChange('${region}','${d}',this.value)" class="w-[210px] min-h-[42px] rounded-md border border-rose-300 bg-white p-1.5 text-[10px] font-bold text-slate-800" aria-label="Leave staff and days for ${region} ${d}">${escapeRegionalLeaveHtml(leaveText)}</textarea><div class="text-[10px] font-black text-rose-700">${fmt(leave)} day(s)</div>`;
+                        } else {
+                            const leaveText = formatRegionalLeaveEntries(region, d);
+                            leaveCell = `<div class="min-w-[190px] text-left text-[10px] font-semibold text-slate-700">${leaveText ? escapeRegionalLeaveHtml(leaveText) : '—'}</div><div class="text-[10px] font-black text-rose-700">${fmt(leave)} day(s)</div>`;
+                        }
+
+                        const meet = hc > 0 && kpi >= DAILY_TARGET;
                         rowsHtml += `<tr class="hover:bg-slate-50 font-bold">
                             ${index === 0 ? `<td rowspan="${regionDates.length}" class="p-2 text-center align-middle ${regionColor} border border-slate-300 font-black">${region}</td>` : ''}
                             <td class="p-2 text-center whitespace-nowrap border border-slate-300 text-slate-800">${d}</td>
                             ${categories.map(c => `<td class="p-2 text-center border border-slate-300 ${c.key === 'qc' ? 'bg-indigo-50/40' : ''}">${fmt(values[c.key])}</td>`).join('')}
                             <td class="p-2 text-center border border-slate-300 bg-slate-50 font-black">${fmt(qty)}</td>
-                            <td class="p-1.5 text-center border border-slate-300 bg-amber-50/40">${hcCell}</td>
+                            <td class="p-1.5 text-center border border-slate-300 bg-rose-50/40">${leaveCell}</td>
+                            <td class="p-1.5 text-center border border-slate-300 bg-amber-50/40">${baseHcCell}</td>
+                            <td class="p-2 text-center border border-slate-300 bg-orange-50/40 text-orange-900 font-black">${fmt(hc)}</td>
                             <td class="p-2 text-center border border-slate-300 bg-blue-50/40 text-blue-900">${fmt(kpi)}</td>
                             <td class="p-2 text-center border border-slate-300"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${meet ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${meet ? 'YES' : 'NO'}</span></td>
                         </tr>`;
                     });
+
                     const totalKpi = regionHcTotal > 0 ? Math.round(regionQtyTotal / regionHcTotal) : 0;
-                    const totalMeet = regionHcTotal > 0 && totalKpi >= 50;
+                    const totalMeet = regionHcTotal > 0 && totalKpi >= DAILY_TARGET;
                     rowsHtml += `<tr class="bg-slate-100 border-y-2 border-slate-400 font-black">
                         <td class="p-2 text-center border border-slate-300 ${regionColor}" colspan="2">${region} TOTAL</td>
                         ${categories.map(c => `<td class="p-2 text-center border border-slate-300">${fmt(regionCategoryTotals[c.key])}</td>`).join('')}
                         <td class="p-2 text-center border border-slate-300">${fmt(regionQtyTotal)}</td>
-                        <td class="p-2 text-center border border-slate-300 bg-amber-50 text-amber-900">${fmt(regionHcTotal)}</td>
+                        <td class="p-2 text-center border border-slate-300 bg-rose-50 text-rose-900">${fmt(regionLeaveTotal)}</td>
+                        <td class="p-2 text-center border border-slate-300 bg-amber-50 text-amber-900">${fmt(regionBaseHcTotal)}</td>
+                        <td class="p-2 text-center border border-slate-300 bg-orange-50 text-orange-900">${fmt(regionHcTotal)}</td>
                         <td class="p-2 text-center border border-slate-300 bg-blue-50 text-blue-900">${fmt(totalKpi)}</td>
                         <td class="p-2 text-center border border-slate-300"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${totalMeet ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${totalMeet ? 'YES' : 'NO'}</span></td>
                     </tr>`;
                 });
+
                 if (isAll) {
                     const grandKpi = totalHc > 0 ? Math.round(totalCount / totalHc) : 0;
-                    const grandMeet = totalHc > 0 && grandKpi >= 50;
+                    const grandMeet = totalHc > 0 && grandKpi >= DAILY_TARGET;
                     rowsHtml += `<tr class="bg-slate-900 text-white font-black">
                         <td class="p-2 text-center border border-slate-600" colspan="2">GRAND TOTAL</td>
                         ${categories.map(c => `<td class="p-2 text-center border border-slate-600">${fmt(grand[c.key])}</td>`).join('')}
                         <td class="p-2 text-center border border-slate-600">${fmt(totalCount)}</td>
-                        <td class="p-2 text-center border border-slate-600 text-amber-200">${fmt(totalHc)}</td>
+                        <td class="p-2 text-center border border-slate-600 text-rose-200">${fmt(totalLeave)}</td>
+                        <td class="p-2 text-center border border-slate-600 text-amber-200">${fmt(baseHcTotal)}</td>
+                        <td class="p-2 text-center border border-slate-600 text-orange-200">${fmt(totalHc)}</td>
                         <td class="p-2 text-center border border-slate-600 text-blue-200">${fmt(grandKpi)}</td>
                         <td class="p-2 text-center border border-slate-600"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${grandMeet ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${grandMeet ? 'YES' : 'NO'}</span></td>
                     </tr>`;
@@ -4352,14 +4500,15 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             }
             const summaryRows = categories.map(c => `<tr><td class="p-2 border border-slate-200 font-bold">${c.label}</td><td class="p-2 text-right border border-slate-200 font-black">${fmt(grand[c.key])}</td></tr>`).join('');
             container.innerHTML = `<div class="space-y-4">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-white p-4 rounded-xl border-t-4 border-indigo-600 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL QTY</div><div class="text-2xl font-black text-indigo-800">${fmt(totalCount)}</div></div>
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-amber-500 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL HC</div><div class="text-2xl font-black text-amber-800">${fmt(totalHc)}</div></div>
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-emerald-500 shadow-sm"><div class="text-xs font-bold text-slate-500">OVERALL KPI</div><div class="text-2xl font-black text-emerald-800">${fmt(overallKpi)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-amber-500 shadow-sm"><div class="text-xs font-bold text-slate-500">BASE HC</div><div class="text-2xl font-black text-amber-800">${fmt(baseHcTotal)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-rose-500 shadow-sm"><div class="text-xs font-bold text-slate-500">LEAVE DAYS</div><div class="text-2xl font-black text-rose-800">${fmt(totalLeave)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-emerald-500 shadow-sm"><div class="text-xs font-bold text-slate-500">DAILY HC / OVERALL KPI</div><div class="text-2xl font-black text-emerald-800">${fmt(totalHc)} / ${fmt(overallKpi)}</div></div>
                 </div>
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                    <div class="flex flex-wrap justify-between items-center gap-2"><span class="px-3 py-2 rounded-lg text-xs font-black text-white ${badge}">${isAll ? 'ALL REGION' : activeRegionalTab} KPI BREAKDOWN</span><span class="text-xs text-slate-500">Date selection is controlled by the filter above · HC totals are calculated automatically</span></div>
-                    <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-[1180px] w-full text-[10px] sm:text-xs border-collapse">${header}<tbody>${rowsHtml}</tbody></table></div>
+                    <div class="flex flex-wrap justify-between items-center gap-2"><span class="px-3 py-2 rounded-lg text-xs font-black text-white ${badge}">${isAll ? 'ALL REGION' : activeRegionalTab} KPI BREAKDOWN</span><span class="text-xs text-slate-500">Leave format: Staff Name:1 or Staff Name:0.5 · Daily HC = Base HC − Leave</span></div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-[1420px] w-full text-[10px] sm:text-xs border-collapse">${header}<tbody>${rowsHtml}</tbody></table></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="rounded-xl border border-slate-200 bg-white p-3"><h3 class="text-sm font-black mb-2">Category Summary</h3><table class="w-full text-xs"><tbody>${summaryRows}</tbody></table></div>
@@ -5420,8 +5569,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     const key = [
                         parseLocalDate(getVal(row, ['Date'], 0)),
                         String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim().toLowerCase(),
-                        normalizeJdKey(getVal(row, ['Daily JD', 'Daily (JD)', 'JD', 'Daily'], 4)),
-                        String(getVal(row, ['QTY', 'Qty', 'Quantity', 'KPI', 'Total'], 3) || '').trim(),
+                        normalizeJdKey(getVal(row, ['Daily JD', 'Daily (JD)', 'JD', 'Daily'], 3)),
+                        String(getVal(row, ['QTY', 'Qty', 'Quantity', 'KPI', 'Total'], 4) || '').trim(),
                         String(getVal(row, ['MAC', 'Mac Address'], 5) || '').trim().toLowerCase()
                     ].join('|');
                     if (seen.has(key)) return false;
@@ -5486,6 +5635,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
 
         function getHcRegionFromKey(section, recordKey) {
+            if (section === 'regional_leave') return normalizeHcRegion(String(recordKey || '').split('|')[0] || '');
             const parts = String(recordKey || '').split('_');
             if (section === 'inbound') return normalizeHcRegion(parts[1] || '');
             if (section === 'rma') return normalizeHcRegion(parts[parts.length - 1] || '');
@@ -5496,11 +5646,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             (rows || []).forEach(row => {
                 const value = Number(row.hc_value) || 0;
                 if (row.section === 'regional') regionalHcInputs[row.record_key] = value;
+                else if (row.section === 'regional_leave') regionalLeaveInputs[row.record_key] = value;
                 else if (row.section === 'inbound') inboundDailyHcInputs[row.record_key] = value;
                 else if (row.section === 'qc') qcTestHcInputs[row.record_key] = value;
                 else if (row.section === 'rma') rmaHcInputs[row.record_key] = value;
             });
             localStorage.setItem('regionalHcInputs', JSON.stringify(regionalHcInputs));
+            localStorage.setItem('regionalLeaveInputs', JSON.stringify(regionalLeaveInputs));
             localStorage.setItem('inboundDailyHcInputs', JSON.stringify(inboundDailyHcInputs));
             localStorage.setItem('qcTestHcInputs', JSON.stringify(qcTestHcInputs));
             localStorage.setItem('rmaHcInputs', JSON.stringify(rmaHcInputs));
@@ -5519,6 +5671,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 const migrationRows = [];
                 const localSets = [
                     ['regional', regionalHcInputs],
+                    ['regional_leave', regionalLeaveInputs],
                     ['inbound', inboundDailyHcInputs],
                     ['qc', qcTestHcInputs],
                     ['rma', rmaHcInputs]
@@ -6063,9 +6216,6 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 importButton.classList.add('hidden');
                 importSection.classList.add('hidden');
             }
-            const managerAdminPanel = document.getElementById('manager-temp-password-panel');
-            if (managerAdminPanel) managerAdminPanel.classList.toggle('hidden', role !== 'admin');
-
             document.getElementById('login-overlay').classList.add('hidden');
             document.getElementById('app-header').classList.remove('hidden');
             document.getElementById('app-main').classList.remove('hidden');
@@ -6149,47 +6299,6 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     const notice = document.getElementById('login-notice');
                     notice.textContent = 'If this email is registered, a password recovery link has been sent.';
                     notice.classList.remove('hidden');
-                }
-            });
-
-            const managerTempForm = document.getElementById('manager-temp-password-form');
-            if (managerTempForm) managerTempForm.addEventListener('submit', async (event) => {
-                event.preventDefault();
-                const status = document.getElementById('manager-temp-status');
-                const button = document.getElementById('manager-temp-submit');
-                const email = document.getElementById('manager-temp-email').value.trim();
-                const password = document.getElementById('manager-temp-password').value;
-                const confirm = document.getElementById('manager-temp-confirm').value;
-                if (dashboardActiveRole !== 'admin' || dashboardHcScope !== 'ALL') {
-                    status.textContent = 'Only Admin (ALL) can set a Manager temporary password.';
-                    return;
-                }
-                if (password.length < 8 || password.length > 72) {
-                    status.textContent = 'Password must be 8 to 72 characters.';
-                    return;
-                }
-                if (password !== confirm) {
-                    status.textContent = 'Temporary passwords do not match.';
-                    return;
-                }
-                button.disabled = true;
-                button.textContent = 'Updating...';
-                status.textContent = 'Updating the existing Manager account...';
-                try {
-                    const { data, error } = await dashboardSupabase.functions.invoke('admin-set-manager-temp-password', {
-                        body: { email, password }
-                    });
-                    if (error) throw error;
-                    if (!data || data.success !== true) throw new Error(data?.error || 'Could not update Manager account.');
-                    status.textContent = data.message || 'Manager temporary password set successfully.';
-                    document.getElementById('manager-temp-password').value = '';
-                    document.getElementById('manager-temp-confirm').value = '';
-                } catch (error) {
-                    console.error('Manager temporary password update failed:', error);
-                    status.textContent = `Failed: ${String(error?.message || error)}`;
-                } finally {
-                    button.disabled = false;
-                    button.textContent = 'Set Manager Temporary Password';
                 }
             });
 
