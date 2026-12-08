@@ -104,6 +104,19 @@
 :root{--premium-navy:#0b1d3b;--premium-blue:#1685f8;--premium-bg:#edf4fc}
 body{background:var(--premium-bg)!important;font-family:Inter,"Segoe UI",Arial,sans-serif}
 #premium-sidebar{position:fixed;inset:0 auto 0 0;width:230px;z-index:45;background:linear-gradient(180deg,#0a1d3b,#102f59 70%,#081a35);color:#fff;padding:20px 13px;display:flex;flex-direction:column;overflow-y:auto}
+#premium-sidebar{transition:transform .22s ease}
+#sidebar-toggle-btn{position:fixed;left:188px;top:16px;z-index:80;width:34px;height:34px;border:1px solid #ffffff40;border-radius:10px;background:#17477c;color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #061a3340;cursor:pointer;transition:left .22s ease,background .2s ease}
+#sidebar-toggle-btn:hover{background:#1685f8}
+body.sidebar-hidden #premium-sidebar{transform:translateX(-100%)}
+body.sidebar-hidden #sidebar-toggle-btn{left:12px;background:#0b3970;border-color:#cbd5e1}
+body.sidebar-hidden #app-header{margin-left:0!important;width:100%!important}
+body.sidebar-hidden #app-main{margin-left:0!important;width:100%!important}
+#premium-sidebar .side-bottom .active-users-title{font-size:10px;font-weight:900;color:#fff;margin:9px 0 5px}
+#premium-sidebar #dashboard-active-users{font-size:10px;line-height:1.55;color:#d9e8fa;overflow-wrap:anywhere}
+#premium-sidebar #dashboard-active-users .active-user{display:flex;align-items:center;gap:6px;margin-top:3px}
+#premium-sidebar #dashboard-active-users .active-dot{width:6px;height:6px;border-radius:50%;background:#31e39c;flex:0 0 6px}
+body.screenshot-mode #sidebar-toggle-btn{display:none!important}
+
 #premium-sidebar .brand{padding:8px 12px 22px;border-bottom:1px solid #ffffff25;margin-bottom:17px}
 #premium-sidebar .brandmark{font-size:30px;color:#19a8ff}
 #premium-sidebar .brand h2{font-size:22px;line-height:1.05;margin:5px 0;font-weight:900}
@@ -135,6 +148,9 @@ body{background:var(--premium-bg)!important;font-family:Inter,"Segoe UI",Arial,s
 #premium-overview .premium-stat strong{display:block;font-size:22px;font-weight:900;color:#14365f;margin-top:5px}
 @media(max-width:800px){
  #premium-sidebar{width:66px;padding:12px 7px}
+ #sidebar-toggle-btn{left:48px;top:12px;width:30px;height:30px;font-size:17px}
+ body.sidebar-hidden #sidebar-toggle-btn{left:10px}
+ body.sidebar-hidden #app-header,body.sidebar-hidden #app-main{margin-left:0!important;width:100%!important}
  #premium-sidebar .brand{padding:7px 0 14px;text-align:center}
  #premium-sidebar .brand h2,#premium-sidebar .brand small,#premium-sidebar .navtext,#premium-sidebar .side-bottom{display:none}
  #premium-sidebar .nav button{justify-content:center;padding:12px 4px}
@@ -220,8 +236,14 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         <button data-premium-section="section-qc-test" onclick="premiumNavigate('section-qc-test',this)"><span>✓</span><i class="navtext">QC Test</i></button>
         <button id="premium-import-nav" data-premium-section="section-import" onclick="premiumNavigate('section-import',this)"><span>▤</span><i class="navtext">Import Files</i></button>
       </nav>
-      <div class="side-bottom"><div class="online">● Connected</div>Supabase imported data<br>Provision Team Operations</div>
+      <div class="side-bottom">
+        <div class="online">● Connected</div>
+        <div class="active-users-title">ACTIVE USERS (<span id="dashboard-active-count">0</span>)</div>
+        <div id="dashboard-active-users">Waiting for presence…</div>
+        <div class="mt-2 pt-2 border-t border-white/20">Supabase imported data<br>Provision Team Operations</div>
+      </div>
     </aside>
+    <button id="sidebar-toggle-btn" type="button" onclick="togglePremiumSidebar()" aria-label="Hide sidebar" aria-expanded="true" title="Hide sidebar">‹</button>
 
     <button id="screenshot-mode-toggle" type="button" onclick="toggleScreenshotMode()" aria-pressed="false" title="Fit the current report for screenshots">📸 Screenshot Mode</button>
 
@@ -1216,6 +1238,22 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
 
 
+        function togglePremiumSidebar(forceState) {
+            const hidden = typeof forceState === 'boolean'
+                ? !forceState
+                : !document.body.classList.contains('sidebar-hidden');
+            document.body.classList.toggle('sidebar-hidden', hidden);
+            const button = document.getElementById('sidebar-toggle-btn');
+            if (button) {
+                button.textContent = hidden ? '☰' : '‹';
+                button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+                button.setAttribute('aria-label', hidden ? 'Show sidebar' : 'Hide sidebar');
+                button.title = hidden ? 'Show sidebar' : 'Hide sidebar';
+            }
+            try { localStorage.setItem('premiumSidebarHidden', hidden ? '1' : '0'); } catch (e) {}
+            requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        }
+
         function toggleScreenshotMode(forceState) {
             const enabled = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('screenshot-mode');
             document.body.classList.toggle('screenshot-mode', enabled);
@@ -1607,12 +1645,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 let taskLabel = "";
                 let multiplier = 0;
                 let units = 0;
-                // JD Entries are counted separately from KPI points. Compound Run JD
-                // labels count as the number of included JD activities.
+                // JD Entries are counted as unique Staff + Date + JD type in Staff KPI.
+                // Repeated source rows and CPE-type variants must not inflate this count.
                 let jdEntries = 1;
-                if (normE.includes('run') && normE.includes('cleaning') && normE.includes('default')) jdEntries = 4;
-                else if (normE.includes('run') && normE.includes('cleaning')) jdEntries = 2;
-                else if (normE === 'run') jdEntries = 1;
 
                 if (normE === 'run' || normE === 'default') {
                     if (!hasValidMac) return;
@@ -3644,13 +3679,21 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const dateRows = monthRows.filter(x => (!fromEl.value || x.date >= fromEl.value) && (!toEl.value || x.date <= toEl.value));
             const staffMap = {};
             dateRows.forEach(item => {
-                if (!staffMap[item.employee]) staffMap[item.employee] = { name:item.employee, totalKpi:0, totalUnits:0, jdEntries:0, dates:new Set(), daily:{} };
+                if (!staffMap[item.employee]) staffMap[item.employee] = { name:item.employee, totalKpi:0, totalUnits:0, jdEntries:0, jdEntryKeys:new Set(), dates:new Set(), daily:{} };
                 const st = staffMap[item.employee];
-                st.jdEntries += (item.jdEntries || 1); st.totalKpi += item.kpiPoints; st.totalUnits += item.units; st.dates.add(item.date);
+                const jdTypeKey = normalizeJdKey(item.task);
+                const uniqueJdKey = `${item.date}|${jdTypeKey}`;
+                if (jdTypeKey && !st.jdEntryKeys.has(uniqueJdKey)) {
+                    st.jdEntryKeys.add(uniqueJdKey);
+                    st.jdEntries += 1;
+                }
+                // Keep KPI and unit aggregation unchanged; only JD Entries is deduplicated.
+                st.totalKpi += item.kpiPoints; st.totalUnits += item.units; st.dates.add(item.date);
                 st.daily[item.date] = (st.daily[item.date] || 0) + item.kpiPoints;
             });
             const summaries = Object.values(staffMap).map(st => {
                 st.activeDays = st.dates.size;
+                delete st.jdEntryKeys;
                 st.score = st.activeDays ? st.totalKpi / st.activeDays : 0;
                 st.achievement = DAILY_TARGET > 0 ? st.score / DAILY_TARGET * 100 : 0;
                 st.meet = Math.round(st.score) >= DAILY_TARGET;
@@ -5424,6 +5467,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
         let dashboardAppStarted = false;
         let dashboardActiveUserId = null;
+        let dashboardPresenceChannel = null;
+        let dashboardPresenceUserId = null;
 
         let dashboardActiveRole = '';
         let dashboardHcScope = '';
@@ -5878,6 +5923,100 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             }
         }
 
+        function getDashboardDisplayName(user) {
+            const metadata = user && user.user_metadata ? user.user_metadata : {};
+            const candidate = metadata.full_name || metadata.name || metadata.display_name ||
+                metadata.preferred_username || (user && user.email ? user.email.split('@')[0] : '');
+            return String(candidate || `User ${(user && user.id ? user.id : '').slice(0, 6)}`).trim();
+        }
+
+        function renderDashboardPresence() {
+            const countEl = document.getElementById('dashboard-active-count');
+            const listEl = document.getElementById('dashboard-active-users');
+            if (!countEl || !listEl) return;
+
+            const state = dashboardPresenceChannel && typeof dashboardPresenceChannel.presenceState === 'function'
+                ? dashboardPresenceChannel.presenceState()
+                : {};
+            const usersById = new Map();
+            Object.entries(state || {}).forEach(([presenceKey, presences]) => {
+                (Array.isArray(presences) ? presences : []).forEach(presence => {
+                    const id = String(presence.user_id || presenceKey || '');
+                    if (!id) return;
+                    if (!usersById.has(id)) {
+                        usersById.set(id, {
+                            name: String(presence.display_name || `User ${id.slice(0, 6)}`),
+                            role: String(presence.role || '')
+                        });
+                    }
+                });
+            });
+
+            const users = Array.from(usersById.values()).sort((a, b) => a.name.localeCompare(b.name));
+            countEl.textContent = String(users.length);
+            listEl.replaceChildren();
+            if (!users.length) {
+                listEl.textContent = 'No active users detected';
+                return;
+            }
+            users.forEach(user => {
+                const row = document.createElement('div');
+                row.className = 'active-user';
+                const dot = document.createElement('span');
+                dot.className = 'active-dot';
+                const label = document.createElement('span');
+                label.textContent = user.name + (user.role ? ` · ${user.role}` : '');
+                row.append(dot, label);
+                listEl.appendChild(row);
+            });
+        }
+
+        async function stopDashboardPresence() {
+            const channel = dashboardPresenceChannel;
+            dashboardPresenceChannel = null;
+            dashboardPresenceUserId = null;
+            renderDashboardPresence();
+            if (channel) {
+                try { await dashboardSupabase.removeChannel(channel); }
+                catch (error) { console.warn('Presence channel cleanup failed:', error); }
+            }
+        }
+
+        async function startDashboardPresence(user) {
+            if (!user || !user.id) return;
+            if (dashboardPresenceChannel && dashboardPresenceUserId === user.id) return;
+            await stopDashboardPresence();
+
+            const displayName = getDashboardDisplayName(user);
+            const channel = dashboardSupabase.channel('provision-dashboard-active-users', {
+                config: { presence: { key: user.id } }
+            });
+            dashboardPresenceChannel = channel;
+            dashboardPresenceUserId = user.id;
+
+            channel.on('presence', { event: 'sync' }, () => renderDashboardPresence());
+            channel.subscribe(async status => {
+                if (status === 'SUBSCRIBED') {
+                    try {
+                        await channel.track({
+                            user_id: user.id,
+                            display_name: displayName,
+                            role: dashboardActiveRole,
+                            online_at: new Date().toISOString()
+                        });
+                        renderDashboardPresence();
+                    } catch (error) {
+                        console.warn('Dashboard presence tracking failed:', error);
+                        const listEl = document.getElementById('dashboard-active-users');
+                        if (listEl) listEl.textContent = 'Presence unavailable';
+                    }
+                } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    const listEl = document.getElementById('dashboard-active-users');
+                    if (listEl) listEl.textContent = 'Presence unavailable (check Supabase Realtime)';
+                }
+            });
+        }
+
         async function activateDashboardForUser(user) {
             if (!user || !user.id) {
                 showLoginScreen();
@@ -5931,6 +6070,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             document.getElementById('app-header').classList.remove('hidden');
             document.getElementById('app-main').classList.remove('hidden');
             document.getElementById('premium-sidebar').classList.remove('hidden');
+            await startDashboardPresence(user);
             const premiumImportNav = document.getElementById('premium-import-nav');
             if (premiumImportNav) premiumImportNav.classList.toggle('hidden', !['admin', 'manager'].includes(role) || dashboardHcScope !== 'ALL');
             premiumNavigate('overview', document.querySelector('#premium-sidebar [data-premium-section="overview"]'));
@@ -5949,6 +6089,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 autoReloadTimerId = null;
             }
             dashboardAppStarted = false;
+            await stopDashboardPresence();
             dashboardActiveUserId = null;
             await dashboardSupabase.auth.signOut();
             document.getElementById('login-password').value = '';
@@ -5957,6 +6098,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                if (localStorage.getItem('premiumSidebarHidden') === '1') togglePremiumSidebar(true);
+            } catch (e) {}
             // Surface callback errors (expired/invalid recovery links) without exposing tokens.
             const callbackParams = new URLSearchParams(window.location.search);
             const callbackHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
@@ -6099,6 +6243,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     return;
                 }
                 if (event === 'SIGNED_OUT' || !session) {
+                    stopDashboardPresence();
                     dashboardActiveUserId = null;
                     dashboardActiveRole = '';
                     dashboardHcScope = '';
