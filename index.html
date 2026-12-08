@@ -4258,46 +4258,36 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         async function handleRegionalLeaveChange(region, date, rawValue) {
             const regionCode = normalizeRegionalLeaveRegion(region);
             if (!canEditHcRegion(regionCode)) return;
-
-            const entries = [];
-            const tokens = String(rawValue || '').split(/[;,\n]+/).map(value => value.trim()).filter(Boolean);
-            for (const token of tokens) {
-                const match = token.match(/^(.*?)(?:\s*[:=]\s*|\s+)(0(?:\.5)?|1)$/);
-                if (!match || !match[1].trim()) {
-                    alert('Leave format မမှန်ပါ။ ဥပမာ: Staff Name:1; Staff Name:0.5');
-                    return;
-                }
-                const name = match[1].trim();
-                const value = Number(match[2]);
-                if (![0, 0.5, 1].includes(value)) {
-                    alert('Leave value ကို 0, 0.5 သို့မဟုတ် 1 သာ ထည့်ပါ။');
-                    return;
-                }
-                entries.push({ name, value });
+            const leaveCount = Number(String(rawValue ?? '').trim());
+            if (!Number.isFinite(leaveCount) || leaveCount < 0 || !Number.isInteger(leaveCount) || leaveCount > 40) {
+                alert('Leave အရေအတွက်ကို 0 မှ 40 အတွင်း ကိန်းပြည့်သာ ထည့်ပါ။');
+                renderRegionalKpiView();
+                return;
             }
-
             const prefix = `${regionCode}|${date}|`;
-            const latestByName = new Map();
-            entries.forEach(item => latestByName.set(item.name.toLowerCase(), item));
-            const nextValues = new Map();
-            latestByName.forEach(item => {
-                nextValues.set(regionalLeaveRecordKey(regionCode, date, item.name), item.value);
-            });
-
+            const aggregateKey = regionalLeaveRecordKey(regionCode, date, '__TOTAL__');
             const cloudSaves = [];
-            Object.keys(regionalLeaveInputs || {}).filter(key => key.startsWith(prefix)).forEach(key => {
-                if (!nextValues.has(key)) {
-                    regionalLeaveInputs[key] = 0;
-                    cloudSaves.push(saveDashboardHc('regional_leave', key, 0, regionCode));
-                }
+            // Clear older name-based leave records for this date, then save one daily count.
+            Object.keys(regionalLeaveInputs || {}).filter(key => key.startsWith(prefix) && key !== aggregateKey).forEach(key => {
+                regionalLeaveInputs[key] = 0;
+                cloudSaves.push(saveDashboardHc('regional_leave', key, 0, regionCode));
             });
-            nextValues.forEach((value, key) => {
-                regionalLeaveInputs[key] = value;
-                cloudSaves.push(saveDashboardHc('regional_leave', key, value, regionCode));
-            });
-
+            regionalLeaveInputs[aggregateKey] = leaveCount;
+            cloudSaves.push(saveDashboardHc('regional_leave', aggregateKey, leaveCount, regionCode));
             localStorage.setItem('regionalLeaveInputs', JSON.stringify(regionalLeaveInputs));
             await Promise.all(cloudSaves);
+            renderRegionalKpiView();
+        }
+
+        function handleNetHcChange(region, dt, val) {
+            const regionCode = normalizeRegionalLeaveRegion(region);
+            const netHc = Math.max(0, Number(val) || 0);
+            const leaveCount = getRegionalLeaveTotal(regionCode, dt);
+            const key = `${regionCode}_${dt}_daily`;
+            // Store the normal HC internally; the table displays HC after subtracting Leave.
+            regionalHcInputs[key] = netHc + leaveCount;
+            localStorage.setItem('regionalHcInputs', JSON.stringify(regionalHcInputs));
+            saveDashboardHc('regional', key, regionalHcInputs[key], regionCode);
             renderRegionalKpiView();
         }
 
@@ -4407,16 +4397,15 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 <th class="p-2 text-left bg-slate-800 text-white border border-slate-500">Region</th>
                 <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Date</th>
                 ${categories.map(c => `<th class="p-2 text-center font-black ${c.head} border border-slate-400">${c.label}</th>`).join('')}
-                <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Total</th>
                 <th class="p-2 text-center bg-rose-100 text-rose-900 border border-rose-300">Leave</th>
-                <th class="p-2 text-center bg-amber-100 text-amber-900 border border-amber-300">Base HC</th>
-                <th class="p-2 text-center bg-orange-100 text-orange-900 border border-orange-300">Daily HC</th>
+                <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Total</th>
+                <th class="p-2 text-center bg-orange-100 text-orange-900 border border-orange-300">HC</th>
                 <th class="p-2 text-center bg-blue-100 text-blue-900 border border-blue-300">1 HC KPI</th>
                 <th class="p-2 text-center bg-emerald-100 text-emerald-900 border border-emerald-300">MEET KPI (≥ 150)</th>
             </tr></thead>`;
             let rowsHtml = '';
             if (!sortedDates.length) {
-                rowsHtml = `<tr><td colspan="${categories.length + 8}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`;
+                rowsHtml = `<tr><td colspan="${categories.length + 7}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`;
             } else {
                 displayRegions.forEach(region => {
                     const regionColor = region === 'ENUO' ? 'bg-blue-50 text-blue-900' : region === 'HGAO' ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900';
@@ -4439,31 +4428,22 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         regionHcTotal += hc;
                         categories.forEach(c => regionCategoryTotals[c.key] += Number(values[c.key]) || 0);
 
-                        const baseHcCell = isAll
-                            ? `<span class="inline-flex min-w-[52px] justify-center rounded-md border border-amber-300 bg-amber-50 px-2 py-1 font-black text-amber-900">${fmt(baseHc)}</span>`
-                            : `<select ${canEditHcRegion(region) ? '' : 'disabled'} onchange="handleHcChange('${region}','${d}','daily',this.value)" class="w-[76px] p-1.5 rounded-md border border-amber-300 bg-white text-center font-black text-amber-900 shadow-sm">${hcOptions.map(v => `<option value="${v}" ${v === baseHc ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+                        const hcCell = isAll || !canEditHcRegion(region)
+                            ? `<span class="inline-flex min-w-[52px] justify-center rounded-md border border-orange-300 bg-orange-50 px-2 py-1 font-black text-orange-900">${fmt(hc)}</span>`
+                            : `<select onchange="handleNetHcChange('${region}','${d}',this.value)" class="w-[76px] p-1.5 rounded-md border border-orange-300 bg-white text-center font-black text-orange-900 shadow-sm">${hcOptions.map(v => `<option value="${v}" ${v === hc ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
 
-                        let leaveCell = '';
-                        if (isAll) {
-                            const summary = regions.flatMap(r => getRegionalLeaveEntries(r, d).map(item => `${r}: ${item.name}:${item.value}`)).join('; ');
-                            leaveCell = `<div class="min-w-[190px] text-left text-[10px] font-semibold text-slate-700">${summary ? escapeRegionalLeaveHtml(summary) : '—'}</div><div class="text-[10px] font-black text-rose-700">${fmt(leave)} day(s)</div>`;
-                        } else if (canEditHcRegion(region)) {
-                            const leaveText = formatRegionalLeaveEntries(region, d);
-                            leaveCell = `<textarea rows="2" placeholder="Staff Name:1; Staff Name:0.5" onchange="handleRegionalLeaveChange('${region}','${d}',this.value)" class="w-[210px] min-h-[42px] rounded-md border border-rose-300 bg-white p-1.5 text-[10px] font-bold text-slate-800" aria-label="Leave staff and days for ${region} ${d}">${escapeRegionalLeaveHtml(leaveText)}</textarea><div class="text-[10px] font-black text-rose-700">${fmt(leave)} day(s)</div>`;
-                        } else {
-                            const leaveText = formatRegionalLeaveEntries(region, d);
-                            leaveCell = `<div class="min-w-[190px] text-left text-[10px] font-semibold text-slate-700">${leaveText ? escapeRegionalLeaveHtml(leaveText) : '—'}</div><div class="text-[10px] font-black text-rose-700">${fmt(leave)} day(s)</div>`;
-                        }
+                        const leaveCell = isAll || !canEditHcRegion(region)
+                            ? `<span class="font-black text-rose-800">${leave > 0 ? fmt(leave) : '-'}</span>`
+                            : `<input type="number" min="0" max="40" step="1" value="${leave || ''}" placeholder="-" onchange="handleRegionalLeaveChange('${region}','${d}',this.value)" class="w-[58px] p-1.5 rounded-md border border-rose-300 bg-white text-center font-black text-rose-800" aria-label="Leave count for ${region} ${d}">`;
 
                         const meet = hc > 0 && kpi >= DAILY_TARGET;
                         rowsHtml += `<tr class="hover:bg-slate-50 font-bold">
                             ${index === 0 ? `<td rowspan="${regionDates.length}" class="p-2 text-center align-middle ${regionColor} border border-slate-300 font-black">${region}</td>` : ''}
                             <td class="p-2 text-center whitespace-nowrap border border-slate-300 text-slate-800">${d}</td>
                             ${categories.map(c => `<td class="p-2 text-center border border-slate-300 ${c.key === 'qc' ? 'bg-indigo-50/40' : ''}">${fmt(values[c.key])}</td>`).join('')}
-                            <td class="p-2 text-center border border-slate-300 bg-slate-50 font-black">${fmt(qty)}</td>
                             <td class="p-1.5 text-center border border-slate-300 bg-rose-50/40">${leaveCell}</td>
-                            <td class="p-1.5 text-center border border-slate-300 bg-amber-50/40">${baseHcCell}</td>
-                            <td class="p-2 text-center border border-slate-300 bg-orange-50/40 text-orange-900 font-black">${fmt(hc)}</td>
+                            <td class="p-2 text-center border border-slate-300 bg-slate-50 font-black">${fmt(qty)}</td>
+                            <td class="p-2 text-center border border-slate-300 bg-orange-50/40 text-orange-900 font-black">${hcCell}</td>
                             <td class="p-2 text-center border border-slate-300 bg-blue-50/40 text-blue-900">${fmt(kpi)}</td>
                             <td class="p-2 text-center border border-slate-300"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${meet ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${meet ? 'YES' : 'NO'}</span></td>
                         </tr>`;
@@ -4474,9 +4454,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     rowsHtml += `<tr class="bg-slate-100 border-y-2 border-slate-400 font-black">
                         <td class="p-2 text-center border border-slate-300 ${regionColor}" colspan="2">${region} TOTAL</td>
                         ${categories.map(c => `<td class="p-2 text-center border border-slate-300">${fmt(regionCategoryTotals[c.key])}</td>`).join('')}
+                        <td class="p-2 text-center border border-slate-300 bg-rose-50 text-rose-900">${regionLeaveTotal > 0 ? fmt(regionLeaveTotal) : '-'}</td>
                         <td class="p-2 text-center border border-slate-300">${fmt(regionQtyTotal)}</td>
-                        <td class="p-2 text-center border border-slate-300 bg-rose-50 text-rose-900">${fmt(regionLeaveTotal)}</td>
-                        <td class="p-2 text-center border border-slate-300 bg-amber-50 text-amber-900">${fmt(regionBaseHcTotal)}</td>
                         <td class="p-2 text-center border border-slate-300 bg-orange-50 text-orange-900">${fmt(regionHcTotal)}</td>
                         <td class="p-2 text-center border border-slate-300 bg-blue-50 text-blue-900">${fmt(totalKpi)}</td>
                         <td class="p-2 text-center border border-slate-300"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${totalMeet ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${totalMeet ? 'YES' : 'NO'}</span></td>
@@ -4489,9 +4468,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     rowsHtml += `<tr class="bg-slate-900 text-white font-black">
                         <td class="p-2 text-center border border-slate-600" colspan="2">GRAND TOTAL</td>
                         ${categories.map(c => `<td class="p-2 text-center border border-slate-600">${fmt(grand[c.key])}</td>`).join('')}
+                        <td class="p-2 text-center border border-slate-600 text-rose-200">${totalLeave > 0 ? fmt(totalLeave) : '-'}</td>
                         <td class="p-2 text-center border border-slate-600">${fmt(totalCount)}</td>
-                        <td class="p-2 text-center border border-slate-600 text-rose-200">${fmt(totalLeave)}</td>
-                        <td class="p-2 text-center border border-slate-600 text-amber-200">${fmt(baseHcTotal)}</td>
                         <td class="p-2 text-center border border-slate-600 text-orange-200">${fmt(totalHc)}</td>
                         <td class="p-2 text-center border border-slate-600 text-blue-200">${fmt(grandKpi)}</td>
                         <td class="p-2 text-center border border-slate-600"><span class="inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${grandMeet ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${grandMeet ? 'YES' : 'NO'}</span></td>
@@ -4502,13 +4480,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             container.innerHTML = `<div class="space-y-4">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-white p-4 rounded-xl border-t-4 border-indigo-600 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL QTY</div><div class="text-2xl font-black text-indigo-800">${fmt(totalCount)}</div></div>
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-amber-500 shadow-sm"><div class="text-xs font-bold text-slate-500">BASE HC</div><div class="text-2xl font-black text-amber-800">${fmt(baseHcTotal)}</div></div>
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-rose-500 shadow-sm"><div class="text-xs font-bold text-slate-500">LEAVE DAYS</div><div class="text-2xl font-black text-rose-800">${fmt(totalLeave)}</div></div>
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-emerald-500 shadow-sm"><div class="text-xs font-bold text-slate-500">DAILY HC / OVERALL KPI</div><div class="text-2xl font-black text-emerald-800">${fmt(totalHc)} / ${fmt(overallKpi)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-emerald-500 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL HC</div><div class="text-2xl font-black text-emerald-800">${fmt(totalHc)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-rose-500 shadow-sm"><div class="text-xs font-bold text-slate-500">TOTAL LEAVE</div><div class="text-2xl font-black text-rose-800">${fmt(totalLeave)}</div></div>
+                    <div class="bg-white p-4 rounded-xl border-t-4 border-blue-500 shadow-sm"><div class="text-xs font-bold text-slate-500">OVERALL KPI</div><div class="text-2xl font-black text-blue-800">${fmt(overallKpi)}</div></div>
                 </div>
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                    <div class="flex flex-wrap justify-between items-center gap-2"><span class="px-3 py-2 rounded-lg text-xs font-black text-white ${badge}">${isAll ? 'ALL REGION' : activeRegionalTab} KPI BREAKDOWN</span><span class="text-xs text-slate-500">Leave format: Staff Name:1 or Staff Name:0.5 · Daily HC = Base HC − Leave</span></div>
-                    <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-[1420px] w-full text-[10px] sm:text-xs border-collapse">${header}<tbody>${rowsHtml}</tbody></table></div>
+                    <div class="flex flex-wrap justify-between items-center gap-2"><span class="px-3 py-2 rounded-lg text-xs font-black text-white ${badge}">${isAll ? 'ALL REGION' : activeRegionalTab} KPI BREAKDOWN</span><span class="text-xs text-slate-500">Leave column မှာ ခွင့်ယူသူ အရေအတွက်ကို ထည့်ပါ · HC = ပုံမှန် HC − Leave</span></div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-[1260px] w-full text-[10px] sm:text-xs border-collapse">${header}<tbody>${rowsHtml}</tbody></table></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="rounded-xl border border-slate-200 bg-white p-3"><h3 class="text-sm font-black mb-2">Category Summary</h3><table class="w-full text-xs"><tbody>${summaryRows}</tbody></table></div>
