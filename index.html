@@ -181,6 +181,32 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 @media(max-width:700px){body.screenshot-mode #app-main{padding:6px!important}body.screenshot-mode #app-main table th,body.screenshot-mode #app-main table td{font-size:7px!important;padding:3px 2px!important}}
 @media print{#screenshot-mode-toggle{display:none!important}body.screenshot-mode #app-main{padding:0!important}body.screenshot-mode #app-main table th,body.screenshot-mode #app-main table td{font-size:8px!important}}
 
+
+        /* ONU QC: distinct parameter header colors and matching chart bars. */
+        #section-onu #param-summary-tbody tr:first-child td { font-weight: 800; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(1) { background:#1e293b; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(2) { background:#2563eb; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(3) { background:#0f766e; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(4) { background:#7c3aed; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(5) { background:#0891b2; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(6) { background:#d97706; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(7) { background:#16a34a; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(8) { background:#e11d48; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(9) { background:#475569; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(10) { background:#9333ea; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(11) { background:#0e7490; }
+        #section-onu table:has(#param-summary-tbody) thead th:nth-child(12) { background:#9f1239; }
+        /* Staff KPI cards: soft tinted backgrounds with strong metric colors. */
+        #section-staff-kpi .staff-kpi-metric:nth-child(1) { background:linear-gradient(140deg,#eff6ff 0%,#dbeafe 100%); border-color:#93c5fd; }
+        #section-staff-kpi .staff-kpi-metric:nth-child(2) { background:linear-gradient(140deg,#ecfdf5 0%,#d1fae5 100%); border-color:#6ee7b7; }
+        #section-staff-kpi .staff-kpi-metric:nth-child(3) { background:linear-gradient(140deg,#fff1f2 0%,#ffe4e6 100%); border-color:#fda4af; }
+        #section-staff-kpi .staff-kpi-metric:nth-child(4) { background:linear-gradient(140deg,#f5f3ff 0%,#ede9fe 100%); border-color:#c4b5fd; }
+        #section-staff-kpi .staff-kpi-metric:after { background:rgba(255,255,255,.55); }
+        /* Regional KPI HC and Leave controls: make selected/entered numbers unmistakably bold. */
+        #regional-kpi-container select[onchange*="handleNetHcChange"],
+        #regional-kpi-container select[onchange*="handleNetHcChange"] option,
+        #regional-kpi-container input[aria-label^="Leave count"] { font-weight:900 !important; font-variant-numeric:tabular-nums; }
+        #regional-kpi-container select[onchange*="handleNetHcChange"] { font-size:14px; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
@@ -567,6 +593,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                                 <th class="p-3 border border-slate-600">Model</th>
                                 <th class="p-3 border border-slate-600 text-center">Total</th>
                                 <th class="p-3 border border-slate-600 text-center">Passed</th>
+                                <th class="p-3 border border-slate-600 text-center">Pass Rate</th>
                                 <th class="p-3 border border-slate-600 text-center">Failed</th>
                                 <th class="p-3 border border-slate-600 text-center">Fail Rate</th>
                             </tr>
@@ -5327,7 +5354,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         return `
                             <tr class="hover:bg-slate-50 border-b border-slate-200">
                                 <td class="p-2 border border-slate-200 font-black text-slate-900 bg-slate-50/50">${m}</td>
-                                ${paramKeys.map(pk => `<td class="p-2 border border-slate-200 text-center ${d[pk] ? 'text-rose-600 font-black' : 'text-slate-400'}">${d[pk]}</td>`).join('')}
+                                ${paramKeys.map((pk, idx) => { const colors = ['#2563eb','#0f766e','#7c3aed','#0891b2','#d97706','#16a34a','#e11d48','#475569','#9333ea','#0e7490']; return `<td class="p-2 border border-slate-200 text-center font-black" style="color:${d[pk] ? colors[idx % colors.length] : '#94a3b8'};background:${d[pk] ? colors[idx % colors.length] + '12' : '#fff'}">${d[pk]}</td>`; }).join('')}
                                 <td class="p-2 border border-slate-200 text-center font-black text-rose-700 bg-rose-50/40">${d.totalFail}</td>
                             </tr>
                         `;
@@ -5336,7 +5363,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     matrixRowsHtml += `
                         <tr class="bg-slate-200 font-black text-slate-900 border-t-2 border-slate-400">
                             <td class="p-2 border border-slate-300 uppercase">TOTAL</td>
-                            ${paramKeys.map(pk => `<td class="p-2 border border-slate-300 text-center text-rose-700">${colTotals[pk]}</td>`).join('')}
+                            ${paramKeys.map((pk, idx) => { const colors = ['#2563eb','#0f766e','#7c3aed','#0891b2','#d97706','#16a34a','#e11d48','#475569','#9333ea','#0e7490']; return `<td class="p-2 border border-slate-300 text-center font-black" style="color:${colors[idx % colors.length]}">${colTotals[pk]}</td>`; }).join('')}
                             <td class="p-2 border border-slate-300 text-center text-rose-800 bg-rose-100">${colTotals.totalFail}</td>
                         </tr>
                     `;
@@ -5354,8 +5381,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         datasets: [{
                             label: `Failed Count (${currentOnuRegion})`,
                             data: paramKeys.map(pk => colTotals[pk]),
-                            backgroundColor: '#f43f5e',
-                            borderRadius: 4
+                            backgroundColor: ['#2563eb','#0f766e','#7c3aed','#0891b2','#d97706','#16a34a','#e11d48','#475569','#9333ea','#0e7490'],
+                            borderRadius: 5
                         }]
                     },
                     options: {
@@ -5374,16 +5401,18 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             let sortedModels = Object.keys(deviceModelStats).sort();
             if (devTbody) {
                 if (sortedModels.length === 0) {
-                    devTbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">No device model records for ${currentOnuRegion}</td></tr>`;
+                    devTbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">No device model records for ${currentOnuRegion}</td></tr>`;
                 } else {
                     devTbody.innerHTML = sortedModels.map(m => {
                         let d = deviceModelStats[m];
+                        let pRate = d.total > 0 ? ((d.pass / d.total) * 100).toFixed(2) + '%' : '0.00%';
                         let fRate = d.total > 0 ? ((d.fail / d.total) * 100).toFixed(2) + '%' : '0.00%';
                         return `
                             <tr class="hover:bg-slate-50 border-b border-slate-200">
                                 <td class="p-3 border border-slate-200 font-black text-slate-900">${m}</td>
                                 <td class="p-3 border border-slate-200 text-center font-black text-blue-900">${d.total}</td>
                                 <td class="p-3 border border-slate-200 text-center font-black text-emerald-600">${d.pass}</td>
+                                <td class="p-3 border border-slate-200 text-center font-black text-teal-700 bg-teal-50/60">${pRate}</td>
                                 <td class="p-3 border border-slate-200 text-center font-black text-rose-600">${d.fail}</td>
                                 <td class="p-3 border border-slate-200 text-center font-black text-amber-700">${fRate}</td>
                             </tr>
