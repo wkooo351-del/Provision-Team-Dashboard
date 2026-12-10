@@ -1406,9 +1406,6 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 { key: 'dbm', label: 'DBM' },
                 { key: 'accessories', label: 'Accessories' },
                 { key: 'accessory', label: 'Accessories' },
-                { key: 'mac', label: 'MAC' },
-                { key: 'cover change', label: 'Cover change' },
-                { key: 'cover changed', label: 'Cover change' },
                 { key: 'injector test', label: 'Injector Test' },
                 { key: 'injector', label: 'Injector Test' }
             ];
@@ -1424,6 +1421,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 { key: 'in out', label: 'In out' },
                 { key: 'inout', label: 'In out' },
                 { key: 'battery', label: 'Battery' },
+                { key: 'mac', label: 'MAC' },
+                { key: 'cover change', label: 'Cover change' },
+                { key: 'cover changed', label: 'Cover change' },
                 { key: 'cleaning', label: 'Cleaning' },
                 { key: 'clean', label: 'Cleaning' },
                 { key: 'speed test', label: 'Speed Test' },
@@ -1596,7 +1596,12 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 if (!dt || !emp) return;
                 let cls = classifyAttendanceRecord(row);
                 if (cls.status === 'Leave') {
-                    let key = `${emp.toLowerCase()}__${dt}`;
+                    // Attendance workbook spells this staff member as "Htut Khaung Win",
+                    // while the JD table uses "Htut Kaung Win". Keep both source spellings
+                    // mapped to the same staff key so the Leave count is not missed.
+                    let leaveEmpName = emp.toLowerCase();
+                    if (leaveEmpName === 'htut khaung win') leaveEmpName = 'htut kaung win';
+                    let key = `${leaveEmpName}__${dt}`;
                     leaveByEmpDate[key] = (leaveByEmpDate[key] || 0) + 1;
                 }
             });
@@ -1924,6 +1929,21 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             let leaveByEmpDate = buildLeaveLookupFromAttendance();
             let targetDatesForLeave = selectedJdKpiDates.length > 0 ? selectedJdKpiDates : availableJdKpiDates;
 
+            // Include leave-only employees in the breakdown even when they have no JD/KPI row.
+            // Keep their KPI totals at zero and exclude them from KPI meet/no-meet counts.
+            (teamAttendanceRawRows || []).forEach(row => {
+                let leaveDate = normalizeJdKpiDate(getVal(row, ['Date'], 0));
+                let sourceName = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim();
+                if (!leaveDate || !sourceName || !targetDatesForLeave.includes(leaveDate)) return;
+                if (classifyAttendanceRecord(row).status !== 'Leave') return;
+                let displayName = sourceName.toLowerCase() === 'htut khaung win' ? 'Htut Kaung Win' : sourceName;
+                if (!empMap[displayName]) {
+                    empMap[displayName] = {
+                        name: displayName, totalKpi: 0, totalUnits: 0, tasks: {}, dates: {}, leaveOnly: true
+                    };
+                }
+            });
+
             let jdColumns = [
                 ...activeTaskOrder.filter(t => discoveredTasksSet.has(t)),
                 ...Array.from(discoveredTasksSet).filter(t => !activeTaskOrder.includes(t)).sort()
@@ -1969,15 +1989,17 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     empLeaveCount += (leaveByEmpDate[lKey] || 0);
                 });
 
-                if (isMeet) meetCount++;
-                else {
-                    noMeetCount++;
-                    noMeetEmployees.push({
+                if (!eObj.leaveOnly) {
+                    if (isMeet) meetCount++;
+                    else {
+                        noMeetCount++;
+                        noMeetEmployees.push({
                         name: name,
                         totalKpi: eObj.totalKpi,
                         avgKpi: scoreForStatus,
                         activeDays: activeDays
-                    });
+                        });
+                    }
                 }
 
                 return {
@@ -2067,6 +2089,25 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 let jdColTotals = {};
                 jdColumns.forEach(col => jdColTotals[col] = 0);
 
+                // Attendance for this table is matched by Staff Name + Date from
+                // the imported Team KPI and Attendance sheet. Leave remains in
+                // its existing LEAVE column and is not repeated as attendance.
+                let attendanceByEmpDate = {};
+                (teamAttendanceRawRows || []).forEach(row => {
+                    let attDate = parseLocalDate(getVal(row, ['Date'], 0));
+                    let attName = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim();
+                    if (!attDate || !attName || !selectedJdKpiDates.includes(attDate)) return;
+                    let cls = classifyAttendanceRecord(row);
+                    let empKey = attName.toLowerCase() === 'htut khaung win' ? 'htut kaung win' : attName.toLowerCase();
+                    if (!attendanceByEmpDate[empKey]) attendanceByEmpDate[empKey] = {};
+                    if (cls.status === 'Leave') {
+                        attendanceByEmpDate[empKey][attDate] = 'Leave';
+                    } else if (attendanceByEmpDate[empKey][attDate] !== 'Leave') {
+                        attendanceByEmpDate[empKey][attDate] = cls.status;
+                    }
+                });
+
+                let attendanceTotals = { onTime: 0, late: 0 };
                 let rowsHtml = empSummaryList.map(emp => {
                     let isSelected = emp.name === selectedJdKpiEmployee;
                     let rowHighlight = isSelected ? 'bg-blue-50/40' : 'hover:bg-slate-50';
@@ -2080,20 +2121,35 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
                     let kpiValue = emp.totalKpi;
                     let rowMeet = emp.isMeet;
-                    let badge = rowMeet
-                        ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] whitespace-nowrap font-black bg-emerald-100 text-emerald-800">MEET KPI</span>`
-                        : `<span class="px-1.5 py-0.5 rounded-full text-[10px] whitespace-nowrap font-black bg-rose-100 text-rose-800">NO MEET KPI</span>`;
+                    let badge = emp.leaveOnly
+                        ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] whitespace-nowrap font-black bg-amber-100 text-amber-800">LEAVE</span>`
+                        : (rowMeet
+                            ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] whitespace-nowrap font-black bg-emerald-100 text-emerald-800">MEET KPI</span>`
+                            : `<span class="px-1.5 py-0.5 rounded-full text-[10px] whitespace-nowrap font-black bg-rose-100 text-rose-800">NO MEET KPI</span>`);
 
                     let safeEmp = escapeJsSingleQuote(emp.name);
+                    let empAttendance = Object.values(attendanceByEmpDate[emp.name.toLowerCase()] || {})
+                        .filter(status => status === 'ON TIME' || status === 'LATE');
+                    let onTimeCount = empAttendance.filter(status => status === 'ON TIME').length;
+                    let lateCount = empAttendance.filter(status => status === 'LATE').length;
+                    attendanceTotals.onTime += onTimeCount;
+                    attendanceTotals.late += lateCount;
+                    let attendanceText = selectedJdKpiDates.length === 1
+                        ? (empAttendance[0] || '—')
+                        : [onTimeCount ? `ON TIME ×${onTimeCount}` : '', lateCount ? `LATE ×${lateCount}` : ''].filter(Boolean).join(' · ') || '—';
+                    let attendanceClass = lateCount > 0
+                        ? 'text-rose-700 bg-rose-50/40'
+                        : (onTimeCount > 0 ? 'text-emerald-700 bg-emerald-50/40' : 'text-slate-400');
 
                     return `
                         <tr onclick="selectJdKpiEmployeeCard('${safeEmp}')" class="${rowHighlight} border-b border-slate-200 text-[11px] font-bold text-slate-800 cursor-pointer">
                             <td class="px-2 py-2 border border-slate-200 font-black text-slate-900 bg-slate-50">${emp.name}</td>
                             ${jdCellsHtml}
                             <td class="px-1.5 py-2 border border-slate-200 text-center ${emp.leaveCount > 0 ? 'font-black text-amber-800 bg-amber-50/40' : 'text-slate-400 font-normal'}">${emp.leaveCount > 0 ? emp.leaveCount : '-'}</td>
-                            <td class="px-1.5 py-2 border border-slate-200 text-center font-black text-slate-950 bg-slate-100/70">${formatUnitScore(emp.totalUnits)}</td>
-                            <td class="px-1.5 py-2 border border-slate-200 text-center font-black ${rowMeet ? 'text-emerald-700 bg-emerald-50/30' : 'text-rose-700 bg-rose-50/30'}">${formatKpiScore(kpiValue)}</td>
+                            <td class="px-1.5 py-2 border border-slate-200 text-center font-black text-slate-950 bg-slate-100/70">${emp.leaveOnly ? '-' : formatUnitScore(emp.totalUnits)}</td>
+                            <td class="px-1.5 py-2 border border-slate-200 text-center font-black ${emp.leaveOnly ? 'text-amber-700 bg-amber-50/30' : (rowMeet ? 'text-emerald-700 bg-emerald-50/30' : 'text-rose-700 bg-rose-50/30')}">${emp.leaveOnly ? '-' : formatKpiScore(kpiValue)}</td>
                             <td class="px-1.5 py-2 border border-slate-200 text-center">${badge}</td>
+                            <td class="px-1.5 py-2 border border-slate-200 text-center font-black whitespace-nowrap ${attendanceClass}">${attendanceText}</td>
                         </tr>
                     `;
                 }).join('');
@@ -2107,8 +2163,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 let grandUnits = empSummaryList.reduce((acc, e) => acc + e.totalUnits, 0);
                 let grandKpi = empSummaryList.reduce((acc, e) => acc + e.totalKpi, 0);
                 let grandStatusScore = isSingleDayFilter
-                    ? (empSummaryList.length > 0 ? grandKpi / empSummaryList.length : 0)
-                    : (empSummaryList.length > 0 ? empSummaryList.reduce((acc, e) => acc + e.scoreForStatus, 0) / empSummaryList.length : 0);
+                    ? (empSummaryList.filter(e => !e.leaveOnly).length > 0 ? grandKpi / empSummaryList.filter(e => !e.leaveOnly).length : 0)
+                    : (empSummaryList.filter(e => !e.leaveOnly).length > 0 ? empSummaryList.filter(e => !e.leaveOnly).reduce((acc, e) => acc + e.scoreForStatus, 0) / empSummaryList.filter(e => !e.leaveOnly).length : 0);
                 let grandMeet = Math.round(grandStatusScore) >= DAILY_TARGET;
 
                 detailEl.innerHTML = `
@@ -2129,6 +2185,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                                     <th class="px-1.5 py-2 border border-slate-700 text-center bg-slate-900 leading-tight">Total Units</th>
                                     <th class="px-1.5 py-2 border border-slate-700 text-center bg-blue-900 leading-tight">${isSingleDayFilter ? 'Daily KPI' : 'Avg KPI'}</th>
                                     <th class="px-1.5 py-2 border border-slate-700 text-center bg-slate-900 leading-tight">Status (150)</th>
+                                    <th class="px-1.5 py-2 border border-slate-700 text-center bg-emerald-900 leading-tight">Attendance</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -2140,6 +2197,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                                     <td class="px-1.5 py-2 border border-slate-300 text-center bg-slate-300/70">${formatUnitScore(grandUnits)}</td>
                                     <td class="px-1.5 py-2 border border-slate-300 text-center text-blue-950 bg-blue-100/80">${formatKpiScore(grandKpi)}</td>
                                     <td class="p-2.5 border border-slate-300 text-center ${grandMeet ? 'text-emerald-800 bg-emerald-100/80' : 'text-rose-800 bg-rose-100/80'} whitespace-nowrap">${grandMeet ? 'MEET KPI' : 'NO MEET KPI'}</td>
+                                    <td class="px-1.5 py-2 border border-slate-300 text-center font-black text-slate-800 bg-emerald-50/70 whitespace-nowrap">ON TIME: ${attendanceTotals.onTime} · LATE: ${attendanceTotals.late}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -2446,7 +2504,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                                 <th class="p-2.5 border border-slate-700 bg-slate-800 whitespace-nowrap">STAFF</th>
                                 <th class="p-2.5 border border-slate-700 bg-purple-900 text-center whitespace-nowrap">Region</th>
                                 <th class="p-2.5 border border-slate-700 bg-rose-900 text-center whitespace-nowrap">Leave</th>
-                                <th class="p-2.5 border border-slate-700 bg-emerald-900 text-center whitespace-nowrap">Attendance</th>
+                                <th class="p-2.5 border border-slate-700 bg-emerald-900 text-center whitespace-nowrap">Attendance (ON TIME / LATE)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -5403,7 +5461,16 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 if (sortedModels.length === 0) {
                     devTbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">No device model records for ${currentOnuRegion}</td></tr>`;
                 } else {
-                    devTbody.innerHTML = sortedModels.map(m => {
+                    const modelGrandTotal = sortedModels.reduce((acc, model) => {
+                        const d = deviceModelStats[model];
+                        acc.total += Number(d.total) || 0;
+                        acc.pass += Number(d.pass) || 0;
+                        acc.fail += Number(d.fail) || 0;
+                        return acc;
+                    }, { total: 0, pass: 0, fail: 0 });
+                    const grandPassRate = modelGrandTotal.total > 0 ? ((modelGrandTotal.pass / modelGrandTotal.total) * 100).toFixed(2) + '%' : '0.00%';
+                    const grandFailRate = modelGrandTotal.total > 0 ? ((modelGrandTotal.fail / modelGrandTotal.total) * 100).toFixed(2) + '%' : '0.00%';
+                    const modelRowsHtml = sortedModels.map(m => {
                         let d = deviceModelStats[m];
                         let pRate = d.total > 0 ? ((d.pass / d.total) * 100).toFixed(2) + '%' : '0.00%';
                         let fRate = d.total > 0 ? ((d.fail / d.total) * 100).toFixed(2) + '%' : '0.00%';
@@ -5418,6 +5485,15 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                             </tr>
                         `;
                     }).join('');
+                    devTbody.innerHTML = modelRowsHtml + `
+                        <tr class="bg-slate-100 border-t-2 border-slate-400">
+                            <td class="p-3 border border-slate-300 font-black text-slate-950">GRAND TOTAL</td>
+                            <td class="p-3 border border-slate-300 text-center font-black text-blue-950">${modelGrandTotal.total}</td>
+                            <td class="p-3 border border-slate-300 text-center font-black text-emerald-700">${modelGrandTotal.pass}</td>
+                            <td class="p-3 border border-slate-300 text-center font-black text-teal-800 bg-teal-100/70">${grandPassRate}</td>
+                            <td class="p-3 border border-slate-300 text-center font-black text-rose-700">${modelGrandTotal.fail}</td>
+                            <td class="p-3 border border-slate-300 text-center font-black text-amber-800">${grandFailRate}</td>
+                        </tr>`;
                 }
             }
 
