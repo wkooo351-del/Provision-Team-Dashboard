@@ -1591,15 +1591,15 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         function buildLeaveLookupFromAttendance() {
             let leaveByEmpDate = {};
             (teamAttendanceRawRows || []).forEach(row => {
-                let dt = parseLocalDate(getVal(row, ['Date'], 0));
+                // Use the same date normalizer as the JD/KPI filter to avoid date-key mismatches.
+                let dt = normalizeJdKpiDate(getVal(row, ['Date'], 0));
                 let emp = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim();
                 if (!dt || !emp) return;
                 let cls = classifyAttendanceRecord(row);
                 if (cls.status === 'Leave') {
                     // Attendance workbook spells this staff member as "Htut Khaung Win",
-                    // while the JD table uses "Htut Kaung Win". Keep both source spellings
-                    // mapped to the same staff key so the Leave count is not missed.
-                    let leaveEmpName = emp.toLowerCase();
+                    // while the JD table uses "Htut Kaung Win". Normalize both to one key.
+                    let leaveEmpName = emp.toLowerCase().replace(/\\s+/g, ' ').trim();
                     if (leaveEmpName === 'htut khaung win') leaveEmpName = 'htut kaung win';
                     let key = `${leaveEmpName}__${dt}`;
                     leaveByEmpDate[key] = (leaveByEmpDate[key] || 0) + 1;
@@ -2094,7 +2094,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 // its existing LEAVE column and is not repeated as attendance.
                 let attendanceByEmpDate = {};
                 (teamAttendanceRawRows || []).forEach(row => {
-                    let attDate = parseLocalDate(getVal(row, ['Date'], 0));
+                    let attDate = normalizeJdKpiDate(getVal(row, ['Date'], 0));
                     let attName = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim();
                     if (!attDate || !attName || !selectedJdKpiDates.includes(attDate)) return;
                     let cls = classifyAttendanceRecord(row);
@@ -2128,7 +2128,12 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                             : `<span class="px-1.5 py-0.5 rounded-full text-[10px] whitespace-nowrap font-black bg-rose-100 text-rose-800">NO MEET KPI</span>`);
 
                     let safeEmp = escapeJsSingleQuote(emp.name);
-                    let empAttendance = Object.values(attendanceByEmpDate[emp.name.toLowerCase()] || {})
+                    // Normalize the dashboard staff name with the same rule used
+                    // when indexing imported attendance rows. This handles the
+                    // Htut Khaung Win / Htut Kaung Win spelling variation.
+                    let attendanceEmpKey = emp.name.toLowerCase().replace(/\\s+/g, ' ').trim();
+                    if (attendanceEmpKey === 'htut khaung win') attendanceEmpKey = 'htut kaung win';
+                    let empAttendance = Object.values(attendanceByEmpDate[attendanceEmpKey] || {})
                         .filter(status => status === 'ON TIME' || status === 'LATE');
                     let onTimeCount = empAttendance.filter(status => status === 'ON TIME').length;
                     let lateCount = empAttendance.filter(status => status === 'LATE').length;
@@ -6041,7 +6046,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     if (!sourceKey) throw new Error(`Unknown source: ${payload.sourceKey}`);
 
                     // Warn before staging a likely repeat of the same source workbook.
-                    // Existing batches are never deleted or overwritten by this importer.
+                    // Older batches are retained until the new batch is fully imported,
+                    // the dashboard refresh succeeds, and the new batch is confirmed latest.
                     const { data: matchingBatches, error: duplicateCheckError } = await dashboardSupabase
                         .from('dashboard_import_batches')
                         .select('id')
@@ -6140,7 +6146,79 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     // Immediately reload from Supabase after a successful import so the
                     // administrator can verify the newly imported batch without a manual refresh.
                     await handleManualRefresh();
-                    if (status) status.textContent = `Import + Dashboard Refresh အောင်မြင်ပါပြီ · ${completed.length} workbook(s) · ${total.toLocaleString()} rows · Data ကို Supabase မှ ပြန်ဖတ်ပြီးပါပြီ။`;
+
+                    // Safe retention policy: keep only the newest successful batch per source.
+                    // Never clean up unless the new import row count matches its preview and
+                    // the dashboard has refreshed successfully. Remove Storage objects first;
+                    // only then delete parent batch rows (which cascade to import rows).
+                    const cleanupResults = [];
+                    for (const item of completed) {
+                        const payload = payloads.find(p => sourceMap[p.sourceKey] === item.sourceKey);
+                        if (!payload || item.rowCount !== Number(payload.totalRows || 0)) {
+                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (row-count validation mismatch)`);
+                            continue;
+                        }
+
+                        const { data: newestRows, error: newestError } = await dashboardSupabase
+                            .from('dashboard_import_batches')
+                            .select('id')
+                            .eq('source_key', item.sourceKey)
+                            .order('created_at', { ascending: false })
+                            .order('id', { ascending: false })
+                            .limit(1);
+                        if (newestError || !newestRows || !newestRows.length || newestRows[0].id !== item.batchId) {
+                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (new batch is not confirmed latest)`);
+                            continue;
+                        }
+
+                        const { data: oldBatches, error: oldBatchError } = await dashboardSupabase
+                            .from('dashboard_import_batches')
+                            .select('id, storage_bucket, storage_path')
+                            .eq('source_key', item.sourceKey)
+                            .neq('id', item.batchId);
+                        if (oldBatchError) {
+                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (${oldBatchError.message})`);
+                            continue;
+                        }
+                        if (!oldBatches || !oldBatches.length) {
+                            cleanupResults.push(`${item.sourceKey}: no older batches`);
+                            continue;
+                        }
+
+                        let storageCleanupFailed = false;
+                        const byBucket = new Map();
+                        oldBatches.forEach(batch => {
+                            if (!batch.storage_bucket || !batch.storage_path) return;
+                            if (!byBucket.has(batch.storage_bucket)) byBucket.set(batch.storage_bucket, []);
+                            byBucket.get(batch.storage_bucket).push(batch.storage_path);
+                        });
+                        for (const [oldBucket, paths] of byBucket.entries()) {
+                            const { error: storageRemoveError } = await dashboardSupabase.storage
+                                .from(oldBucket)
+                                .remove(paths);
+                            if (storageRemoveError) {
+                                storageCleanupFailed = true;
+                                cleanupResults.push(`${item.sourceKey}: Storage cleanup failed (${storageRemoveError.message}); database rows preserved`);
+                                break;
+                            }
+                        }
+                        if (storageCleanupFailed) continue;
+
+                        const oldIds = oldBatches.map(batch => batch.id);
+                        const { error: deleteBatchError } = await dashboardSupabase
+                            .from('dashboard_import_batches')
+                            .delete()
+                            .in('id', oldIds);
+                        if (deleteBatchError) {
+                            cleanupResults.push(`${item.sourceKey}: Storage cleared; database cleanup failed (${deleteBatchError.message})`);
+                            continue;
+                        }
+                        cleanupResults.push(`${item.sourceKey}: removed ${oldIds.length} older batch(es)`);
+                    }
+
+                    const cleanupSummary = cleanupResults.join(' · ');
+                    if (status) status.textContent = `Import + Dashboard Refresh အောင်မြင်ပါပြီ · ${completed.length} workbook(s) · ${total.toLocaleString()} rows · Auto cleanup: ${cleanupSummary}`;
+                    console.info('Import auto-cleanup results:', cleanupResults);
                 } else if (status && !String(status.textContent || '').startsWith('Skipped ')) {
                     status.textContent = 'No new workbook was uploaded. Existing batches were left unchanged.';
                 }
