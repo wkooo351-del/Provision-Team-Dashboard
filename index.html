@@ -522,6 +522,14 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         <button onclick="switchOnuRegion('MYFO', this)" class="onu-region-btn px-3 py-1.5 text-xs font-bold rounded-xl bg-white text-slate-800 hover:bg-slate-100 border border-slate-300 transition">MYFO</button>
                     </div>
                 </div>
+                <div id="onu-date-checkbox-panel" class="hidden bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-black text-slate-800">QC Date Filter <span id="onu-date-range" class="font-bold text-slate-500"></span></div>
+                        <div class="flex gap-2"><button type="button" onclick="selectAllOnuDates()" class="text-xs font-black text-indigo-700 underline">Select All</button><button type="button" onclick="clearOnuDates()" class="text-xs font-black text-rose-700 underline">Clear All</button></div>
+                    </div>
+                    <div id="onu-date-checkbox-list" class="flex flex-wrap gap-2"></div>
+                    <div class="text-[10px] font-semibold text-slate-500">Import လုပ်ထားတဲ့ QC Data ထဲမှာ တကယ်ရှိတဲ့ Date တွေကိုသာ ရွေးချယ်နိုင်ပါတယ်။</div>
+                </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
                     <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-blue-600">
@@ -926,6 +934,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         let currentTestType = 'first';
         let activeOnuMonth = "Dec'26";
         let activeOnuDate = "";
+        let selectedOnuDates = [];
+        let onuDateSelectionTouched = false;
         let currentOnuRegion = 'All Region';
         let autoReloadTimerId = null;
 
@@ -1385,6 +1395,11 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         function getJdMultiplierAndLabel(rawJd) {
             let norm = normalizeJdKey(rawJd);
             if (!norm) return null;
+
+            // 12V RMA Test is a 0.4x Injector Test task; check it before generic RMA.
+            if (norm.includes('12v rma test') || norm.includes('12 v rma test')) {
+                return { multiplier: 0.4, label: 'Injector Test', group: '0.4x' };
+            }
 
             const group375 = [
                 { key: 'rma', label: 'RMA' },
@@ -3014,15 +3029,54 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         function switchOnuMonth(monthKey) {
             activeOnuMonth = monthKey;
             activeOnuDate = '';
+            selectedOnuDates = [];
+            onuDateSelectionTouched = false;
             updateOnuDashboard();
         }
 
         function switchOnuDate(dateKey) {
-            const availableDates = Array.from(new Set([...(onuData.firstTest||[]), ...(onuData.secondTest||[]), ...(onuData.exchangeTest||[])]
-                .map(r => parseLocalDate(getVal(r, ['Date','Time','Timestamp'], 0)))
-                .filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d) && formatMonthKeyFromDate(d) === activeOnuMonth))).sort();
-            activeOnuDate = availableDates.includes(dateKey) ? dateKey : (availableDates[availableDates.length - 1] || '');
+            activeOnuDate = dateKey || '';
+            selectedOnuDates = dateKey ? [dateKey] : [];
             updateOnuDashboard();
+        }
+
+        function updateOnuDateCheckboxes(dates) {
+            const panel = document.getElementById('onu-date-checkbox-panel');
+            const list = document.getElementById('onu-date-checkbox-list');
+            const range = document.getElementById('onu-date-range');
+            if (!panel || !list || !range) return;
+            panel.classList.toggle('hidden', currentTestType !== 'daily');
+            if (currentTestType !== 'daily') return;
+            range.textContent = dates.length ? `(${dates[0]} မှ ${dates[dates.length - 1]} အထိ)` : '(No dates)';
+            if (!dates.length) {
+                selectedOnuDates = [];
+                list.innerHTML = '<span class="text-xs font-bold text-slate-400">No dates found in imported QC data.</span>';
+                return;
+            }
+            selectedOnuDates = selectedOnuDates.filter(d => dates.includes(d));
+            if (!onuDateSelectionTouched && !selectedOnuDates.length) selectedOnuDates = [dates[dates.length - 1]];
+            list.innerHTML = dates.map(d => `<label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-extrabold text-slate-800"><input type="checkbox" value="${d}" ${selectedOnuDates.includes(d) ? 'checked' : ''} onchange="toggleOnuDate('${d}',this.checked)" class="accent-indigo-600">${d}</label>`).join('');
+        }
+
+        function toggleOnuDate(dateKey, checked) {
+            onuDateSelectionTouched = true;
+            if (checked) { if (!selectedOnuDates.includes(dateKey)) selectedOnuDates.push(dateKey); }
+            else selectedOnuDates = selectedOnuDates.filter(d => d !== dateKey);
+            selectedOnuDates.sort();
+            activeOnuDate = selectedOnuDates[selectedOnuDates.length - 1] || '';
+            updateOnuDashboard();
+        }
+
+        function selectAllOnuDates() {
+            onuDateSelectionTouched = true;
+            selectedOnuDates = Array.from(document.querySelectorAll('#onu-date-checkbox-list input[type="checkbox"]')).map(el => el.value);
+            activeOnuDate = selectedOnuDates[selectedOnuDates.length - 1] || '';
+            updateOnuDashboard();
+        }
+
+        function clearOnuDates() {
+            onuDateSelectionTouched = true;
+            selectedOnuDates = []; activeOnuDate = ''; updateOnuDashboard();
         }
 
         function switchOnuRegion(regionName, btn) {
@@ -4292,7 +4346,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 else if (jd === 'run' || jd.includes('terminal') || jd.includes('term') || jd === 'use' || jd.includes('reprovision')) category = 'terminal';
                 else if (jd.includes('infra')) category = 'infra';
                 else if (jd.includes('rma') || jd.includes('repair')) category = 'rma';
-                else if (jd.includes('dbm') || jd.includes('speed test') || jd.includes('speedtest') || jd.includes('lan port') || jd.includes('lan-port') || jd.includes('lan test')) category = 'qc';
+                else if (jd.includes('dbm')) category = 'qc';
+                else if (jd.includes('speed test') || jd.includes('speedtest') || jd.includes('lan port') || jd.includes('lan-port') || jd.includes('lan test')) category = 'others';
                 else if (jd) category = 'others';
 
                 if (category && (category === 'cleaning' || hasValidMac || qty > 0)) {
@@ -4401,13 +4456,12 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const container = document.getElementById('regional-kpi-container');
             if (!container) return;
             const categories = [
-                { key: 'cleaning', label: 'Cleaning', head: 'bg-sky-100 text-sky-900' },
-                { key: 'default', label: 'Default', head: 'bg-violet-100 text-violet-900' },
-                { key: 'terminal', label: 'Terminal', head: 'bg-amber-100 text-amber-900' },
-                { key: 'infra', label: 'Infra', head: 'bg-cyan-100 text-cyan-900' },
-                { key: 'rma', label: 'RMA', head: 'bg-rose-100 text-rose-900' },
-                { key: 'qc', label: 'QC / DBM', head: 'bg-indigo-100 text-indigo-900' },
-                { key: 'others', label: 'Other JD', head: 'bg-slate-200 text-slate-900' }
+                { key: 'cleaning', label: 'Cleaning', head: 'bg-sky-100 text-sky-900', hcKey: 'cleaning' },
+                { key: 'default', label: 'Default', head: 'bg-violet-100 text-violet-900', hcKey: 'default' },
+                { key: 'terminal', label: 'Terminal', head: 'bg-amber-100 text-amber-900', hcKey: 'terminal' },
+                { key: 'dbm', label: 'DBM', head: 'bg-indigo-100 text-indigo-900', hcKey: 'dbm' },
+                { key: 'infra', label: 'Infra', head: 'bg-cyan-100 text-cyan-900', hcKey: 'infra' },
+                { key: 'others', label: 'Others', head: 'bg-slate-200 text-slate-900', hcKey: 'others' }
             ];
             const regions = ['ENUO', 'HGAO', 'MYFO'];
             const empty = () => Object.fromEntries(categories.map(c => [c.key, 0]));
@@ -4420,7 +4474,15 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     const m = d ? formatMonthKeyFromDate(d) : '';
                     if (m) monthSet.add(m);
                 });
-                perRegion[r] = await extractRegionalMetrics(r, []);
+                const legacyMetrics = await extractRegionalMetrics(r, []);
+                perRegion[r] = Object.fromEntries(Object.entries(legacyMetrics).map(([date, values]) => [date, {
+                    cleaning: Number(values.cleaning) || 0,
+                    default: Number(values.default) || 0,
+                    terminal: Number(values.terminal) || 0,
+                    dbm: Number(values.qc) || 0,
+                    infra: Number(values.infra) || 0,
+                    others: (Number(values.others) || 0) + (Number(values.rma) || 0)
+                }]));
             }
 
             Object.keys(regionalLeaveInputs || {}).forEach(key => {
@@ -4458,11 +4520,19 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const sortedDates = availableRegionalDates.filter(d => selectedRegionalDates.length === 0 || selectedRegionalDates.includes(d));
             const displayRegions = activeRegionalTab === 'ALL' ? regions : [activeRegionalTab];
             const isAll = activeRegionalTab === 'ALL';
+            const hcCategoryKeys = ['cleaning', 'default', 'terminal', 'dbm', 'infra', 'others'];
+            const categoryHcFor = (region, date, key) => {
+                const value = regionalHcInputs[`${region}_${date}_${key}`];
+                return value === undefined || value === null || value === '' ? 0 : Math.max(0, Number(value) || 0);
+            };
+            const hasCategoryHcFor = (region, date) => hcCategoryKeys.some(key =>
+                Object.prototype.hasOwnProperty.call(regionalHcInputs, `${region}_${date}_${key}`));
             const baseHcFor = (region, date) => {
+                if (hasCategoryHcFor(region, date)) return hcCategoryKeys.reduce((sum, key) => sum + categoryHcFor(region, date, key), 0);
                 const dailyKey = `${region}_${date}_daily`;
                 if (Object.prototype.hasOwnProperty.call(regionalHcInputs, dailyKey)) return Number(regionalHcInputs[dailyKey]) || 0;
                 // Backward compatibility with older per-category HC entries.
-                for (const oldCategory of ['cleaning', 'default', 'terminal', 'dbm', 'infra', 'rma', 'others']) {
+                for (const oldCategory of ['cleaning', 'default', 'terminal', 'dbm', 'infra', 'rma', 'qc', 'others']) {
                     const oldValue = regionalHcInputs[`${region}_${date}_${oldCategory}`];
                     if (oldValue !== undefined && oldValue !== null && oldValue !== '') return Number(oldValue) || 0;
                 }
@@ -4482,11 +4552,11 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const overallKpi = totalHc > 0 ? Math.round(totalCount / totalHc) : 0;
             const badge = isAll ? 'bg-indigo-700' : activeRegionalTab === 'ENUO' ? 'bg-blue-600' : activeRegionalTab === 'HGAO' ? 'bg-amber-500' : 'bg-emerald-600';
             const fmt = value => (Number(value) || 0).toLocaleString();
-            const hcOptions = Array.from({ length: 41 }, (_, i) => i / 2);
+            const hcOptions = Array.from({ length: 21 }, (_, i) => i / 2);
             const header = `<thead><tr>
                 <th class="p-2 text-left bg-slate-800 text-white border border-slate-500">Region</th>
                 <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Date</th>
-                ${categories.map(c => `<th class="p-2 text-center font-black ${c.head} border border-slate-400">${c.label}</th>`).join('')}
+                ${categories.map(c => `<th class="p-2 text-center font-black ${c.head} border border-slate-400">${c.label}</th><th class="p-2 text-center font-black bg-orange-100 text-orange-900 border border-orange-300">${c.label} HC</th>`).join('')}
                 <th class="p-2 text-center bg-rose-100 text-rose-900 border border-rose-300">Leave</th>
                 <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Total</th>
                 <th class="p-2 text-center bg-orange-100 text-orange-900 border border-orange-300">HC</th>
@@ -4495,7 +4565,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             </tr></thead>`;
             let rowsHtml = '';
             if (!sortedDates.length) {
-                rowsHtml = `<tr><td colspan="${categories.length + 7}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`;
+                rowsHtml = `<tr><td colspan="${categories.length * 2 + 7}" class="p-8 text-center text-slate-400">No records found for selected filters.</td></tr>`;
             } else {
                 displayRegions.forEach(region => {
                     const regionColor = region === 'ENUO' ? 'bg-blue-50 text-blue-900' : region === 'HGAO' ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900';
@@ -4518,9 +4588,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         regionHcTotal += hc;
                         categories.forEach(c => regionCategoryTotals[c.key] += Number(values[c.key]) || 0);
 
-                        const hcCell = isAll || !canEditHcRegion(region)
-                            ? `<span class="inline-flex min-w-[52px] justify-center rounded-md border border-orange-300 bg-orange-50 px-2 py-1 font-black text-orange-900">${fmt(hc)}</span>`
-                            : `<select onchange="handleNetHcChange('${region}','${d}',this.value)" class="w-[76px] p-1.5 rounded-md border border-orange-300 bg-white text-center font-black text-orange-900 shadow-sm">${hcOptions.map(v => `<option value="${v}" ${v === hc ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+                        // Total HC is calculated from the six category HC inputs; it is display-only.
+                        const hcCell = `<span class="inline-flex min-w-[52px] justify-center rounded-md border border-orange-300 bg-orange-50 px-2 py-1 font-black text-orange-900">${fmt(hc)}</span>`;
 
                         const leaveCell = isAll || !canEditHcRegion(region)
                             ? `<span class="font-black text-rose-800">${leave > 0 ? fmt(leave) : '-'}</span>`
@@ -4530,7 +4599,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         rowsHtml += `<tr class="hover:bg-slate-50 font-bold">
                             ${index === 0 ? `<td rowspan="${regionDates.length}" class="p-2 text-center align-middle ${regionColor} border border-slate-300 font-black">${region}</td>` : ''}
                             <td class="p-2 text-center whitespace-nowrap border border-slate-300 text-slate-800">${d}</td>
-                            ${categories.map(c => `<td class="p-2 text-center border border-slate-300 ${c.key === 'qc' ? 'bg-indigo-50/40' : ''}">${fmt(values[c.key])}</td>`).join('')}
+                            ${categories.map(c => {
+                                const value = categoryHcFor(region, d, c.hcKey);
+                                const hcCellForCategory = isAll || !canEditHcRegion(region)
+                                    ? `<td class="p-1.5 text-center border border-slate-300 bg-orange-50/30 font-black text-orange-900">${fmt(value)}</td>`
+                                    : `<td class="p-1 text-center border border-slate-300 bg-orange-50/30"><select onchange="handleHcChange('${region}','${d}','${c.hcKey}',this.value)" class="w-[66px] p-1.5 rounded-md border border-orange-400 bg-white text-center font-black font-extrabold text-orange-900" aria-label="${c.label} HC for ${region} ${d}">${hcOptions.map(option => `<option value="${option}" ${Math.abs(value-option)<0.001?'selected':''}>${Number.isInteger(option)?option:option.toFixed(1)}</option>`).join('')}</select></td>`;
+                                return `<td class="p-2 text-center border border-slate-300">${fmt(values[c.key])}</td>${hcCellForCategory}`;
+                            }).join('')}
                             <td class="p-1.5 text-center border border-slate-300 bg-rose-50/40">${leaveCell}</td>
                             <td class="p-2 text-center border border-slate-300 bg-slate-50 font-black">${fmt(qty)}</td>
                             <td class="p-2 text-center border border-slate-300 bg-orange-50/40 text-orange-900 font-black">${hcCell}</td>
@@ -4543,7 +4618,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     const totalMeet = regionHcTotal > 0 && totalKpi >= DAILY_TARGET;
                     rowsHtml += `<tr class="bg-slate-100 border-y-2 border-slate-400 font-black">
                         <td class="p-2 text-center border border-slate-300 ${regionColor}" colspan="2">${region} TOTAL</td>
-                        ${categories.map(c => `<td class="p-2 text-center border border-slate-300">${fmt(regionCategoryTotals[c.key])}</td>`).join('')}
+                        ${categories.map(c => `<td class="p-2 text-center border border-slate-300">${fmt(regionCategoryTotals[c.key])}</td><td class="p-2 text-center border border-slate-300 bg-orange-50 text-orange-900">${fmt(sortedDates.reduce((sum, d) => sum + categoryHcFor(region, d, c.hcKey), 0))}</td>`).join('')}
                         <td class="p-2 text-center border border-slate-300 bg-rose-50 text-rose-900">${regionLeaveTotal > 0 ? fmt(regionLeaveTotal) : '-'}</td>
                         <td class="p-2 text-center border border-slate-300">${fmt(regionQtyTotal)}</td>
                         <td class="p-2 text-center border border-slate-300 bg-orange-50 text-orange-900">${fmt(regionHcTotal)}</td>
@@ -4557,7 +4632,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     const grandMeet = totalHc > 0 && grandKpi >= DAILY_TARGET;
                     rowsHtml += `<tr class="bg-slate-900 text-white font-black">
                         <td class="p-2 text-center border border-slate-600" colspan="2">GRAND TOTAL</td>
-                        ${categories.map(c => `<td class="p-2 text-center border border-slate-600">${fmt(grand[c.key])}</td>`).join('')}
+                        ${categories.map(c => `<td class="p-2 text-center border border-slate-600">${fmt(grand[c.key])}</td><td class="p-2 text-center border border-slate-600 text-orange-200">${fmt(displayRegions.reduce((sum, r) => sum + sortedDates.reduce((v, d) => v + categoryHcFor(r, d, c.hcKey), 0), 0))}</td>`).join('')}
                         <td class="p-2 text-center border border-slate-600 text-rose-200">${totalLeave > 0 ? fmt(totalLeave) : '-'}</td>
                         <td class="p-2 text-center border border-slate-600">${fmt(totalCount)}</td>
                         <td class="p-2 text-center border border-slate-600 text-orange-200">${fmt(totalHc)}</td>
@@ -5239,20 +5314,20 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 .map(r => parseLocalDate(getVal(r, ['Date','Time','Timestamp'], 0)))
                 .filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d) && formatMonthKeyFromDate(d) === activeOnuMonth))).sort();
             if (dateSelect) {
-                dateSelect.classList.toggle('hidden', currentTestType !== 'daily');
-                if (!activeOnuDate || !monthDates.includes(activeOnuDate)) activeOnuDate = monthDates[monthDates.length-1] || '';
-                dateSelect.value = activeOnuDate || '';
+                dateSelect.classList.add('hidden');
+                dateSelect.innerHTML = monthDates.map(d => `<option value="${d}">${d}</option>`).join('');
                 dateSelect.min = monthDates[0] || '';
                 dateSelect.max = monthDates[monthDates.length - 1] || '';
                 dateSelect.disabled = monthDates.length === 0;
             }
+            updateOnuDateCheckboxes(monthDates);
 
             if (currentOnuRegion !== 'All Region') {
                 activeRows = activeRows.filter(row => detectOnuRegion(row) === currentOnuRegion);
             }
             // Daily shows the latest available date by default; Monthly shows only the selected month.
             if (currentTestType === 'daily') {
-                activeRows = activeRows.filter(row => parseLocalDate(getVal(row, ['Date','Time','Timestamp'], 0)) === activeOnuDate);
+                activeRows = activeRows.filter(row => selectedOnuDates.includes(parseLocalDate(getVal(row, ['Date','Time','Timestamp'], 0))));
             } else if (currentTestType === 'monthly' && activeOnuMonth !== 'ALL') {
                 activeRows = activeRows.filter(row => {
                     const d=parseLocalDate(getVal(row,['Date','Time','Timestamp'],0));
@@ -6128,7 +6203,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                                 if (status) status.textContent = `Uploading ${payload.sourceKey}: ${insertedCount.toLocaleString()} / ${payload.totalRows.toLocaleString()} rows…`;
                             }
                         }
-                        completed.push({ sourceKey: payload.sourceKey, batchId, rowCount: insertedCount });
+                        completed.push({ sourceKey, uploadSourceKey: payload.sourceKey, batchId, rowCount: insertedCount, expectedRows: Number(payload.totalRows || 0) });
                     } catch (batchFailure) {
                         // Keep the parent/file if any rows may already have been staged so the
                         // admin can inspect this batch instead of silently losing partial data.
@@ -6153,9 +6228,10 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     // only then delete parent batch rows (which cascade to import rows).
                     const cleanupResults = [];
                     for (const item of completed) {
-                        const payload = payloads.find(p => sourceMap[p.sourceKey] === item.sourceKey);
-                        if (!payload || item.rowCount !== Number(payload.totalRows || 0)) {
-                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (row-count validation mismatch)`);
+                        const payload = payloads.find(p => p.sourceKey === item.uploadSourceKey);
+                        // Validate the exact staged row count against the preview count before any retention cleanup.
+                        if (!payload || item.rowCount !== item.expectedRows || item.expectedRows !== Number(payload.totalRows || 0)) {
+                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (inserted ${item.rowCount}, preview ${item.expectedRows}; old batches preserved)`);
                             continue;
                         }
 
