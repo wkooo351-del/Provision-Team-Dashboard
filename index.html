@@ -205,6 +205,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         /* Regional KPI HC and Leave controls: make selected/entered numbers unmistakably bold. */
         #regional-kpi-container select[onchange*="handleNetHcChange"],
         #regional-kpi-container select[onchange*="handleNetHcChange"] option,
+        #regional-kpi-container select[onchange*="handleHcChange"],
+        #regional-kpi-container select[onchange*="handleHcChange"] option,
         #regional-kpi-container input[aria-label^="Leave count"] { font-weight:900 !important; font-variant-numeric:tabular-nums; }
         #regional-kpi-container select[onchange*="handleNetHcChange"] { font-size:14px; }
     </style>
@@ -4341,14 +4343,20 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 }
 
                 let category = '';
-                if (jd.includes('clean')) category = 'cleaning';
-                else if (jd.includes('default')) category = 'default';
-                else if (jd === 'run' || jd.includes('terminal') || jd.includes('term') || jd === 'use' || jd.includes('reprovision')) category = 'terminal';
-                else if (jd.includes('infra')) category = 'infra';
-                else if (jd.includes('rma') || jd.includes('repair')) category = 'rma';
-                else if (jd.includes('dbm')) category = 'qc';
-                else if (jd.includes('speed test') || jd.includes('speedtest') || jd.includes('lan port') || jd.includes('lan-port') || jd.includes('lan test')) category = 'others';
-                else if (jd) category = 'others';
+                const jdNormalized = jd.replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+                const isQcJd = jdNormalized.includes('dbm')
+                    || jdNormalized.includes('speed test')
+                    || jdNormalized.includes('speedtest')
+                    || jdNormalized.includes('lan port test')
+                    || jdNormalized.includes('lanport test')
+                    || jdNormalized.includes('lan test');
+                if (jdNormalized.includes('clean')) category = 'cleaning';
+                else if (jdNormalized.includes('default')) category = 'default';
+                else if (jdNormalized === 'run' || jdNormalized.includes('terminal') || jdNormalized.includes('term') || jdNormalized === 'use' || jdNormalized.includes('reprovision')) category = 'terminal';
+                else if (jdNormalized.includes('infra')) category = 'infra';
+                else if (jdNormalized.includes('rma') || jdNormalized.includes('repair')) category = 'rma';
+                else if (isQcJd) category = 'qc';
+                else if (jdNormalized) category = 'others';
 
                 if (category && (category === 'cleaning' || hasValidMac || qty > 0)) {
                     dateMap[dt][category] += (qty > 0 ? qty : 1);
@@ -4459,8 +4467,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 { key: 'cleaning', label: 'Cleaning', head: 'bg-sky-100 text-sky-900', hcKey: 'cleaning' },
                 { key: 'default', label: 'Default', head: 'bg-violet-100 text-violet-900', hcKey: 'default' },
                 { key: 'terminal', label: 'Terminal', head: 'bg-amber-100 text-amber-900', hcKey: 'terminal' },
-                { key: 'dbm', label: 'DBM', head: 'bg-indigo-100 text-indigo-900', hcKey: 'dbm' },
+                { key: 'dbm', label: 'QC', head: 'bg-indigo-100 text-indigo-900', hcKey: 'dbm' },
                 { key: 'infra', label: 'Infra', head: 'bg-cyan-100 text-cyan-900', hcKey: 'infra' },
+                { key: 'rma', label: 'RMA', head: 'bg-rose-100 text-rose-900', hcKey: 'rma' },
                 { key: 'others', label: 'Others', head: 'bg-slate-200 text-slate-900', hcKey: 'others' }
             ];
             const regions = ['ENUO', 'HGAO', 'MYFO'];
@@ -4481,7 +4490,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     terminal: Number(values.terminal) || 0,
                     dbm: Number(values.qc) || 0,
                     infra: Number(values.infra) || 0,
-                    others: (Number(values.others) || 0) + (Number(values.rma) || 0)
+                    rma: Number(values.rma) || 0,
+                    others: Number(values.others) || 0
                 }]));
             }
 
@@ -4520,7 +4530,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const sortedDates = availableRegionalDates.filter(d => selectedRegionalDates.length === 0 || selectedRegionalDates.includes(d));
             const displayRegions = activeRegionalTab === 'ALL' ? regions : [activeRegionalTab];
             const isAll = activeRegionalTab === 'ALL';
-            const hcCategoryKeys = ['cleaning', 'default', 'terminal', 'dbm', 'infra', 'others'];
+            const hcCategoryKeys = ['cleaning', 'default', 'terminal', 'dbm', 'infra', 'rma', 'others'];
             const categoryHcFor = (region, date, key) => {
                 const value = regionalHcInputs[`${region}_${date}_${key}`];
                 return value === undefined || value === null || value === '' ? 0 : Math.max(0, Number(value) || 0);
@@ -4601,9 +4611,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                             <td class="p-2 text-center whitespace-nowrap border border-slate-300 text-slate-800">${d}</td>
                             ${categories.map(c => {
                                 const value = categoryHcFor(region, d, c.hcKey);
-                                const hcCellForCategory = isAll || !canEditHcRegion(region)
+                                const hcCellForCategory = !canEditHcRegion(region)
                                     ? `<td class="p-1.5 text-center border border-slate-300 bg-orange-50/30 font-black text-orange-900">${fmt(value)}</td>`
-                                    : `<td class="p-1 text-center border border-slate-300 bg-orange-50/30"><select onchange="handleHcChange('${region}','${d}','${c.hcKey}',this.value)" class="w-[66px] p-1.5 rounded-md border border-orange-400 bg-white text-center font-black font-extrabold text-orange-900" aria-label="${c.label} HC for ${region} ${d}">${hcOptions.map(option => `<option value="${option}" ${Math.abs(value-option)<0.001?'selected':''}>${Number.isInteger(option)?option:option.toFixed(1)}</option>`).join('')}</select></td>`;
+                                    : `<td class="p-1 text-center border border-slate-300 bg-orange-50/30"><select onchange="handleHcChange('${region}','${d}','${c.hcKey}',this.value)" class="min-w-[52px] px-2 py-1 rounded-md border border-orange-300 bg-orange-50 text-center font-black text-xs text-orange-900 focus:ring-1 focus:ring-orange-300 focus:outline-none" aria-label="${c.label} HC for ${region} ${d}">${hcOptions.map(option => `<option value="${option}" ${Math.abs(value-option)<0.001?'selected':''}>${Number.isInteger(option)?option:option.toFixed(1)}</option>`).join('')}</select></td>`;
                                 return `<td class="p-2 text-center border border-slate-300">${fmt(values[c.key])}</td>${hcCellForCategory}`;
                             }).join('')}
                             <td class="p-1.5 text-center border border-slate-300 bg-rose-50/40">${leaveCell}</td>
