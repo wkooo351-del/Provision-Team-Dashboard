@@ -6424,9 +6424,10 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             }
             if (panel) panel.textContent = 'Loading batch list…';
             if (runBtn) { runBtn.disabled = true; runBtn.className = 'px-4 py-2 rounded-lg bg-slate-300 text-white text-xs font-black cursor-not-allowed'; }
+            // Load all statuses so the newest batch of ANY status is protected.
+            // Older successful and uploaded_for_test batches are eligible for preview.
             const { data, error } = await dashboardSupabase.from('dashboard_import_batches')
                 .select('id, source_key, original_filename, status, created_at, storage_bucket, storage_path')
-                .eq('status', 'success')
                 .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(1000);
             if (error) {
                 adminManualCleanupPreview = [];
@@ -6440,7 +6441,11 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 const key = String(batch.source_key || 'UNKNOWN');
                 if (!newestBySource.has(key)) newestBySource.set(key, batch);
             });
-            adminManualCleanupPreview = batches.filter(batch => newestBySource.get(String(batch.source_key || 'UNKNOWN'))?.id !== batch.id);
+            const cleanupEligibleStatuses = new Set(['success', 'uploaded_for_test']);
+            adminManualCleanupPreview = batches.filter(batch =>
+                cleanupEligibleStatuses.has(String(batch.status || '').toLowerCase()) &&
+                newestBySource.get(String(batch.source_key || 'UNKNOWN'))?.id !== batch.id
+            );
             const sourceSummary = [...new Set(batches.map(b => String(b.source_key || 'UNKNOWN')))].map(key => {
                 const all = batches.filter(b => String(b.source_key || 'UNKNOWN') === key);
                 const latest = newestBySource.get(key);
@@ -6460,33 +6465,35 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const count = adminManualCleanupPreview.length;
             if (!window.confirm(`CONFIRM MANUAL CLEANUP
 
-Delete ${count} older SUCCESSFUL batch(es) across all sources?
+Delete ${count} older SUCCESSFUL / uploaded_for_test batch(es) across all sources?
 
-The newest successful batch for every source is protected. Processing, failed, and legacy/test batches are excluded. Storage objects are removed before database batch rows. This cannot be undone.`)) return;
+The newest batch of ANY status for every source is protected. Processing, failed, and unknown-status batches are excluded. Storage objects are removed before database batch rows. This cannot be undone.`)) return;
             const btn = document.getElementById('admin-manual-cleanup-run');
             if (btn) btn.disabled = true;
             const results = [];
             for (const batch of adminManualCleanupPreview) {
                 try {
-                    // Re-check the newest successful batch immediately before deleting.
+                    // Re-check the newest batch of ANY status immediately before deleting.
                     const { data: latestRows, error: latestError } = await dashboardSupabase
                         .from('dashboard_import_batches')
-                        .select('id')
+                        .select('id, status')
                         .eq('source_key', batch.source_key)
-                        .eq('status', 'success')
                         .order('created_at', { ascending: false })
                         .order('id', { ascending: false })
                         .limit(1);
                     if (latestError) { results.push(`${batch.source_key}/${batch.id}: latest-batch check failed (${latestError.message}); preserved`); continue; }
                     if (!latestRows || !latestRows.length || latestRows[0].id === batch.id) {
-                        results.push(`${batch.source_key}/${batch.id}: protected (latest successful batch)`); continue;
+                        results.push(`${batch.source_key}/${batch.id}: protected (latest batch)`); continue;
+                    }
+                    if (!['success', 'uploaded_for_test'].includes(String(batch.status || '').toLowerCase())) {
+                        results.push(`${batch.source_key}/${batch.id}: protected (status not eligible)`); continue;
                     }
                     if (batch.storage_bucket && batch.storage_path) {
                         const { error: storageError } = await dashboardSupabase.storage.from(batch.storage_bucket).remove([batch.storage_path]);
                         if (storageError) { results.push(`${batch.source_key}/${batch.id}: Storage failed (${storageError.message}); DB preserved`); continue; }
                     }
                     const { error: deleteError } = await dashboardSupabase.from('dashboard_import_batches')
-                        .delete().eq('id', batch.id).eq('status', 'success');
+                        .delete().eq('id', batch.id).in('status', ['success', 'uploaded_for_test']);
                     if (deleteError) results.push(`${batch.source_key}/${batch.id}: DB delete failed (${deleteError.message})`);
                     else results.push(`${batch.source_key}/${batch.id}: deleted`);
                 } catch (e) { results.push(`${batch.source_key}/${batch.id}: failed (${String(e?.message || e)})`); }
