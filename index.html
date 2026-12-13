@@ -6301,12 +6301,18 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     // A failed/partial import remains in processing for admin inspection.
                     const promotionResults = [];
                     for (const item of completed) {
-                        const { error: promoteError } = await dashboardSupabase
+                        const { data: promotedBatch, error: promoteError } = await dashboardSupabase
                             .from('dashboard_import_batches')
                             .update({ status: 'success' })
                             .eq('id', item.batchId)
-                            .eq('status', 'processing');
-                        if (promoteError) promotionResults.push(`${item.sourceKey}: status promotion failed (${promoteError.message})`);
+                            .eq('status', 'processing')
+                            .select('id, status')
+                            .maybeSingle();
+                        if (promoteError) {
+                            promotionResults.push(`${item.sourceKey}: status promotion failed (${promoteError.message})`);
+                        } else if (!promotedBatch || promotedBatch.id !== item.batchId || promotedBatch.status !== 'success') {
+                            promotionResults.push(`${item.sourceKey}: status promotion returned no updated batch; old batches preserved`);
+                        }
                     }
 
                     // Safe retention policy: after a fully successful replacement import,
