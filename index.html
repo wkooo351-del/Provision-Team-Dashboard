@@ -510,12 +510,25 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         <button id="tab-first" onclick="switchTestType('first', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-600 shadow whitespace-nowrap">First Test</button>
                         <button id="tab-second" onclick="switchTestType('second', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">Second Test</button>
                         <button id="tab-exchange" onclick="switchTestType('exchange', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">Exchange</button>
-                        <button id="tab-daily" onclick="switchTestType('daily', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">Daily</button>
-                        <button id="tab-monthly" onclick="switchTestType('monthly', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">Monthly</button>
-                        <select id="onu-month-select" onchange="switchOnuMonth(this.value)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 border border-slate-300 cursor-pointer">
-                            <option value="Dec'26" selected>Dec'26</option>
-                        </select>
-                        <select id="onu-date-select" onchange="switchOnuDate(this.value)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 border border-slate-300 cursor-pointer hidden"><option value="">Latest Date</option></select>
+                        <div class="relative">
+                            <button type="button" id="onu-date-filter-btn" onclick="toggleOnuDatePanel()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 border border-slate-300 cursor-pointer">Date ▼</button>
+                            <div id="onu-date-checkbox-panel" class="hidden absolute left-0 top-full mt-2 w-72 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-[80] overflow-hidden text-slate-800">
+                                <div class="flex items-center justify-between px-3 py-2 border-b border-slate-100 text-xs font-black bg-white">
+                                    <button type="button" onclick="selectAllOnuDates()" class="text-blue-600 hover:underline">Select All</button>
+                                    <button type="button" onclick="clearOnuDates()" class="text-rose-600 hover:underline">Clear Filters</button>
+                                </div>
+                                <div id="onu-date-checkbox-list" class="max-h-64 overflow-y-auto p-2 space-y-1"></div>
+                                <div class="flex justify-end px-3 py-2 border-t border-slate-100 bg-white">
+                                    <button type="button" onclick="applyOnuDates()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-black">OK</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <button type="button" id="tab-monthly" onclick="toggleOnuMonthDropdown()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 border border-slate-300 cursor-pointer">Monthly ▼</button>
+                            <div id="onu-month-dropdown" class="hidden absolute left-0 top-full mt-1.5 w-44 max-h-60 overflow-y-auto bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 z-50 p-2 space-y-1"></div>
+                        </div>
+                        <select id="onu-month-select" onchange="switchOnuMonth(this.value)" class="hidden"><option value="Dec'26">Dec'26</option></select>
+                        <select id="onu-date-select" onchange="switchOnuDate(this.value)" class="hidden"><option value="">Latest Date</option></select>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button onclick="switchOnuRegion('All Region', this)" class="onu-region-btn px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 text-white shadow transition">All Region</button>
@@ -524,15 +537,6 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         <button onclick="switchOnuRegion('MYFO', this)" class="onu-region-btn px-3 py-1.5 text-xs font-bold rounded-xl bg-white text-slate-800 hover:bg-slate-100 border border-slate-300 transition">MYFO</button>
                     </div>
                 </div>
-                <div id="onu-date-checkbox-panel" class="hidden bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="text-xs font-black text-slate-800">QC Date Filter <span id="onu-date-range" class="font-bold text-slate-500"></span></div>
-                        <div class="flex gap-2"><button type="button" onclick="selectAllOnuDates()" class="text-xs font-black text-indigo-700 underline">Select All</button><button type="button" onclick="clearOnuDates()" class="text-xs font-black text-rose-700 underline">Clear All</button></div>
-                    </div>
-                    <div id="onu-date-checkbox-list" class="flex flex-wrap gap-2"></div>
-                    <div class="text-[10px] font-semibold text-slate-500">Import လုပ်ထားတဲ့ QC Data ထဲမှာ တကယ်ရှိတဲ့ Date တွေကိုသာ ရွေးချယ်နိုင်ပါတယ်။</div>
-                </div>
-
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
                     <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-blue-600">
                         <p class="text-xs font-bold text-slate-500 uppercase">Total Tested</p>
@@ -770,6 +774,14 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     <button id="import-upload-btn" type="button" onclick="importSelectedFilesToSupabase()" disabled class="px-5 py-2.5 rounded-xl bg-slate-300 text-white text-xs font-black cursor-not-allowed">Import Validated Files to Database</button>
                     <span id="import-upload-status" class="text-xs font-bold text-slate-500">Preview ပြီးမှ Import လုပ်နိုင်ပါမယ်။</span>
                 </div>
+                <div class="border-t border-slate-200 pt-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div><h3 class="text-sm font-black text-slate-900">Admin Manual Cleanup</h3><p class="text-xs text-slate-500 mt-1">Each source keeps its newest batch. After a new import succeeds, older successful and uploaded_for_test batches for that same source are removed automatically.</p></div>
+                        <button id="admin-manual-cleanup-refresh" type="button" onclick="loadAdminManualCleanupPreview()" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-black">Preview Old Batches</button>
+                    </div>
+                    <div id="admin-manual-cleanup-panel" class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">Admin account ဖြင့် Preview Old Batches ကိုနှိပ်ပြီးမှ cleanup စတင်နိုင်ပါမယ်။ Latest batch ကို အမြဲထိန်းသိမ်းထားပါမယ်။</div>
+                    <div class="flex flex-wrap items-center gap-2"><button id="admin-manual-cleanup-run" type="button" onclick="runAdminManualCleanup()" disabled class="px-4 py-2 rounded-lg bg-slate-300 text-white text-xs font-black cursor-not-allowed">Delete Previewed Older Batches</button><span id="admin-manual-cleanup-status" class="text-xs font-bold text-slate-500"></span></div>
+                </div>
                 <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-lg p-3 font-bold">Imported Data Mode — Dashboard သည် Supabase ထဲသို့ Import လုပ်ထားသော Excel Data များကိုသာ ဖတ်ရှုပါမည်။ Import မရှိသော လများ/Sheet များတွင် Data မပြပါ။</p>
             </div>
         </div>
@@ -934,9 +946,12 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         let onuData = { firstTest: [], secondTest: [], exchangeTest: [] };
         let oltChartInstance = null, failureChartInstance = null, pieChartInstance = null, multiBarChartInstance = null, deviceModelChartInstance = null, paramBarChartInstance = null;
         let currentTestType = 'first';
+        let onuDatePanelOpen = false;
+        let onuMonthDropdownOpen = false;
         let activeOnuMonth = "Dec'26";
         let activeOnuDate = "";
         let selectedOnuDates = [];
+        let pendingOnuDates = [];
         let onuDateSelectionTouched = false;
         let currentOnuRegion = 'All Region';
         let autoReloadTimerId = null;
@@ -3015,21 +3030,35 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
         function switchTestType(type, btn) {
             currentTestType = type;
-            ['first', 'second', 'exchange', 'daily', 'monthly'].forEach(t => {
+            if (type !== 'daily') onuDatePanelOpen = false;
+            if (type !== 'monthly') onuMonthDropdownOpen = false;
+            ['first', 'second', 'exchange'].forEach(t => {
                 let el = document.getElementById(`tab-${t}`);
-                if (el) {
-                    if (t === type) {
-                        el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-600 shadow whitespace-nowrap';
-                    } else {
-                        el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap';
-                    }
-                }
+                if (el) el.className = t === type
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-600 shadow whitespace-nowrap'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap';
             });
+            updateOnuDashboard();
+        }
+
+        function toggleOnuDatePanel() {
+            currentTestType = 'daily';
+            onuDatePanelOpen = !onuDatePanelOpen;
+            pendingOnuDates = selectedOnuDates.slice();
+            onuMonthDropdownOpen = false;
+            updateOnuDashboard();
+        }
+
+        function toggleOnuMonthDropdown() {
+            currentTestType = 'monthly';
+            onuMonthDropdownOpen = !onuMonthDropdownOpen;
+            onuDatePanelOpen = false;
             updateOnuDashboard();
         }
 
         function switchOnuMonth(monthKey) {
             activeOnuMonth = monthKey;
+            onuMonthDropdownOpen = false;
             activeOnuDate = '';
             selectedOnuDates = [];
             onuDateSelectionTouched = false;
@@ -3045,40 +3074,55 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         function updateOnuDateCheckboxes(dates) {
             const panel = document.getElementById('onu-date-checkbox-panel');
             const list = document.getElementById('onu-date-checkbox-list');
-            const range = document.getElementById('onu-date-range');
-            if (!panel || !list || !range) return;
-            panel.classList.toggle('hidden', currentTestType !== 'daily');
-            if (currentTestType !== 'daily') return;
-            range.textContent = dates.length ? `(${dates[0]} မှ ${dates[dates.length - 1]} အထိ)` : '(No dates)';
+            if (!panel || !list) return;
+            panel.classList.toggle('hidden', !onuDatePanelOpen || currentTestType !== 'daily');
+            if (!onuDatePanelOpen || currentTestType !== 'daily') return;
             if (!dates.length) {
                 selectedOnuDates = [];
-                list.innerHTML = '<span class="text-xs font-bold text-slate-400">No dates found in imported QC data.</span>';
+                const loaded = (onuData.firstTest || []).length + (onuData.secondTest || []).length + (onuData.exchangeTest || []).length;
+                list.innerHTML = `<span class="text-xs font-bold text-slate-500">No available dates. Loaded QC rows: ${loaded.toLocaleString()}.</span>`;
                 return;
             }
-            selectedOnuDates = selectedOnuDates.filter(d => dates.includes(d));
+            pendingOnuDates = pendingOnuDates.filter(d => dates.includes(d));
             if (!onuDateSelectionTouched && !selectedOnuDates.length) selectedOnuDates = [dates[dates.length - 1]];
-            list.innerHTML = dates.map(d => `<label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-extrabold text-slate-800"><input type="checkbox" value="${d}" ${selectedOnuDates.includes(d) ? 'checked' : ''} onchange="toggleOnuDate('${d}',this.checked)" class="accent-indigo-600">${d}</label>`).join('');
+            if (!pendingOnuDates.length && !onuDateSelectionTouched) pendingOnuDates = selectedOnuDates.slice();
+            list.innerHTML = dates.slice().reverse().map(d => `<label class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="${d}" ${pendingOnuDates.includes(d) ? 'checked' : ''} onchange="toggleOnuDate('${d}',this.checked)" class="h-4 w-4 accent-blue-600">${d}</label>`).join('');
+        }
+
+        function renderOnuMonthDropdown(months) {
+            const menu = document.getElementById('onu-month-dropdown');
+            if (!menu) return;
+            menu.classList.toggle('hidden', !onuMonthDropdownOpen || currentTestType !== 'monthly');
+            if (!onuMonthDropdownOpen || currentTestType !== 'monthly') return;
+            menu.innerHTML = months.length
+                ? months.slice().reverse().map(m => `<button type="button" onclick="switchOnuMonth('${m}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-extrabold ${m === activeOnuMonth ? 'bg-indigo-100 text-indigo-800' : 'hover:bg-slate-100 text-slate-800'}">${m}</button>`).join('')
+                : `<div class="px-3 py-2 text-xs font-bold text-slate-500">No months available</div>`;
         }
 
         function toggleOnuDate(dateKey, checked) {
             onuDateSelectionTouched = true;
-            if (checked) { if (!selectedOnuDates.includes(dateKey)) selectedOnuDates.push(dateKey); }
-            else selectedOnuDates = selectedOnuDates.filter(d => d !== dateKey);
-            selectedOnuDates.sort();
-            activeOnuDate = selectedOnuDates[selectedOnuDates.length - 1] || '';
-            updateOnuDashboard();
+            if (checked) { if (!pendingOnuDates.includes(dateKey)) pendingOnuDates.push(dateKey); }
+            else pendingOnuDates = pendingOnuDates.filter(d => d !== dateKey);
+            pendingOnuDates.sort();
         }
 
         function selectAllOnuDates() {
             onuDateSelectionTouched = true;
-            selectedOnuDates = Array.from(document.querySelectorAll('#onu-date-checkbox-list input[type="checkbox"]')).map(el => el.value);
-            activeOnuDate = selectedOnuDates[selectedOnuDates.length - 1] || '';
-            updateOnuDashboard();
+            pendingOnuDates = Array.from(document.querySelectorAll('#onu-date-checkbox-list input[type="checkbox"]')).map(el => el.value).sort();
+            document.querySelectorAll('#onu-date-checkbox-list input[type="checkbox"]').forEach(el => { el.checked = true; });
         }
 
         function clearOnuDates() {
             onuDateSelectionTouched = true;
-            selectedOnuDates = []; activeOnuDate = ''; updateOnuDashboard();
+            pendingOnuDates = [];
+            document.querySelectorAll('#onu-date-checkbox-list input[type="checkbox"]').forEach(el => { el.checked = false; });
+        }
+
+        function applyOnuDates() {
+            selectedOnuDates = pendingOnuDates.slice().sort();
+            activeOnuDate = selectedOnuDates[selectedOnuDates.length - 1] || '';
+            onuDatePanelOpen = false;
+            updateOnuDashboard();
         }
 
         function switchOnuRegion(regionName, btn) {
@@ -3167,7 +3211,19 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
 
         function parseLocalDate(dateRaw) {
-            if (!dateRaw && dateRaw !== 0) return "";
+            if (dateRaw === null || dateRaw === undefined || dateRaw === '') return "";
+            // Excel dates may arrive from Supabase as serial numbers or JS Date objects.
+            if (dateRaw instanceof Date && !isNaN(dateRaw.getTime())) {
+                return `${dateRaw.getFullYear()}-${String(dateRaw.getMonth()+1).padStart(2,'0')}-${String(dateRaw.getDate()).padStart(2,'0')}`;
+            }
+            if (typeof dateRaw === 'number' && Number.isFinite(dateRaw)) {
+                // Excel's 1900 date system uses 1899-12-30 as its serial epoch.
+                if (dateRaw >= 20000 && dateRaw <= 80000) {
+                    const excelDate = new Date(Date.UTC(1899, 11, 30) + Math.floor(dateRaw) * 86400000);
+                    return `${excelDate.getUTCFullYear()}-${String(excelDate.getUTCMonth()+1).padStart(2,'0')}-${String(excelDate.getUTCDate()).padStart(2,'0')}`;
+                }
+                return "";
+            }
             let str = String(dateRaw).trim();
             if (str.startsWith('Date(')) {
                 let parts = str.match(/\d+/g);
@@ -3195,10 +3251,16 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             if (str.includes('/')) {
                 let parts = str.split(' ')[0].split('/');
                 if (parts.length === 3) {
-                    let m = String(parts[0]).padStart(2, '0');
-                    let d = String(parts[1]).padStart(2, '0');
-                    let y = parts[2];
-                    return `${y}-${m}-${d}`;
+                    let first = parseInt(parts[0], 10);
+                    let second = parseInt(parts[1], 10);
+                    let year = String(parts[2]);
+                    if (year.length === 2) year = `20${year}`;
+                    // Support both common Excel exports: MM/DD/YYYY and DD/MM/YYYY.
+                    let month = first > 12 ? second : first;
+                    let day = first > 12 ? first : second;
+                    if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && /^\d{4}$/.test(year)) {
+                        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    }
                 }
             }
 
@@ -4464,13 +4526,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const container = document.getElementById('regional-kpi-container');
             if (!container) return;
             const categories = [
-                { key: 'cleaning', label: 'Cleaning', head: 'bg-sky-100 text-sky-900', hcKey: 'cleaning' },
-                { key: 'default', label: 'Default', head: 'bg-violet-100 text-violet-900', hcKey: 'default' },
-                { key: 'terminal', label: 'Terminal', head: 'bg-amber-100 text-amber-900', hcKey: 'terminal' },
-                { key: 'dbm', label: 'QC', head: 'bg-indigo-100 text-indigo-900', hcKey: 'dbm' },
-                { key: 'infra', label: 'Infra', head: 'bg-cyan-100 text-cyan-900', hcKey: 'infra' },
-                { key: 'rma', label: 'RMA', head: 'bg-rose-100 text-rose-900', hcKey: 'rma' },
-                { key: 'others', label: 'Others', head: 'bg-slate-200 text-slate-900', hcKey: 'others' }
+                { key: 'cleaning', label: 'Cleaning', head: 'bg-sky-100 text-sky-900', hcHead: 'bg-sky-100 text-sky-900 border-sky-300', hcKey: 'cleaning' },
+                { key: 'default', label: 'Default', head: 'bg-violet-100 text-violet-900', hcHead: 'bg-violet-100 text-violet-900 border-violet-300', hcKey: 'default' },
+                { key: 'terminal', label: 'Terminal', head: 'bg-amber-100 text-amber-900', hcHead: 'bg-amber-100 text-amber-900 border-amber-300', hcKey: 'terminal' },
+                { key: 'dbm', label: 'QC', head: 'bg-indigo-100 text-indigo-900', hcHead: 'bg-indigo-100 text-indigo-900 border-indigo-300', hcKey: 'dbm' },
+                { key: 'infra', label: 'Infra', head: 'bg-cyan-100 text-cyan-900', hcHead: 'bg-cyan-100 text-cyan-900 border-cyan-300', hcKey: 'infra' },
+                { key: 'rma', label: 'RMA', head: 'bg-rose-100 text-rose-900', hcHead: 'bg-rose-100 text-rose-900 border-rose-300', hcKey: 'rma' },
+                { key: 'others', label: 'Others', head: 'bg-slate-200 text-slate-900', hcHead: 'bg-slate-200 text-slate-900 border-slate-300', hcKey: 'others' }
             ];
             const regions = ['ENUO', 'HGAO', 'MYFO'];
             const empty = () => Object.fromEntries(categories.map(c => [c.key, 0]));
@@ -4566,7 +4628,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const header = `<thead><tr>
                 <th class="p-2 text-left bg-slate-800 text-white border border-slate-500">Region</th>
                 <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Date</th>
-                ${categories.map(c => `<th class="p-2 text-center font-black ${c.head} border border-slate-400">${c.label}</th><th class="p-2 text-center font-black bg-orange-100 text-orange-900 border border-orange-300">${c.label} HC</th>`).join('')}
+                ${categories.map(c => `<th class="p-2 text-center font-black ${c.head} border border-slate-400">${c.label}</th><th class="p-2 text-center font-black ${c.hcHead}">HC</th>`).join('')}
                 <th class="p-2 text-center bg-rose-100 text-rose-900 border border-rose-300">Leave</th>
                 <th class="p-2 text-center bg-slate-800 text-white border border-slate-500">Total</th>
                 <th class="p-2 text-center bg-orange-100 text-orange-900 border border-orange-300">HC</th>
@@ -4612,8 +4674,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                             ${categories.map(c => {
                                 const value = categoryHcFor(region, d, c.hcKey);
                                 const hcCellForCategory = !canEditHcRegion(region)
-                                    ? `<td class="p-1.5 text-center border border-slate-300 bg-orange-50/30 font-black text-orange-900">${fmt(value)}</td>`
-                                    : `<td class="p-1 text-center border border-slate-300 bg-orange-50/30"><select onchange="handleHcChange('${region}','${d}','${c.hcKey}',this.value)" class="min-w-[52px] px-2 py-1 rounded-md border border-orange-300 bg-orange-50 text-center font-black text-xs text-orange-900 focus:ring-1 focus:ring-orange-300 focus:outline-none" aria-label="${c.label} HC for ${region} ${d}">${hcOptions.map(option => `<option value="${option}" ${Math.abs(value-option)<0.001?'selected':''}>${Number.isInteger(option)?option:option.toFixed(1)}</option>`).join('')}</select></td>`;
+                                    ? `<td class="p-1.5 text-center border border-slate-300 ${c.hcHead.split(' ')[0]}/30 font-black">${fmt(value)}</td>`
+                                    : `<td class="p-1 text-center border border-slate-300 ${c.hcHead.split(' ')[0]}/30"><select onchange="handleHcChange('${region}','${d}','${c.hcKey}',this.value)" class="min-w-[52px] px-2 py-1 rounded-md border ${c.hcHead.split(' ').slice(-1)[0]} ${c.hcHead.split(' ')[0]} ${c.hcHead.split(' ')[1]} text-center font-black text-xs focus:ring-1 focus:outline-none" aria-label="${c.label} HC for ${region} ${d}">${hcOptions.map(option => `<option value="${option}" ${Math.abs(value-option)<0.001?'selected':''}>${Number.isInteger(option)?option:option.toFixed(1)}</option>`).join('')}</select></td>`;
                                 return `<td class="p-2 text-center border border-slate-300">${fmt(values[c.key])}</td>${hcCellForCategory}`;
                             }).join('')}
                             <td class="p-1.5 text-center border border-slate-300 bg-rose-50/40">${leaveCell}</td>
@@ -5319,10 +5381,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 onuMonthSelect.innerHTML = sortedOnuMonths.map(m => `<option value="${m}" ${m === activeOnuMonth ? 'selected' : ''}>${m}</option>`).join('');
                 if (!sortedOnuMonths.length) onuMonthSelect.innerHTML = `<option value="${activeOnuMonth}">${activeOnuMonth}</option>`;
             }
+            renderOnuMonthDropdown(sortedOnuMonths);
+            const dateBtn = document.getElementById('onu-date-filter-btn');
+            if (dateBtn) dateBtn.classList.toggle('ring-2', currentTestType === 'daily' && onuDatePanelOpen);
             const dateSelect = document.getElementById('onu-date-select');
             const monthDates = Array.from(new Set([...(onuData.firstTest||[]), ...(onuData.secondTest||[]), ...(onuData.exchangeTest||[])]
                 .map(r => parseLocalDate(getVal(r, ['Date','Time','Timestamp'], 0)))
-                .filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d) && formatMonthKeyFromDate(d) === activeOnuMonth))).sort();
+                .filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort();
             if (dateSelect) {
                 dateSelect.classList.add('hidden');
                 dateSelect.innerHTML = monthDates.map(d => `<option value="${d}">${d}</option>`).join('');
@@ -6183,7 +6248,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                                 file_size_bytes: Number(payload.fileSize || (payload.file && payload.file.size) || 0),
                                 storage_bucket: bucket,
                                 storage_path: uploaded && uploaded.path ? uploaded.path : storagePath,
-                                status: 'uploaded_for_test'
+                                status: 'processing'
                             });
                         if (batchError) throw batchError;
                         batchCreated = true;
@@ -6232,10 +6297,22 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     // administrator can verify the newly imported batch without a manual refresh.
                     await handleManualRefresh();
 
-                    // Safe retention policy: keep only the newest successful batch per source.
-                    // Never clean up unless the new import row count matches its preview and
-                    // the dashboard has refreshed successfully. Remove Storage objects first;
-                    // only then delete parent batch rows (which cascade to import rows).
+                    // Promote only fully staged batches after the dashboard refresh completes.
+                    // A failed/partial import remains in processing for admin inspection.
+                    const promotionResults = [];
+                    for (const item of completed) {
+                        const { error: promoteError } = await dashboardSupabase
+                            .from('dashboard_import_batches')
+                            .update({ status: 'success' })
+                            .eq('id', item.batchId)
+                            .eq('status', 'processing');
+                        if (promoteError) promotionResults.push(`${item.sourceKey}: status promotion failed (${promoteError.message})`);
+                    }
+
+                    // Safe retention policy: after a fully successful replacement import,
+                    // remove older successful AND legacy uploaded_for_test batches for that
+                    // same source only. Keep other sources and all processing/failed/unknown
+                    // statuses untouched. Remove Storage objects before parent rows.
                     const cleanupResults = [];
                     for (const item of completed) {
                         const payload = payloads.find(p => p.sourceKey === item.uploadSourceKey);
@@ -6245,36 +6322,47 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                             continue;
                         }
 
-                        const { data: newestRows, error: newestError } = await dashboardSupabase
+                        // Re-check the newest batch of ANY status. If another upload is still
+                        // processing or has failed after this one, do not run cleanup concurrently.
+                        const { data: newestAnyRows, error: newestAnyError } = await dashboardSupabase
                             .from('dashboard_import_batches')
-                            .select('id')
+                            .select('id, status')
                             .eq('source_key', item.sourceKey)
                             .order('created_at', { ascending: false })
                             .order('id', { ascending: false })
                             .limit(1);
-                        if (newestError || !newestRows || !newestRows.length || newestRows[0].id !== item.batchId) {
-                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (new batch is not confirmed latest)`);
+                        if (newestAnyError || !newestAnyRows || !newestAnyRows.length || newestAnyRows[0].id !== item.batchId || newestAnyRows[0].status !== 'success') {
+                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (new batch is not the latest confirmed successful batch; old batches preserved)`);
                             continue;
                         }
 
                         const { data: oldBatches, error: oldBatchError } = await dashboardSupabase
                             .from('dashboard_import_batches')
-                            .select('id, storage_bucket, storage_path')
+                            .select('id, status, storage_bucket, storage_path')
                             .eq('source_key', item.sourceKey)
+                            .in('status', ['success', 'uploaded_for_test'])
                             .neq('id', item.batchId);
                         if (oldBatchError) {
                             cleanupResults.push(`${item.sourceKey}: cleanup skipped (${oldBatchError.message})`);
                             continue;
                         }
                         if (!oldBatches || !oldBatches.length) {
-                            cleanupResults.push(`${item.sourceKey}: no older batches`);
+                            cleanupResults.push(`${item.sourceKey}: no older successful/test batches`);
+                            continue;
+                        }
+
+                        // If any old batch lacks its Storage location, preserve the entire
+                        // source group rather than risk deleting DB rows while leaving an
+                        // untracked/orphaned original workbook in Storage.
+                        const missingStorageInfo = oldBatches.filter(batch => !batch.storage_bucket || !batch.storage_path);
+                        if (missingStorageInfo.length) {
+                            cleanupResults.push(`${item.sourceKey}: cleanup skipped (${missingStorageInfo.length} older batch(es) missing Storage location; all old batches preserved)`);
                             continue;
                         }
 
                         let storageCleanupFailed = false;
                         const byBucket = new Map();
                         oldBatches.forEach(batch => {
-                            if (!batch.storage_bucket || !batch.storage_path) return;
                             if (!byBucket.has(batch.storage_bucket)) byBucket.set(batch.storage_bucket, []);
                             byBucket.get(batch.storage_bucket).push(batch.storage_path);
                         });
@@ -6302,8 +6390,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         cleanupResults.push(`${item.sourceKey}: removed ${oldIds.length} older batch(es)`);
                     }
 
-                    const cleanupSummary = cleanupResults.join(' · ');
-                    if (status) status.textContent = `Import + Dashboard Refresh အောင်မြင်ပါပြီ · ${completed.length} workbook(s) · ${total.toLocaleString()} rows · Auto cleanup: ${cleanupSummary}`;
+                    const cleanupSummary = cleanupResults.join(' · ') || 'No cleanup actions were required';
+                    const promotionSummary = promotionResults.length ? ` · Status: ${promotionResults.join(' · ')}` : '';
+                    if (status) status.textContent = `Import + Dashboard Refresh အောင်မြင်ပါပြီ · ${completed.length} workbook(s) · ${total.toLocaleString()} rows · Auto cleanup: ${cleanupSummary}${promotionSummary}`;
                     console.info('Import auto-cleanup results:', cleanupResults);
                 } else if (status && !String(status.textContent || '').startsWith('Skipped ')) {
                     status.textContent = 'No new workbook was uploaded. Existing batches were left unchanged.';
@@ -6321,6 +6410,91 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 importUploadInProgress = false;
                 updateImportUploadButton();
             }
+        }
+
+        let adminManualCleanupPreview = [];
+
+        async function loadAdminManualCleanupPreview() {
+            const panel = document.getElementById('admin-manual-cleanup-panel');
+            const runBtn = document.getElementById('admin-manual-cleanup-run');
+            const status = document.getElementById('admin-manual-cleanup-status');
+            if (String(dashboardActiveRole || '').toLowerCase() !== 'admin') {
+                if (status) status.textContent = 'Admin account only.';
+                return;
+            }
+            if (panel) panel.textContent = 'Loading batch list…';
+            if (runBtn) { runBtn.disabled = true; runBtn.className = 'px-4 py-2 rounded-lg bg-slate-300 text-white text-xs font-black cursor-not-allowed'; }
+            const { data, error } = await dashboardSupabase.from('dashboard_import_batches')
+                .select('id, source_key, original_filename, status, created_at, storage_bucket, storage_path')
+                .eq('status', 'success')
+                .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(1000);
+            if (error) {
+                adminManualCleanupPreview = [];
+                if (panel) panel.textContent = `Could not load batches: ${error.message}`;
+                if (status) status.textContent = 'Preview failed; no data changed.';
+                return;
+            }
+            const batches = Array.isArray(data) ? data : [];
+            const newestBySource = new Map();
+            batches.forEach(batch => {
+                const key = String(batch.source_key || 'UNKNOWN');
+                if (!newestBySource.has(key)) newestBySource.set(key, batch);
+            });
+            adminManualCleanupPreview = batches.filter(batch => newestBySource.get(String(batch.source_key || 'UNKNOWN'))?.id !== batch.id);
+            const sourceSummary = [...new Set(batches.map(b => String(b.source_key || 'UNKNOWN')))].map(key => {
+                const all = batches.filter(b => String(b.source_key || 'UNKNOWN') === key);
+                const latest = newestBySource.get(key);
+                const oldCount = all.filter(b => b.id !== latest?.id).length;
+                return `<div class="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5"><span class="font-black text-slate-800">${escapeImportHtml(key)}</span><span>${all.length} total · ${oldCount} older · latest ${escapeImportHtml(latest?.created_at || '')}</span></div>`;
+            }).join('');
+            const oldList = adminManualCleanupPreview.slice(0, 30).map(b => `<div class="py-1 border-b border-slate-100"><b>${escapeImportHtml(b.source_key)}</b> · ${escapeImportHtml(b.original_filename || '')} · ${escapeImportHtml(b.created_at || '')} · ${escapeImportHtml(b.status || '')}</div>`).join('');
+            if (panel) panel.innerHTML = `<div class="font-black text-slate-800 mb-2">${batches.length} batch(es) loaded · ${adminManualCleanupPreview.length} older batch(es) eligible</div>${sourceSummary || '<div>No batches found.</div>'}<div class="mt-3 font-black text-slate-800">Older batches to remove (showing up to 30)</div>${oldList || '<div class="text-emerald-700 font-bold py-2">No older batches. Nothing to clean.</div>'}${adminManualCleanupPreview.length > 30 ? `<div class="mt-2 text-slate-500">and ${adminManualCleanupPreview.length - 30} more…</div>` : ''}<div class="mt-2 text-rose-700 font-bold">Latest batch per source is excluded from deletion.</div>`;
+            if (runBtn) { runBtn.disabled = adminManualCleanupPreview.length === 0; runBtn.className = adminManualCleanupPreview.length ? 'px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-black' : 'px-4 py-2 rounded-lg bg-slate-300 text-white text-xs font-black cursor-not-allowed'; }
+            if (status) status.textContent = `Preview ready · ${adminManualCleanupPreview.length} older batch(es)`;
+        }
+
+        async function runAdminManualCleanup() {
+            const status = document.getElementById('admin-manual-cleanup-status');
+            if (String(dashboardActiveRole || '').toLowerCase() !== 'admin') { if (status) status.textContent = 'Admin account only.'; return; }
+            if (!adminManualCleanupPreview.length) { if (status) status.textContent = 'No previewed older batches.'; return; }
+            const count = adminManualCleanupPreview.length;
+            if (!window.confirm(`CONFIRM MANUAL CLEANUP
+
+Delete ${count} older SUCCESSFUL batch(es) across all sources?
+
+The newest successful batch for every source is protected. Processing, failed, and legacy/test batches are excluded. Storage objects are removed before database batch rows. This cannot be undone.`)) return;
+            const btn = document.getElementById('admin-manual-cleanup-run');
+            if (btn) btn.disabled = true;
+            const results = [];
+            for (const batch of adminManualCleanupPreview) {
+                try {
+                    // Re-check the newest successful batch immediately before deleting.
+                    const { data: latestRows, error: latestError } = await dashboardSupabase
+                        .from('dashboard_import_batches')
+                        .select('id')
+                        .eq('source_key', batch.source_key)
+                        .eq('status', 'success')
+                        .order('created_at', { ascending: false })
+                        .order('id', { ascending: false })
+                        .limit(1);
+                    if (latestError) { results.push(`${batch.source_key}/${batch.id}: latest-batch check failed (${latestError.message}); preserved`); continue; }
+                    if (!latestRows || !latestRows.length || latestRows[0].id === batch.id) {
+                        results.push(`${batch.source_key}/${batch.id}: protected (latest successful batch)`); continue;
+                    }
+                    if (batch.storage_bucket && batch.storage_path) {
+                        const { error: storageError } = await dashboardSupabase.storage.from(batch.storage_bucket).remove([batch.storage_path]);
+                        if (storageError) { results.push(`${batch.source_key}/${batch.id}: Storage failed (${storageError.message}); DB preserved`); continue; }
+                    }
+                    const { error: deleteError } = await dashboardSupabase.from('dashboard_import_batches')
+                        .delete().eq('id', batch.id).eq('status', 'success');
+                    if (deleteError) results.push(`${batch.source_key}/${batch.id}: DB delete failed (${deleteError.message})`);
+                    else results.push(`${batch.source_key}/${batch.id}: deleted`);
+                } catch (e) { results.push(`${batch.source_key}/${batch.id}: failed (${String(e?.message || e)})`); }
+            }
+            if (status) status.textContent = results.join(' · ');
+            adminManualCleanupPreview = [];
+            await loadAdminManualCleanupPreview();
+            if (status) status.textContent = `Manual cleanup finished · ${results.filter(x => x.endsWith(': deleted')).length} deleted · ${results.length - results.filter(x => x.endsWith(': deleted')).length} failed/skipped. ` + results.join(' · ');
         }
 
         function getDashboardDisplayName(user) {
