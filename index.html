@@ -2804,9 +2804,18 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             let regionTestByDate = {};
             let testDatesSet = new Set();
 
-            // QC INBOUND is displayed on the day AFTER the source activity date.
-            // Source rows come from the complete YGN-2026 + MDY-2026 datasets,
-            // so month-end activity (e.g. Nov 30) is posted on the next month's Dec 1 row.
+            // Use dates actually present in the imported YGN/MDY source data as
+            // working dates. If the following calendar date is a holiday/weekend
+            // with no imported rows, post QC INBOUND on the next available date.
+            const qcSourceWorkingDates = Array.from(new Set(allRows.map(row =>
+                parseLocalDate(getVal(row, ['Date'], 0))
+            ).filter(dt => dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)))).sort();
+            const getNextQcWorkingDate = (sourceDate) =>
+                qcSourceWorkingDates.find(dt => dt > sourceDate) || '';
+
+            // QC INBOUND is posted on the next available source-data date,
+            // not blindly on the next calendar day. This skips holidays/weekends
+            // that have no imported data (e.g. Dec 12 -> Dec 14 when Dec 13 is closed).
             allRows.forEach((row) => {
                 const sourceDate = parseLocalDate(getVal(row, ['Date'], 0));
                 if (!sourceDate || !/^\d{4}-\d{2}-\d{2}$/.test(sourceDate)) return;
@@ -2817,7 +2826,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 const isRunJd = jd.includes('TERMINAL') || /\bRUN\b/.test(jd);
                 if (!isRunJd && !isFfoCleaningJd) return;
 
-                const inboundDate = getNextIsoDate(sourceDate);
+                const inboundDate = getNextQcWorkingDate(sourceDate);
                 if (!inboundDate) return;
                 const inboundQty = parseQcInboundQty(row);
                 inboundByDate[inboundDate] = (inboundByDate[inboundDate] || 0) + inboundQty;
