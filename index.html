@@ -18,6 +18,29 @@
         }
 
 
+        /* Stock Management v1.22: refreshed visual layout inspired by the approved reference. */
+        #section-stock .stock-titlebar{position:sticky;top:54px;z-index:42;background:linear-gradient(115deg,#172554 0%,#1e40af 100%);margin-bottom:0;}
+        #section-stock .stock-titlebar h2{color:#fff!important;font-size:1.45rem;letter-spacing:-.02em}
+        #section-stock .stock-titlebar p{color:#dbeafe!important}
+        #section-stock .stock-titlebar button{font-weight:900;box-shadow:0 3px 10px rgba(15,23,42,.15)}
+        #section-stock .stock-tabbar{position:sticky;top:137px;z-index:41;background:linear-gradient(115deg,#172554 0%,#1e40af 100%);border:0;border-radius:0 0 16px 16px;padding:12px 16px 16px;margin:0 0 4px;display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;box-shadow:0 8px 18px rgba(30,64,175,.14)}
+        #section-stock .stock-tab{flex:0 0 auto;border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.12)!important;color:#eff6ff!important;border-radius:10px!important;padding:10px 16px!important;font-size:12px!important}
+        #section-stock .stock-tab.bg-blue-600{background:#fff!important;color:#172554!important;border-color:#fff!important;box-shadow:0 3px 12px rgba(15,23,42,.18)}
+        #section-stock .stock-app-cards>div{min-height:132px;display:flex;flex-direction:column;justify-content:center;padding:22px!important;box-shadow:0 8px 22px rgba(15,23,42,.055)}
+        #section-stock .stock-table-scroll{max-height:min(62vh,560px);overflow:auto;border:1px solid #cbd5e1;border-radius:12px}
+        #section-stock .stock-table-scroll thead th{position:sticky;top:0;z-index:8;background:#eef2f7;color:#1e293b;font-weight:900;white-space:nowrap;box-shadow:0 1px 0 #cbd5e1}
+        #section-stock .stock-table-scroll tbody td{font-weight:700;border-bottom:1px solid #e2e8f0;padding:14px 16px}
+        #section-stock .stock-overview-card{border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.055)}
+        @media(max-width:640px){#section-stock .stock-titlebar{top:50px;padding:12px}#section-stock .stock-tabbar{top:116px;padding:10px;gap:8px}#section-stock .stock-app-cards>div{min-height:105px;padding:14px!important}}
+        /* Stock Management: freeze navigation and table headings while keeping tables independently scrollable. */
+        #section-stock .stock-tabbar { position:sticky; top:108px; z-index:35; background:rgba(248,250,252,.97); backdrop-filter:blur(8px); }
+        #section-stock .stock-table-scroll { max-height: min(62vh, 560px); overflow:auto; border:1px solid #cbd5e1; border-radius:12px; }
+        #section-stock .stock-table-scroll thead th { position:sticky; top:0; z-index:8; background:#e2e8f0; color:#0f172a; font-weight:900; white-space:nowrap; box-shadow:0 1px 0 #94a3b8; }
+        #section-stock table td { font-weight:700; border-bottom:1px solid #e2e8f0; }
+        #section-stock .stock-tab { font-weight:900 !important; white-space:nowrap; }
+        #section-stock > .stock-titlebar { position:sticky; top:54px; z-index:36; background:rgba(248,250,252,.97); backdrop-filter:blur(8px); padding:8px 0; }
+        @media (max-width:640px) { #section-stock .stock-table-scroll { max-height:58vh; } }
+
         /* Executive-style Staff KPI presentation */
         #section-staff-kpi { color:#0f172a; }
         /* Keep the Staff Performance Review heading, filters and KPI cards visible while scrolling. */
@@ -61,6 +84,12 @@
         #section-staff-kpi .staff-kpi-section-label { display:flex; align-items:center; gap:9px; }
         #section-staff-kpi .staff-kpi-section-label:before { content:''; width:4px; height:19px; border-radius:9px; background:#2563eb; display:inline-block; }
         #section-staff-kpi .staff-kpi-table-wrap { border:1px solid #cbd5e1; border-radius:14px; overflow:auto; }
+        #section-staff-kpi .staff-attendance-summary-table thead th { position:sticky; top:0; z-index:5; white-space:nowrap; }
+        #section-staff-kpi .staff-attendance-summary-table tbody tr { border-top:1px solid #dbe3ee; }
+        #section-staff-kpi .staff-attendance-summary-table tbody tr:nth-child(even) { background:#f8fafc; }
+        #section-staff-kpi .staff-attendance-detail-date { display:inline-flex; margin:3px 5px 3px 0; padding:5px 9px; border-radius:8px; font-size:11px; font-weight:800; }
+        #section-staff-kpi .staff-attendance-detail-date.leave { background:#dbeafe; color:#1e40af; }
+        #section-staff-kpi .staff-attendance-detail-date.late { background:#ffedd5; color:#9a3412; }
         #section-staff-kpi .staff-kpi-rank { display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:28px; border-radius:9px; background:#eaf1fb; color:#1e3a8a; font-weight:900; }
         #section-staff-kpi input[type=date], #section-staff-kpi select { font-weight:800; }
         @media (max-width:640px) { #section-staff-kpi .staff-kpi-metric .metric-value {font-size:22px;} }
@@ -209,7 +238,22 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         #regional-kpi-container select[onchange*="handleHcChange"] option,
         #regional-kpi-container input[aria-label^="Leave count"] { font-weight:900 !important; font-variant-numeric:tabular-nums; }
         #regional-kpi-container select[onchange*="handleNetHcChange"] { font-size:14px; }
-    </style>
+    
+/* FINAL Stock Management reference styling overrides */
+#section-stock > .stock-titlebar{position:sticky;top:72px;z-index:42;background:linear-gradient(115deg,#172554 0%,#1e40af 100%);margin-bottom:0;padding:16px 20px;border-radius:16px 16px 0 0}
+#section-stock .stock-titlebar h2{color:#fff!important;font-size:1.45rem;letter-spacing:-.02em}
+#section-stock .stock-titlebar p{color:#dbeafe!important}
+#section-stock .stock-titlebar button{font-weight:900;box-shadow:0 3px 10px rgba(15,23,42,.15)}
+#section-stock .stock-tabbar{position:sticky;top:145px;z-index:41;background:linear-gradient(115deg,#172554 0%,#1e40af 100%);border:0;border-radius:0 0 16px 16px;padding:10px 16px 16px;margin:0 0 4px;display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;box-shadow:0 8px 18px rgba(30,64,175,.14)}
+#section-stock .stock-tab{flex:0 0 auto;border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.12)!important;color:#eff6ff!important;border-radius:10px!important;padding:10px 16px!important;font-size:12px!important}
+#section-stock .stock-tab.bg-blue-600{background:#fff!important;color:#172554!important;border-color:#fff!important;box-shadow:0 3px 12px rgba(15,23,42,.18)}
+#section-stock .stock-app-cards>div{min-height:132px;display:flex;flex-direction:column;justify-content:center;padding:22px!important;box-shadow:0 8px 22px rgba(15,23,42,.055)}
+#section-stock .stock-table-scroll{max-height:min(62vh,560px);overflow:auto;border:1px solid #cbd5e1;border-radius:12px}
+#section-stock .stock-table-scroll thead th{position:sticky;top:0;z-index:8;background:#eef2f7;color:#1e293b;font-weight:900;white-space:nowrap;box-shadow:0 1px 0 #cbd5e1}
+#section-stock .stock-table-scroll tbody td{font-weight:700;border-bottom:1px solid #e2e8f0;padding:14px 16px}
+#section-stock .stock-overview-card{border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.055)}
+@media(max-width:640px){#section-stock > .stock-titlebar{top:50px;padding:12px}#section-stock .stock-tabbar{top:116px;padding:10px;gap:8px}#section-stock .stock-app-cards>div{min-height:105px;padding:14px!important}}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
     <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 px-4 py-8">
@@ -262,6 +306,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         <button data-premium-section="section-rma" onclick="premiumNavigate('section-rma',this)"><span>⚙</span><i class="navtext">RMA Repair</i></button>
         <button data-premium-section="section-onu" onclick="premiumNavigate('section-onu',this)"><span>⌁</span><i class="navtext">ONU QC</i></button>
         <button data-premium-section="section-qc-test" onclick="premiumNavigate('section-qc-test',this)"><span>✓</span><i class="navtext">QC Test</i></button>
+        <button data-premium-section="section-stock" onclick="premiumNavigate('section-stock',this)"><span>▣</span><i class="navtext">Stock Management</i></button>
         <button id="premium-import-nav" data-premium-section="section-import" onclick="premiumNavigate('section-import',this)"><span>▤</span><i class="navtext">Import Files</i></button>
       </nav>
       <div class="side-bottom">
@@ -374,18 +419,28 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 font-bold">
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-blue-600 shadow-sm">
-                        <p class="text-xs uppercase text-slate-500">Total Staff</p>
-                        <h3 id="jdkpi-card-total" class="text-2xl font-black text-blue-900 mt-1">0</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 font-black" id="jdkpi-summary-cards">
+                    <div class="rounded-xl border border-blue-200 border-t-4 border-t-blue-600 bg-gradient-to-br from-blue-50 to-white p-4 shadow-sm">
+                        <p class="text-[11px] font-black uppercase tracking-wide text-blue-800">Total Staff</p>
+                        <h3 id="jdkpi-card-total" class="text-2xl font-black text-blue-950 mt-1">0</h3>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-emerald-500 shadow-sm">
-                        <p class="text-xs uppercase text-slate-500">Meet KPI (&ge; 150)</p>
-                        <h3 id="jdkpi-card-meet" class="text-2xl font-black text-emerald-700 mt-1">0</h3>
+                    <div class="rounded-xl border border-emerald-200 border-t-4 border-t-emerald-500 bg-gradient-to-br from-emerald-50 to-white p-4 shadow-sm">
+                        <p class="text-[11px] font-black uppercase tracking-wide text-emerald-800">Meet KPI (&ge; 150)</p>
+                        <h3 id="jdkpi-card-meet" class="text-2xl font-black text-emerald-800 mt-1">0</h3>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border-t-4 border-rose-500 shadow-sm">
-                        <p class="text-xs uppercase text-slate-500">No Meet KPI (&lt; 150)</p>
-                        <h3 id="jdkpi-card-nomeet" class="text-2xl font-black text-rose-700 mt-1">0</h3>
+                    <div class="rounded-xl border border-rose-200 border-t-4 border-t-rose-500 bg-gradient-to-br from-rose-50 to-white p-4 shadow-sm">
+                        <p class="text-[11px] font-black uppercase tracking-wide text-rose-800">No Meet KPI (&lt; 150)</p>
+                        <h3 id="jdkpi-card-nomeet" class="text-2xl font-black text-rose-800 mt-1">0</h3>
+                    </div>
+                    <div class="rounded-xl border border-sky-200 border-t-4 border-t-sky-500 bg-gradient-to-br from-sky-50 to-white p-4 shadow-sm">
+                        <p class="text-[11px] font-black uppercase tracking-wide text-sky-800">Leave</p>
+                        <h3 id="jdkpi-card-leave" class="text-2xl font-black text-sky-900 mt-1">0</h3>
+                        <p class="mt-1 text-[10px] font-bold text-sky-700">Unique staff-days</p>
+                    </div>
+                    <div class="rounded-xl border border-orange-200 border-t-4 border-t-orange-500 bg-gradient-to-br from-orange-50 to-white p-4 shadow-sm">
+                        <p class="text-[11px] font-black uppercase tracking-wide text-orange-800">Late</p>
+                        <h3 id="jdkpi-card-late" class="text-2xl font-black text-orange-900 mt-1">0</h3>
+                        <p class="mt-1 text-[10px] font-bold text-orange-700">Unique staff-days</p>
                     </div>
                 </div>
             </div>
@@ -417,13 +472,31 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     </div>
                 </div>
             </div>
+            <div id="staff-monthly-attendance-panel" class="staff-kpi-panel p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Monthly Attendance Summary</h3><p id="staff-attendance-period-label" class="text-[11px] font-semibold text-slate-500 mt-1">Current month · Latest imported attendance data</p></div>
+                    <span class="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 text-[10px] font-black">AUTO · CURRENT MONTH</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="rounded-xl border border-blue-200 bg-blue-50 p-3"><p class="text-[10px] font-black uppercase tracking-wide text-blue-700">Total Leave Days</p><p id="staff-attendance-total-leave" class="text-2xl font-black text-blue-900 mt-1">0</p></div>
+                    <div class="rounded-xl border border-orange-200 bg-orange-50 p-3"><p class="text-[10px] font-black uppercase tracking-wide text-orange-700">Total Late Days</p><p id="staff-attendance-total-late" class="text-2xl font-black text-orange-900 mt-1">0</p></div>
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p class="text-[10px] font-black uppercase tracking-wide text-emerald-700">Staff Count</p><p id="staff-attendance-staff-count" class="text-2xl font-black text-emerald-900 mt-1">0</p></div>
+                </div>
+                <div class="staff-kpi-table-wrap">
+                    <table class="w-full text-xs text-left staff-attendance-summary-table">
+                        <thead class="bg-slate-800 text-white"><tr><th class="p-3">Staff Name</th><th class="p-3 text-right">Leave Days</th><th class="p-3 text-right">Late Days</th><th class="p-3 text-center">Details</th></tr></thead>
+                        <tbody id="staff-attendance-summary-body"><tr><td colspan="4" class="p-5 text-center text-slate-500">Waiting for attendance data...</td></tr></tbody>
+                    </table>
+                </div>
+                <div id="staff-attendance-detail" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3" aria-live="polite"></div>
+            </div>
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
                 <div class="staff-kpi-panel p-4"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900 mb-3">KPI Point Trend</h3><div class="h-72"><canvas id="staff-kpi-trend-chart"></canvas></div></div>
                 <div class="staff-kpi-panel p-4"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900 mb-3">Staff Performance Ranking <span class="text-[10px] font-bold text-slate-500">(Total KPI)</span></h3><div class="h-72"><canvas id="staff-kpi-ranking-chart"></canvas></div></div>
             </div>
             <div class="staff-kpi-panel p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Staff Performance Ranking Details</h3><span class="text-[11px] font-bold text-slate-600">Rank is based on total Final KPI in selected period.</span></div>
-                <div class="staff-kpi-table-wrap"><table class="w-full text-xs text-left"><thead class="bg-slate-800 text-white"><tr><th class="p-3">Rank</th><th class="p-3">Staff</th><th class="p-3 text-right">Active Days</th><th class="p-3 text-right">JD Entries</th><th class="p-3 text-right">Total Units</th><th class="p-3 text-right">Total KPI</th><th class="p-3 text-right">Avg Daily KPI</th><th class="p-3 text-right">Achievement</th><th class="p-3 text-center">Status</th></tr></thead><tbody id="staff-kpi-table-body"><tr><td colspan="9" class="p-6 text-center text-slate-500">Waiting for KPI data...</td></tr></tbody></table></div>
+                <div class="staff-kpi-table-wrap"><table class="w-full text-xs text-left"><thead class="bg-slate-800 text-white"><tr><th class="p-3">Rank</th><th class="p-3">Staff</th><th class="p-3 text-right">Active Days</th><th class="p-3 text-right">JD Entries</th><th class="p-3 text-right">Total Units</th><th class="p-3 text-right">Total KPI</th><th class="p-3 text-right">Avg Daily KPI</th><th class="p-3 text-right">Achievement</th><th class="p-3 text-right">Leave</th><th class="p-3 text-right">Late</th><th class="p-3 text-center">Status</th></tr></thead><tbody id="staff-kpi-table-body"><tr><td colspan="11" class="p-6 text-center text-slate-500">Waiting for KPI data...</td></tr></tbody></table></div>
             </div>
             <div class="staff-kpi-panel p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Monthly Performance Comparison</h3><span class="text-[11px] font-bold text-slate-600">Total Final KPI by staff and month</span></div>
@@ -507,9 +580,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             <div class="sticky top-[58px] z-30 bg-slate-50/95 backdrop-blur-xs py-1 space-y-3">
                 <div class="bg-slate-900 p-4 rounded-2xl text-white flex flex-wrap items-center justify-between gap-3 shadow-sm">
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <button id="tab-first" onclick="switchTestType('first', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-600 shadow whitespace-nowrap">First Test</button>
-                        <button id="tab-second" onclick="switchTestType('second', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">Second Test</button>
-                        <button id="tab-exchange" onclick="switchTestType('exchange', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">Exchange</button>
+                        <button id="tab-first" onclick="switchTestType('first', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-600 shadow whitespace-nowrap">QC</button>
+                        <button id="tab-second" onclick="switchTestType('second', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">QC Repair</button>
+                        <button id="tab-exchange" onclick="switchTestType('exchange', this)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white hover:bg-indigo-600 whitespace-nowrap">Exchange Devices QC</button>
                         <div class="relative">
                             <button type="button" id="onu-date-filter-btn" onclick="toggleOnuDatePanel()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 border border-slate-300 cursor-pointer">Date ▼</button>
                             <div id="onu-date-checkbox-panel" class="hidden absolute left-0 top-full mt-2 w-72 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-xl z-[80] overflow-hidden text-slate-800">
@@ -559,6 +632,11 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         <p id="kpi-fail-rate" class="mt-1.5 text-2xl font-black text-amber-700">0.00%</p>
                     </div>
                 </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-slate-900 uppercase">Monthly Comparison</h3><span id="onu-monthly-comparison-label" class="text-[11px] font-bold text-slate-500">All available months</span></div>
+                <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-800 text-white"><tr><th class="p-3">Month</th><th class="p-3 text-right">Total Tested</th><th class="p-3 text-right">Passed</th><th class="p-3 text-right">Failed</th><th class="p-3 text-right">Pass Rate</th></tr></thead><tbody id="onu-monthly-comparison-body"><tr><td colspan="5" class="p-4 text-center text-slate-500">Loading monthly comparison…</td></tr></tbody></table></div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -755,6 +833,58 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         </div>
 
         <!-- SECTION: Import Files (dashboard UI; Supabase upload connection will be added after dashboard layout approval) -->
+        <div id="section-stock" class="dashboard-section hidden space-y-0">
+  <style>
+    #section-stock .sm-preview-head{position:sticky;top:54px;z-index:42;background:linear-gradient(115deg,#172554,#1e40af);color:#fff;padding:20px 24px 14px;border-radius:0 0 18px 18px;box-shadow:0 8px 22px #17255420}
+    #section-stock .sm-preview-head h2{font-size:25px;font-weight:950;letter-spacing:-.03em;color:#fff}
+    #section-stock .sm-preview-head p{color:#dbeafe;font-weight:650}
+    #section-stock .sm-preview-tabs{position:sticky;top:155px;z-index:40;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;background:#1e40af;padding:0 20px 16px;scrollbar-width:thin}
+    #section-stock .sm-preview-tab{flex:0 0 auto;padding:11px 18px;border-radius:11px;background:#ffffff20;color:#eff6ff;font-size:13px;font-weight:900;border:1px solid #ffffff25}
+    #section-stock .sm-preview-tab.active{background:#fff;color:#172554;box-shadow:0 4px 12px #0f172a25}
+    #section-stock .sm-preview-card{border-radius:18px;padding:22px;border:1px solid #dbe4ef;box-shadow:0 8px 22px #0f172a0b;min-height:130px}
+    #section-stock .sm-preview-card .num{font-size:36px;line-height:1.15;font-weight:950;letter-spacing:-.04em}
+    #section-stock .sm-preview-panel{padding:24px 26px;border:1px solid #e2e8f0;border-radius:18px;background:white;box-shadow:0 8px 22px #0f172a08}
+    #section-stock .sm-preview-panel h3{font-size:19px;font-weight:950;color:#172033}
+    #section-stock .sm-preview-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+    #section-stock .sm-preview-table thead th{position:sticky;top:0;z-index:5;background:#eef2f7;color:#1e293b;font-weight:950;text-align:left;padding:13px 15px;white-space:nowrap}
+    #section-stock .sm-preview-table tbody td{padding:13px 15px;border-bottom:1px solid #e2e8f0;font-weight:700}
+    #section-stock .sm-preview-scroll{max-height:430px;overflow:auto;border:1px solid #cbd5e1;border-radius:12px}
+    #section-stock .sm-preview-field{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:650;background:#fff}
+    #section-stock .sm-preview-label{font-size:12px;font-weight:900;color:#334155;display:block;margin-bottom:6px}
+    #section-stock .sm-preview-action{padding:10px 16px;border-radius:10px;font-size:12px;font-weight:950}
+    @media(max-width:640px){#section-stock .sm-preview-head{top:50px;padding:14px}#section-stock .sm-preview-tabs{top:130px;padding:0 12px 12px}#section-stock .sm-preview-card{min-height:105px;padding:16px}#section-stock .sm-preview-card .num{font-size:29px}#section-stock .sm-preview-panel{padding:16px}}
+  </style>
+  <div class="sm-preview-head">
+    <div class="flex flex-wrap items-center justify-between gap-3"><div><h2>▦ Stock Management</h2><p class="text-sm mt-1">Provision Team · YGN / MDY</p></div><span class="rounded-full bg-emerald-100 px-4 py-2 text-xs font-black text-emerald-800">DESIGN PREVIEW ONLY</span></div>
+  </div>
+  <div class="sm-preview-tabs" role="tablist" aria-label="Stock Management Preview Tabs">
+    <button class="sm-preview-tab active" data-preview-tab="overview" onclick="stockDesignPreviewTab('overview',this)">Overview</button>
+    <button class="sm-preview-tab" data-preview-tab="in" onclick="stockDesignPreviewTab('in',this)">Stock IN</button>
+    <button class="sm-preview-tab" data-preview-tab="out" onclick="stockDesignPreviewTab('out',this)">Stock OUT</button>
+    <button class="sm-preview-tab" data-preview-tab="history" onclick="stockDesignPreviewTab('history',this)">History</button>
+    <button class="sm-preview-tab" data-preview-tab="upload" onclick="stockDesignPreviewTab('upload',this)">Upload Data</button>
+    <button class="sm-preview-tab" data-preview-tab="setup" onclick="stockDesignPreviewTab('setup',this)">Item Setup</button>
+  </div>
+  <div class="p-4 md:p-6 space-y-5">
+    <section id="sm-preview-overview" class="sm-preview-page space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2"><div><h3 class="text-2xl font-black text-slate-900">Stock Overview</h3><p class="text-sm text-slate-500 mt-1">Current Provision stock balance by location.</p></div><span class="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-black text-amber-800">Sample Data · Not Actual Stock</span></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="sm-preview-card bg-gradient-to-br from-blue-50 to-white border-blue-200"><div class="text-xs uppercase tracking-wide font-black text-blue-700">YGN STOCK</div><div class="num text-blue-800 mt-2">350</div><div class="text-xs font-bold text-slate-500 mt-2">Units · ENUO + HGAO combined</div></div>
+        <div class="sm-preview-card bg-gradient-to-br from-emerald-50 to-white border-emerald-200"><div class="text-xs uppercase tracking-wide font-black text-emerald-700">MDY STOCK</div><div class="num text-emerald-800 mt-2">220</div><div class="text-xs font-bold text-slate-500 mt-2">Units · MDY location</div></div>
+        <div class="sm-preview-card bg-gradient-to-br from-violet-50 to-white border-violet-200"><div class="text-xs uppercase tracking-wide font-black text-violet-700">TOTAL STOCK</div><div class="num text-violet-800 mt-2">570</div><div class="text-xs font-bold text-slate-500 mt-2">Units · YGN + MDY</div></div>
+      </div>
+      <div class="sm-preview-panel"><div class="flex flex-wrap justify-between items-center gap-2 mb-4"><h3>Current Stock Balance</h3><input class="sm-preview-field sm-preview-search" style="max-width:260px" placeholder="Search item / SKU / location..." oninput="stockPreviewSearch(this)"></div><div class="sm-preview-scroll"><table class="sm-preview-table"><thead><tr><th>Item</th><th class="text-right">YGN</th><th class="text-right">MDY</th><th class="text-right">Total</th></tr></thead><tbody id="sm-preview-stock-rows"><tr><td>ONU</td><td class="text-right">100</td><td class="text-right">50</td><td class="text-right font-black">150</td></tr><tr><td>Router</td><td class="text-right">80</td><td class="text-right">40</td><td class="text-right font-black">120</td></tr><tr><td>Adapter</td><td class="text-right">70</td><td class="text-right">50</td><td class="text-right font-black">120</td></tr><tr><td>LAN Cable</td><td class="text-right">100</td><td class="text-right">80</td><td class="text-right font-black">180</td></tr></tbody></table></div></div>
+      <div class="sm-preview-panel"><h3 class="mb-4">Latest Data Upload</h3><div class="grid grid-cols-1 md:grid-cols-3 gap-3"><div class="rounded-xl border border-blue-200 bg-blue-50 p-4"><div class="font-black text-blue-900">YGN ERP</div><div class="text-xs font-bold text-emerald-700 mt-2">● Uploaded · Sample status</div></div><div class="rounded-xl border border-violet-200 bg-violet-50 p-4"><div class="font-black text-violet-900">MDY ERP</div><div class="text-xs font-bold text-emerald-700 mt-2">● Uploaded · Sample status</div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><div class="font-black text-emerald-900">Daily Inbound 2026</div><div class="text-xs font-bold text-emerald-700 mt-2">● Uploaded · Sample status</div></div></div></div>
+    </section>
+    <section id="sm-preview-in" class="sm-preview-page hidden space-y-4"><div class="sm-preview-panel"><div class="flex flex-wrap justify-between gap-2"><div><h3>Stock IN</h3><p class="text-xs text-slate-500 mt-1">Form Entry · Preview only</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">INBOUND</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"><label><span class="sm-preview-label">Receive Date</span><input class="sm-preview-field" type="date" value="2026-12-15"></label><label><span class="sm-preview-label">Location</span><select class="sm-preview-field"><option>YGN</option><option>MDY</option></select></label></div><h4 class="font-black text-slate-800 mt-5 mb-2">Item Details</h4><div class="overflow-x-auto"><table class="sm-preview-table"><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>ONU</td><td>20</td></tr><tr><td>Router</td><td>10</td></tr><tr><td>Adapter</td><td>30</td></tr></tbody></table></div><div class="flex flex-wrap justify-between items-center mt-4"><span class="font-black text-slate-700">Total Quantity</span><strong class="text-3xl font-black text-emerald-700">60</strong></div><div class="flex flex-wrap gap-2 mt-4"><button class="sm-preview-action bg-emerald-600 text-white" onclick="stockPreviewNotice()">+ Add Item</button><button class="sm-preview-action bg-slate-900 text-white" onclick="stockPreviewNotice()">Save Transaction</button></div></div></section>
+    <section id="sm-preview-out" class="sm-preview-page hidden space-y-4"><div class="sm-preview-panel"><h3>Stock OUT</h3><p class="text-xs text-slate-500 mt-1">Form Entry · Preview only</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"><label><span class="sm-preview-label">Date</span><input class="sm-preview-field" type="date" value="2026-12-16"></label><label><span class="sm-preview-label">Location</span><select class="sm-preview-field"><option>MDY</option><option>YGN</option></select></label><label><span class="sm-preview-label">Destination / Type</span><select class="sm-preview-field"><option>Other / Manual Adjustment</option><option>Provision Usage</option><option>RMA Sent to Main Warehouse</option></select></label><label><span class="sm-preview-label">Reference No.</span><input class="sm-preview-field" placeholder="Enter reference number"></label></div><h4 class="font-black mt-5 mb-2">Item Details</h4><div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">Stock OUT item rows preview</div><button class="sm-preview-action bg-blue-600 text-white mt-4" onclick="stockPreviewNotice()">+ Add Item</button><button class="sm-preview-action bg-slate-900 text-white mt-4" onclick="stockPreviewNotice()">Save Transaction</button></div></section>
+    <section id="sm-preview-history" class="sm-preview-page hidden"><div class="sm-preview-panel"><h3>Transaction History</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4"><label><span class="sm-preview-label">Date</span><select class="sm-preview-field"><option>All Dates</option></select></label><label><span class="sm-preview-label">Location</span><select class="sm-preview-field"><option>All</option><option>YGN</option><option>MDY</option></select></label></div><div class="sm-preview-scroll"><table class="sm-preview-table"><thead><tr><th>Date</th><th>Item</th><th>Type</th><th>Qty</th></tr></thead><tbody><tr><td>15-Dec</td><td>ONU</td><td class="text-emerald-700 font-black">IN</td><td class="font-black text-emerald-700">+20</td></tr><tr><td>16-Dec</td><td>Router</td><td class="text-rose-700 font-black">OUT</td><td class="font-black text-rose-700">-5</td></tr><tr><td>17-Dec</td><td>Adapter</td><td class="text-emerald-700 font-black">IN</td><td class="font-black text-emerald-700">+10</td></tr></tbody></table></div></div></section>
+    <section id="sm-preview-upload" class="sm-preview-page hidden space-y-4"><div class="sm-preview-panel"><h3>Upload Data</h3><p class="text-xs text-slate-500 mt-1">Excel upload interface preview. No file will be uploaded.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5"><div class="rounded-xl border border-blue-200 bg-blue-50 p-4"><h4 class="font-black text-blue-900">ERP Location Stock</h4><p class="text-xs text-blue-800 mt-1">YGN / MDY Excel File</p><input class="sm-preview-field mt-4" type="file" accept=".xlsx,.xls" disabled><p class="text-xs font-bold text-slate-500 mt-2">Upload latest location data</p></div><div class="rounded-xl border border-violet-200 bg-violet-50 p-4"><h4 class="font-black text-violet-900">Daily Inbound 2026</h4><p class="text-xs text-violet-800 mt-1">Mnet Inbound · All Daily KPI</p><input class="sm-preview-field mt-4" type="file" accept=".xlsx,.xls" disabled><p class="text-xs font-bold text-slate-500 mt-2">Monthly records · Duplicate checking</p></div></div><div class="rounded-xl bg-slate-100 p-4 text-center text-sm font-black text-slate-600">Upload Preview → Validate → Confirm Import</div><p class="text-xs font-bold text-amber-800">Preview only — Upload / validation / database import မလုပ်ဆောင်ပါ။</p></div></section>
+    <section id="sm-preview-setup" class="sm-preview-page hidden"><div class="sm-preview-panel"><h3>Item Setup</h3><p class="text-xs text-slate-500 mt-1">Item master and opening stock screen preview.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"><label><span class="sm-preview-label">Item Name</span><input class="sm-preview-field" placeholder="e.g. ONU"></label><label><span class="sm-preview-label">SKU / Code</span><input class="sm-preview-field" placeholder="Enter item code"></label><label><span class="sm-preview-label">Unit</span><select class="sm-preview-field"><option>Units</option><option>Rolls</option><option>Pieces</option></select></label><label><span class="sm-preview-label">Tracking Type</span><select class="sm-preview-field"><option>Quantity</option><option>MAC / Serial</option></select></label></div><div class="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">Opening Stock Setup Preview</div><button class="sm-preview-action bg-blue-600 text-white mt-4" onclick="stockPreviewNotice()">Add Item (Preview)</button></div></section>
+    <p class="text-center text-xs font-bold text-slate-400 py-2">Stock Management UI Preview · Sample values only · No database connection or transactions</p>
+  </div>
+</div>
+
         <div id="section-import" class="dashboard-section hidden space-y-6">
             <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -1327,7 +1457,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 'section-onu':'master-btn-onu',
                 'section-qc-test':'master-btn-qc-test',
                 'section-rma':'master-btn-rma',
-                'section-import':'master-btn-import'
+                'section-import':'master-btn-import',
+                'section-stock':null
             };
             const masterBtn = document.getElementById(masterIds[sectionId] || '');
             switchMasterTab(sectionId, masterBtn);
@@ -1389,7 +1520,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             }
             if (btn) btn.className = 'px-3 py-1.5 text-xs font-bold rounded-md bg-blue-600 text-white transition shadow';
 
-            if (sectionId === 'section-1hc-jd-kpi') {
+            if (sectionId === 'section-stock') {
+                /* UI preview only: intentionally do not call Supabase or stockLoadAll(). */
+            } else if (sectionId === 'section-1hc-jd-kpi') {
                 loadAndRender1hcDailyJdKpi();
             } else if (sectionId === 'section-staff-kpi') {
                 renderStaffKpiView();
@@ -1619,6 +1752,36 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             }
             pendingDateSelections.jdkpi = null;
             render1hcDailyJdKpiView();
+        }
+
+        function updateJdKpiAttendanceCards(targetDates) {
+            const dateSet = new Set(targetDates || []);
+            const leaveDays = new Set();
+            const lateDays = new Set();
+            if (!dateSet.size) {
+                const leaveEl = document.getElementById('jdkpi-card-leave');
+                const lateEl = document.getElementById('jdkpi-card-late');
+                if (leaveEl) leaveEl.textContent = '0';
+                if (lateEl) lateEl.textContent = '0';
+                return;
+            }
+            (teamAttendanceRawRows || []).forEach(row => {
+                const dt = normalizeJdKpiDate(getVal(row, ['Date'], 0));
+                const emp = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim();
+                if (!dt || !emp || !dateSet.has(dt)) return;
+                const category = String(getVal(row, ['Categories', 'Category', 'After 8:30 AM/Leave', 'After 8:30 AM'], 2) || '').trim();
+                if (category.toUpperCase() === 'KPI') return;
+                const status = classifyAttendanceRecord(row).status;
+                let keyName = emp.toLowerCase().replace(/\s+/g, ' ').trim();
+                if (keyName === 'htut khaung win') keyName = 'htut kaung win';
+                const key = `${keyName}__${dt}`;
+                if (status === 'Leave') leaveDays.add(key);
+                else if (status === 'LATE') lateDays.add(key);
+            });
+            const leaveEl = document.getElementById('jdkpi-card-leave');
+            const lateEl = document.getElementById('jdkpi-card-late');
+            if (leaveEl) leaveEl.textContent = leaveDays.size;
+            if (lateEl) lateEl.textContent = lateDays.size;
         }
 
         function buildLeaveLookupFromAttendance() {
@@ -1961,6 +2124,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
             let leaveByEmpDate = buildLeaveLookupFromAttendance();
             let targetDatesForLeave = selectedJdKpiDates.length > 0 ? selectedJdKpiDates : availableJdKpiDates;
+            updateJdKpiAttendanceCards(targetDatesForLeave);
 
             // Include leave-only employees in the breakdown even when they have no JD/KPI row.
             // Keep their KPI totals at zero and exclude them from KPI meet/no-meet counts.
@@ -3334,29 +3498,19 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             return isPass ? 'Unspecified Repair Action' : 'Unspecified Failure Reason';
         }
 
+        // Repair Fail reason must come ONLY from the exact 'Issue Type QC' column.
+        // Do not fall back to Issue Type / Issue on Device / Failure Reason columns.
         function extractRmaIssueTypeQc(row) {
-            let issueVal = String(getVal(row, [
-                'Issue type QC', 'Issue Type QC', 'Issue type', 'Issue Type', 'QC Issue'
-            ], -1) || '').trim();
-
-            if (!issueVal || issueVal === '-') {
-                let headers = row['_headers'] || [];
-                let rawArr = row['_rawArray'] || [];
-                for (let i = 0; i < headers.length; i++) {
-                    let h = String(headers[i] || '').toLowerCase().trim();
-                    let val = String(rawArr[i] || '').trim();
-                    if (!val || val === '-') continue;
-                    if (h.includes('issue type qc') || (h.includes('issue') && h.includes('qc')) || h === 'issue type') {
-                        issueVal = val;
-                        break;
-                    }
-                }
+            const headers = row['_headers'] || [];
+            const rawArr = row['_rawArray'] || [];
+            const normalizedHeaders = headers.map(h => String(h || '')
+                .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' '));
+            const issueQcIndex = normalizedHeaders.findIndex(h => h === 'issue type qc');
+            if (issueQcIndex >= 0) {
+                const value = String(rawArr[issueQcIndex] || '').trim();
+                if (value && value !== '-') return value;
             }
-
-            if (!issueVal || issueVal === '-') {
-                issueVal = 'Unspecified Issue';
-            }
-            return issueVal;
+            return 'Unspecified Issue';
         }
 
         function buildRmaHcOptionsHtml(currentVal) {
@@ -3445,7 +3599,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 deviceSet.add(dev);
 
                 let isPass = isRmaReuseRow(row);
-                let issueQc = extractRmaReasonByStatus(row, isPass);
+                let issueQc = isPass ? extractRmaReasonByStatus(row, true) : extractRmaIssueTypeQc(row);
 
                 if (!dateMap[dt]) {
                     dateMap[dt] = {
@@ -3885,6 +4039,107 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             renderStaffKpiView();
         }
 
+        let selectedStaffAttendanceDetailKey = '';
+
+        function escapeStaffAttendanceHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        function normalizeStaffAttendanceName(value) {
+            let key = String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+            if (key === 'htut khaung win') key = 'htut kaung win';
+            return key;
+        }
+
+        function formatStaffAttendanceDate(dateKey) {
+            const parts = String(dateKey || '').split('-').map(Number);
+            if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return String(dateKey || '');
+            return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+        }
+
+        function renderStaffMonthlyAttendanceSummary() {
+            const body = document.getElementById('staff-attendance-summary-body');
+            if (!body) return;
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const currentMonthKey = `${year}-${month}`;
+            const monthLabel = now.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+            const recordsByStaff = new Map();
+            const staffNames = new Map();
+
+            // Include every staff member present in the canonical KPI data, even when their current-month attendance is zero.
+            (buildCanonicalJdKpiItems('ALL') || []).forEach(item => {
+                const displayName = String(item.employee || '').trim();
+                const key = normalizeStaffAttendanceName(displayName);
+                if (key && !staffNames.has(key)) staffNames.set(key, displayName);
+            });
+
+            let latestImportedDate = '';
+            (teamAttendanceRawRows || []).forEach(row => {
+                const date = normalizeJdKpiDate(getVal(row, ['Date'], 0));
+                if (!date || date.slice(0, 7) !== currentMonthKey) return;
+                const displayName = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim();
+                const key = normalizeStaffAttendanceName(displayName);
+                if (!key || displayName.toLowerCase() === 'grand total') return;
+                if (!staffNames.has(key)) staffNames.set(key, displayName);
+                if (date > latestImportedDate) latestImportedDate = date;
+                const category = String(getVal(row, ['Categories', 'Category', 'After 8:30 AM/Leave', 'After 8:30 AM'], 2) || '').trim();
+                if (category.toUpperCase() === 'KPI') return;
+                const status = classifyAttendanceRecord(row).status;
+                if (status !== 'Leave' && status !== 'LATE') return;
+                if (!recordsByStaff.has(key)) recordsByStaff.set(key, { leave:new Set(), late:new Set(), name:displayName });
+                const record = recordsByStaff.get(key);
+                record[status === 'Leave' ? 'leave' : 'late'].add(date);
+            });
+
+            const summaries = Array.from(staffNames.entries()).map(([key, name]) => {
+                const rec = recordsByStaff.get(key) || { leave:new Set(), late:new Set(), name };
+                return { key, name, leaveDates:Array.from(rec.leave).sort(), lateDates:Array.from(rec.late).sort(), leaveDays:rec.leave.size, lateDays:rec.late.size };
+            }).sort((a,b) => a.name.localeCompare(b.name));
+
+            const totalLeave = summaries.reduce((sum, item) => sum + item.leaveDays, 0);
+            const totalLate = summaries.reduce((sum, item) => sum + item.lateDays, 0);
+            document.getElementById('staff-attendance-total-leave').textContent = totalLeave;
+            document.getElementById('staff-attendance-total-late').textContent = totalLate;
+            document.getElementById('staff-attendance-staff-count').textContent = summaries.length;
+            const periodLabel = document.getElementById('staff-attendance-period-label');
+            if (periodLabel) periodLabel.textContent = latestImportedDate
+                ? `${monthLabel} · Data imported through ${formatStaffAttendanceDate(latestImportedDate)}`
+                : `${monthLabel} · No attendance records imported yet`;
+
+            body.innerHTML = summaries.length ? summaries.map(item => `<tr>
+                <td class="p-3 font-black text-slate-800">${escapeStaffAttendanceHtml(item.name)}</td>
+                <td class="p-3 text-right font-black text-blue-700">${item.leaveDays}</td>
+                <td class="p-3 text-right font-black text-orange-700">${item.lateDays}</td>
+                <td class="p-3 text-center"><button type="button" data-staff-key="${escapeStaffAttendanceHtml(item.key)}" onclick="showStaffAttendanceDetail(this.dataset.staffKey)" class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[10px] font-black text-blue-700 hover:bg-blue-100">View Dates</button></td>
+            </tr>`).join('') : `<tr><td colspan="4" class="p-5 text-center font-bold text-slate-500">No staff records available.</td></tr>`;
+
+            window.staffMonthlyAttendanceSummary = summaries;
+            const detail = document.getElementById('staff-attendance-detail');
+            if (detail && selectedStaffAttendanceDetailKey) {
+                const stillExists = summaries.some(item => item.key === selectedStaffAttendanceDetailKey);
+                if (stillExists) showStaffAttendanceDetail(selectedStaffAttendanceDetailKey);
+                else { detail.classList.add('hidden'); detail.innerHTML = ''; selectedStaffAttendanceDetailKey = ''; }
+            }
+        }
+
+        function showStaffAttendanceDetail(staffKey) {
+            const detail = document.getElementById('staff-attendance-detail');
+            if (!detail) return;
+            if (!staffKey) { detail.classList.add('hidden'); detail.innerHTML = ''; selectedStaffAttendanceDetailKey = ''; return; }
+            const item = (window.staffMonthlyAttendanceSummary || []).find(x => x.key === staffKey);
+            if (!item) return;
+            if (selectedStaffAttendanceDetailKey === staffKey && !detail.classList.contains('hidden')) {
+                detail.classList.add('hidden'); detail.innerHTML = ''; selectedStaffAttendanceDetailKey = ''; return;
+            }
+            selectedStaffAttendanceDetailKey = staffKey;
+            const leaveHtml = item.leaveDates.length ? item.leaveDates.map(d => `<span class="staff-attendance-detail-date leave">${formatStaffAttendanceDate(d)}</span>`).join('') : '<span class="text-xs font-semibold text-slate-400">No leave recorded</span>';
+            const lateHtml = item.lateDates.length ? item.lateDates.map(d => `<span class="staff-attendance-detail-date late">${formatStaffAttendanceDate(d)}</span>`).join('') : '<span class="text-xs font-semibold text-slate-400">No late recorded</span>';
+            detail.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h4 class="text-sm font-black text-slate-900">${escapeStaffAttendanceHtml(item.name)} · Attendance Dates</h4><button type="button" onclick="showStaffAttendanceDetail('')" class="text-xs font-black text-slate-500 hover:text-slate-900">Close ✕</button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="rounded-lg border border-blue-100 bg-white p-3"><p class="text-xs font-black text-blue-800 mb-2">Leave · ${item.leaveDays} day(s)</p>${leaveHtml}</div><div class="rounded-lg border border-orange-100 bg-white p-3"><p class="text-xs font-black text-orange-800 mb-2">Late · ${item.lateDays} day(s)</p>${lateHtml}</div></div>`;
+            detail.classList.remove('hidden');
+        }
+
         function renderStaffKpiView() {
             const rows = buildCanonicalJdKpiItems('ALL');
             const regionEl = document.getElementById('staff-kpi-region');
@@ -3911,6 +4166,40 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
             const monthRows = regionRows.filter(x => activeStaffKpiMonth === 'ALL' || x.monthKey === activeStaffKpiMonth);
             const dateRows = monthRows.filter(x => (!fromEl.value || x.date >= fromEl.value) && (!toEl.value || x.date <= toEl.value));
+            // Count attendance exceptions by unique staff/date from the same imported attendance source.
+            // Multiple JD rows on one date must never inflate Leave or Late counts.
+            const attendanceByStaff = {};
+            const normalizeStaffName = value => {
+                let key = String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                if (key === 'htut khaung win') key = 'htut kaung win';
+                return key;
+            };
+            const kpiStaffRegions = {};
+            regionRows.forEach(item => {
+                const key = normalizeStaffName(item.employee);
+                if (!kpiStaffRegions[key]) kpiStaffRegions[key] = new Set();
+                kpiStaffRegions[key].add(item.region);
+            });
+            (teamAttendanceRawRows || []).forEach(row => {
+                const date = normalizeJdKpiDate(getVal(row, ['Date'], 0));
+                const rawName = String(getVal(row, ['Name', 'Employee', 'Staff Name'], 1) || '').trim();
+                const nameKey = normalizeStaffName(rawName);
+                if (!date || !nameKey || (!fromEl.value ? false : date < fromEl.value) || (!toEl.value ? false : date > toEl.value)) return;
+                if (activeStaffKpiMonth !== 'ALL' && formatMonthKeyFromDate(date) !== activeStaffKpiMonth) return;
+                const cat = String(getVal(row, ['Categories', 'Category', 'After 8:30 AM/Leave', 'After 8:30 AM'], 2) || '').trim();
+                if (cat.toUpperCase() === 'KPI') return;
+                const attendanceRegionRaw = String(getVal(row, ['Region', 'Regional'], 4) || '').trim().toUpperCase();
+                const attendanceRegion = attendanceRegionRaw.includes('ENUO') ? 'ENUO' : attendanceRegionRaw.includes('HGAO') ? 'HGAO' : (attendanceRegionRaw.includes('MYFO') || attendanceRegionRaw.includes('MDY') || attendanceRegionRaw === 'PI44' ? 'MYFO' : attendanceRegionRaw ? 'YGN' : '');
+                const staffRegionSet = kpiStaffRegions[nameKey] || new Set();
+                if (activeStaffKpiRegion !== 'ALL') {
+                    if (attendanceRegion && attendanceRegion !== activeStaffKpiRegion) return;
+                    if (!attendanceRegion && !staffRegionSet.has(activeStaffKpiRegion)) return;
+                }
+                const cls = classifyAttendanceRecord(row).status;
+                if (cls !== 'Leave' && cls !== 'LATE') return;
+                if (!attendanceByStaff[nameKey]) attendanceByStaff[nameKey] = { leave: new Set(), late: new Set() };
+                attendanceByStaff[nameKey][cls === 'Leave' ? 'leave' : 'late'].add(date);
+            });
             const staffMap = {};
             dateRows.forEach(item => {
                 if (!staffMap[item.employee]) staffMap[item.employee] = { name:item.employee, totalKpi:0, totalUnits:0, jdEntries:0, jdEntryKeys:new Set(), dates:new Set(), daily:{} };
@@ -3927,6 +4216,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             });
             const summaries = Object.values(staffMap).map(st => {
                 st.activeDays = st.dates.size;
+                const att = attendanceByStaff[normalizeStaffName(st.name)] || { leave: new Set(), late: new Set() };
+                st.leaveDays = att.leave.size;
+                st.lateDays = att.late.size;
                 delete st.jdEntryKeys;
                 st.score = st.activeDays ? st.totalKpi / st.activeDays : 0;
                 st.achievement = DAILY_TARGET > 0 ? st.score / DAILY_TARGET * 100 : 0;
@@ -3940,8 +4232,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             document.getElementById('staff-kpi-meet').textContent = meet;
             document.getElementById('staff-kpi-below').textContent = summaries.length-meet;
             document.getElementById('staff-kpi-average').textContent = formatKpiScore(avg);
+            renderStaffMonthlyAttendanceSummary();
             const tbody = document.getElementById('staff-kpi-table-body');
-            tbody.innerHTML = summaries.length ? summaries.map((st,i)=>`<tr class="hover:bg-blue-50"><td class="p-3"><span class="staff-kpi-rank">${i+1}</span></td><td class="p-3 font-black">${st.name}</td><td class="p-3 text-right font-bold">${st.activeDays}</td><td class="p-3 text-right font-bold">${st.jdEntries}</td><td class="p-3 text-right font-bold">${formatUnitScore(st.totalUnits)}</td><td class="p-3 text-right font-black">${formatKpiScore(st.totalKpi)}</td><td class="p-3 text-right font-black">${formatKpiScore(st.score)}</td><td class="p-3 text-right font-bold">${st.achievement.toFixed(1)}%</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-[10px] font-black ${st.meet?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${st.meet?'MEET':'BELOW'}</span></td></tr>`).join('') : `<tr><td colspan="9" class="p-6 text-center font-bold text-slate-500">No staff KPI data for selected filters.</td></tr>`;
+            tbody.innerHTML = summaries.length ? summaries.map((st,i)=>`<tr class="hover:bg-blue-50"><td class="p-3"><span class="staff-kpi-rank">${i+1}</span></td><td class="p-3 font-black">${st.name}</td><td class="p-3 text-right font-bold">${st.activeDays}</td><td class="p-3 text-right font-bold">${st.jdEntries}</td><td class="p-3 text-right font-bold">${formatUnitScore(st.totalUnits)}</td><td class="p-3 text-right font-black">${formatKpiScore(st.totalKpi)}</td><td class="p-3 text-right font-black">${formatKpiScore(st.score)}</td><td class="p-3 text-right font-bold">${st.achievement.toFixed(1)}%</td><td class="p-3 text-right font-bold text-amber-700">${st.leaveDays}</td><td class="p-3 text-right font-bold text-rose-700">${st.lateDays}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-[10px] font-black ${st.meet?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${st.meet?'MEET':'BELOW'}</span></td></tr>`).join('') : `<tr><td colspan="11" class="p-6 text-center font-bold text-slate-500">No staff KPI data for selected filters.</td></tr>`;
 
             const trendMap = {};
             dateRows.forEach(item => { if (!trendMap[item.date]) trendMap[item.date]=0; trendMap[item.date]+=item.kpiPoints; });
@@ -5345,6 +5638,39 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             };
         }
 
+        function renderOnuMonthlyComparison() {
+            const body = document.getElementById('onu-monthly-comparison-body');
+            const label = document.getElementById('onu-monthly-comparison-label');
+            if (!body) return;
+            let rows = currentTestType === 'first' ? (onuData.firstTest || [])
+                : currentTestType === 'second' ? (onuData.secondTest || [])
+                : currentTestType === 'exchange' ? (onuData.exchangeTest || [])
+                : [...(onuData.firstTest || []), ...(onuData.secondTest || []), ...(onuData.exchangeTest || [])];
+            if (currentOnuRegion !== 'All Region') rows = rows.filter(row => detectOnuRegion(row) === currentOnuRegion);
+            const byMonth = {};
+            rows.forEach(row => {
+                const date = parseLocalDate(getVal(row, ['Date', 'Time', 'Timestamp'], 0));
+                if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+                const month = formatMonthKeyFromDate(date);
+                if (!month) return;
+                if (!byMonth[month]) byMonth[month] = { total: 0, pass: 0, fail: 0 };
+                byMonth[month].total++;
+                if (normalizeOnuStatus(getVal(row, ['Overall Status', 'Overall'], 2)) === 'pass') byMonth[month].pass++;
+                else byMonth[month].fail++;
+            });
+            const months = Object.keys(byMonth).sort((a, b) => {
+                const [ma, ya] = a.split("'"); const [mb, yb] = b.split("'");
+                return (`20${ya || '00'}-${String(MONTH_SHORT_NAMES.indexOf(ma) + 1).padStart(2, '0')}`).localeCompare(`20${yb || '00'}-${String(MONTH_SHORT_NAMES.indexOf(mb) + 1).padStart(2, '0')}`);
+            });
+            const typeLabel = currentTestType === 'first' ? 'QC' : currentTestType === 'second' ? 'QC Repair' : currentTestType === 'exchange' ? 'Exchange Devices QC' : 'Combined QC';
+            if (label) label.textContent = `${typeLabel} · ${currentOnuRegion}`;
+            body.innerHTML = months.length ? months.map(month => {
+                const item = byMonth[month];
+                const rate = item.total ? (item.pass / item.total * 100).toFixed(2) : '0.00';
+                return `<tr class="hover:bg-blue-50"><td class="p-3 font-black">${month}</td><td class="p-3 text-right font-bold">${item.total.toLocaleString()}</td><td class="p-3 text-right font-bold text-emerald-700">${item.pass.toLocaleString()}</td><td class="p-3 text-right font-bold text-rose-700">${item.fail.toLocaleString()}</td><td class="p-3 text-right font-black">${rate}%</td></tr>`;
+            }).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-500">No monthly QC data available.</td></tr>';
+        }
+
         function updateOnuDashboard() {
             let activeRows = [];
             let typeLabel = "First Test";
@@ -5406,6 +5732,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 dateSelect.disabled = monthDates.length === 0;
             }
             updateOnuDateCheckboxes(monthDates);
+            renderOnuMonthlyComparison();
 
             if (currentOnuRegion !== 'All Region') {
                 activeRows = activeRows.filter(row => detectOnuRegion(row) === currentOnuRegion);
@@ -5748,6 +6075,151 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 flowType: 'pkce'
             }
         });
+
+        // Stock Management module: isolated tables and RPCs; does not touch KPI import data.
+        let stockItems = [], stockLocations = [], stockBalances = [], stockTransactions = [], stockSerials = [], stockOpeningRows = [];
+        let stockCanManage = false, stockIsAdmin = false;
+        const stockFmt = n => Number(n || 0).toLocaleString(undefined, {maximumFractionDigits: 3});
+        const stockEscape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const stockSerialLines = value => [...new Set(String(value || '').split(/[\n,;\t ]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))];
+        function stockSetStatus(id, message, ok=false) { const el=document.getElementById(id); if(el){el.textContent=message;el.className='ml-2 text-xs font-bold '+(ok?'text-emerald-700':'text-rose-700');} }
+        function stockSwitchTab(name, btn) {
+            document.querySelectorAll('.stock-panel').forEach(el=>el.classList.add('hidden'));
+            const panel=document.getElementById('stock-panel-'+name); if(panel) panel.classList.remove('hidden');
+            document.querySelectorAll('.stock-tab').forEach(el=>{el.className='stock-tab rounded-lg bg-white px-3 py-2 text-xs font-black text-slate-700 border';});
+            if(btn) btn.className='stock-tab rounded-lg bg-blue-600 px-3 py-2 text-xs font-black text-white';
+            if(name==='history') stockRenderHistory();
+            if(name==='serial') stockRenderSerials();
+            if(name==='access' && stockIsAdmin) stockLoadAccess();
+        }
+        async function stockCheckPermission() {
+            stockIsAdmin=String(dashboardActiveRole||'').toLowerCase()==='admin';
+            stockCanManage=stockIsAdmin;
+            if(!stockIsAdmin && dashboardActiveUserId){
+                const {data,error}=await dashboardSupabase.from('stock_user_access').select('user_id').eq('user_id',dashboardActiveUserId).eq('is_active',true).maybeSingle();
+                if(!error && data) stockCanManage=true;
+            }
+            const accessTab=document.getElementById('stock-access-tab'); if(accessTab) accessTab.classList.toggle('hidden',!stockIsAdmin);
+            document.querySelectorAll('[data-stock-tab="setup"],[data-stock-tab="opening"]').forEach(el=>el.classList.toggle('hidden',!stockIsAdmin));
+            document.getElementById('stock-permission-warning')?.classList.toggle('hidden',stockCanManage);
+            document.getElementById('stock-app')?.classList.toggle('hidden',!stockCanManage);
+            return stockCanManage;
+        }
+        async function stockFetchAllSerials(){const out=[];let from=0;while(true){const {data,error}=await dashboardSupabase.from('stock_serials').select('id,item_id,serial_number,current_location_id,status,created_at').order('serial_number').range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;from+=1000;}return out;}
+        async function stockLoadAll() {
+            if(!dashboardActiveUserId) return;
+            const allowed=await stockCheckPermission(); if(!allowed) return;
+            const warning=document.getElementById('stock-setup-warning');
+            try {
+                const results=await Promise.all([
+                    dashboardSupabase.from('stock_items').select('*').eq('is_active',true).order('item_name'),
+                    dashboardSupabase.from('stock_locations').select('*').eq('is_active',true).order('location_name'),
+                    dashboardSupabase.from('stock_balances').select('item_id,location_id,qty'),
+                    dashboardSupabase.from('stock_transactions').select('id,transaction_type,item_id,source_location_id,destination_location_id,qty,reference_no,party_name,note,created_by,created_at').order('created_at',{ascending:false}).limit(500),
+                    stockFetchAllSerials()
+                ]);
+                const err=results.slice(0,4).find(r=>r.error); if(err) throw err.error;
+                [stockItems,stockLocations,stockBalances,stockTransactions]=results.slice(0,4).map(r=>r.data||[]); stockSerials=results[4]||[];
+                warning?.classList.add('hidden');
+                stockFillSelects(); stockRenderOverview(); stockRenderSerials(); stockRenderHistory(); stockRenderSetup(); stockRenderCards();
+            } catch(e) {
+                console.error('Stock module load:',e);
+                if(warning){warning.classList.remove('hidden');warning.querySelector('p').textContent='Database tables/RLS မရှိသေးပါ သို့မဟုတ် Permission မရပါ။ Supabase SQL migration ကို Run လုပ်ပါ။ Error: '+(e.message||e);}
+            }
+        }
+        function stockFillSelects(){
+            const itemOpts='<option value="">Select item</option>'+stockItems.map(x=>`<option value="${x.id}">${stockEscape(x.item_name)} (${stockEscape(x.tracking_type)})</option>`).join('');
+            ['stock-in-item','stock-out-item','stock-transfer-item'].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=itemOpts;if(old)e.value=old;}});
+            const locOpts='<option value="">Select location</option>'+stockLocations.map(x=>`<option value="${x.id}">${stockEscape(x.location_name)}</option>`).join('');
+            ['stock-in-location','stock-out-location','stock-transfer-from','stock-transfer-to'].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=locOpts;if(old)e.value=old;}});
+            ['stock-in-item','stock-out-item','stock-transfer-item'].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=()=>stockUpdateTrackingFields(id);});
+        }
+        function stockUpdateTrackingFields(selectId){
+            const kind=selectId==='stock-in-item'?'in':selectId==='stock-out-item'?'out':'transfer';
+            const item=stockItems.find(x=>x.id===document.getElementById(selectId)?.value); const serial=item?.tracking_type==='serial';
+            ['qty-wrap','serial-wrap'].forEach(suffix=>{const el=document.getElementById(`stock-${kind}-${suffix}`);if(el)el.classList.toggle('hidden',suffix==='qty-wrap'?serial:!serial);});
+        }
+        function stockLocationRegion(name){const n=String(name||'').trim().toUpperCase();if(['YGN','ENUO','HGAO'].includes(n))return 'YGN';if(['MDY','MYFO'].includes(n))return 'MDY';return null;}
+        function stockRenderCards(){
+            let ygn=0,mdy=0;
+            stockBalances.forEach(b=>{const loc=stockLocations.find(x=>x.id===b.location_id);const region=stockLocationRegion(loc?.location_name);if(region==='YGN')ygn+=Number(b.qty||0);if(region==='MDY')mdy+=Number(b.qty||0);});
+            const total=ygn+mdy;
+            const y=document.getElementById('stock-card-ygn'),m=document.getElementById('stock-card-mdy'),t=document.getElementById('stock-card-total');
+            if(y)y.textContent=stockFmt(ygn);if(m)m.textContent=stockFmt(mdy);if(t)t.textContent=stockFmt(total);
+        }
+        function stockRenderOverview(){
+            const q=(document.getElementById('stock-search')?.value||'').toLowerCase();const body=document.getElementById('stock-overview-body');if(!body)return;
+            const rows=[];
+            stockItems.forEach(item=>{
+                const qtyByRegion={YGN:0,MDY:0};
+                stockBalances.filter(b=>b.item_id===item.id).forEach(b=>{const loc=stockLocations.find(x=>x.id===b.location_id);const region=stockLocationRegion(loc?.location_name);if(region)qtyByRegion[region]+=Number(b.qty||0);});
+                const total=qtyByRegion.YGN+qtyByRegion.MDY;
+                if([item.item_name,item.sku,item.tracking_type].join(' ').toLowerCase().includes(q)) rows.push({item,...qtyByRegion,total});
+            });
+            body.innerHTML=rows.length?rows.map(r=>`<tr class="hover:bg-blue-50/60"><td class="p-3 font-black text-slate-900">${stockEscape(r.item.item_name)}<div class="text-[10px] font-bold text-slate-400">${stockEscape(r.item.sku||'')} · ${r.item.tracking_type==='serial'?'MAC / Serial':'Quantity'} · ${stockEscape(r.item.unit||'pcs')}</div></td><td class="p-3 text-right font-black text-blue-800">${stockFmt(r.YGN)}</td><td class="p-3 text-right font-black text-violet-800">${stockFmt(r.MDY)}</td><td class="p-3 text-right font-black text-emerald-800">${stockFmt(r.total)}</td></tr>`).join(''):'<tr><td colspan="4" class="p-4 text-center text-slate-400">No YGN / MDY stock records yet. Add items and import opening stock.</td></tr>';
+        }
+        function stockRenderSerials(){const body=document.getElementById('stock-serial-body');if(!body)return;const q=(document.getElementById('stock-serial-search')?.value||'').toLowerCase();const rows=stockSerials.filter(x=>{const item=stockItems.find(i=>i.id===x.item_id);return [x.serial_number,item?.item_name,x.status,stockLocations.find(l=>l.id===x.current_location_id)?.location_name].join(' ').toLowerCase().includes(q);});body.innerHTML=rows.length?rows.map(x=>`<tr class="border-t"><td class="p-2 font-bold">${stockEscape(stockItems.find(i=>i.id===x.item_id)?.item_name||'')}</td><td class="p-2 font-mono">${stockEscape(x.serial_number)}</td><td class="p-2">${stockEscape(stockLocations.find(l=>l.id===x.current_location_id)?.location_name||'—')}</td><td class="p-2 font-bold ${x.status==='in_stock'?'text-emerald-700':'text-slate-500'}">${x.status==='in_stock'?'IN STOCK':'ISSUED'}</td></tr>`).join(''):'<tr><td colspan="4" class="p-4 text-center text-slate-400">No MAC / Serial records found.</td></tr>';}
+        function stockRenderHistory(){
+            const body=document.getElementById('stock-history-body');if(!body)return;const q=(document.getElementById('stock-history-search')?.value||'').toLowerCase();
+            const rows=stockTransactions.filter(t=>{const item=stockItems.find(i=>i.id===t.item_id);return [item?.item_name,t.transaction_type,t.reference_no,t.party_name,t.note].join(' ').toLowerCase().includes(q);});
+            body.innerHTML=rows.length?rows.map(t=>{const item=stockItems.find(i=>i.id===t.item_id);const from=stockLocations.find(l=>l.id===t.source_location_id)?.location_name||'';const to=stockLocations.find(l=>l.id===t.destination_location_id)?.location_name||'';const loc=t.transaction_type==='IN'?to:t.transaction_type==='OUT'?from:(from+' → '+to);return `<tr class="border-t"><td class="p-2 whitespace-nowrap">${new Date(t.created_at).toLocaleString()}</td><td class="p-2 font-black ${t.transaction_type==='IN'?'text-emerald-700':t.transaction_type==='OUT'?'text-rose-700':'text-blue-700'}">${t.transaction_type}</td><td class="p-2">${stockEscape(item?.item_name||'Unknown')}</td><td class="p-2">${stockEscape(loc)}</td><td class="p-2 text-right font-bold">${stockFmt(t.qty)}</td><td class="p-2">${stockEscape(t.party_name||t.note||t.reference_no||'')}</td><td class="p-2">${stockEscape(t.created_by||'')}</td></tr>`;}).join(''):'<tr><td colspan="7" class="p-4 text-center text-slate-400">No transactions found.</td></tr>';
+        }
+        function stockRenderSetup(){
+            const i=document.getElementById('stock-items-manage'),l=document.getElementById('stock-locations-manage');
+            if(i)i.innerHTML=stockItems.map(x=>`<div class="flex justify-between border-t py-2"><span><b>${stockEscape(x.item_name)}</b> · ${stockEscape(x.tracking_type)} · ${stockEscape(x.sku||'')}</span><span>${stockEscape(x.unit||'pcs')}</span></div>`).join('')||'No items added.';
+            if(l)l.innerHTML=stockLocations.map(x=>`<div class="border-t py-2 font-bold">${stockEscape(x.location_name)} <span class="font-normal text-slate-400">${stockEscape(x.description||'')}</span></div>`).join('')||'No locations added.';
+        }
+        async function stockAddItem(){
+            const name=document.getElementById('stock-new-name').value.trim();if(!name){alert('Item name ထည့်ပါ။');return;}
+            const row={item_name:name,sku:document.getElementById('stock-new-sku').value.trim()||null,category:document.getElementById('stock-new-category').value.trim()||null,tracking_type:document.getElementById('stock-new-tracking').value,unit:document.getElementById('stock-new-unit').value.trim()||'pcs',created_by:dashboardActiveUserId};
+            const {error}=await dashboardSupabase.from('stock_items').insert(row);if(error){alert(error.message);return;}['stock-new-name','stock-new-sku','stock-new-category'].forEach(id=>document.getElementById(id).value='');await stockLoadAll();
+        }
+        async function stockAddLocation(){
+            const name=document.getElementById('stock-new-location').value.trim();if(!name){alert('Location name ထည့်ပါ။');return;}
+            const {error}=await dashboardSupabase.from('stock_locations').insert({location_name:name,description:document.getElementById('stock-location-note').value.trim()||null,created_by:dashboardActiveUserId});if(error){alert(error.message);return;}document.getElementById('stock-new-location').value='';document.getElementById('stock-location-note').value='';await stockLoadAll();
+        }
+        async function stockSubmitMovement(type){
+            const prefix=type==='IN'?'stock-in':'stock-out';const item=stockItems.find(x=>x.id===document.getElementById(prefix+'-item').value);const location=document.getElementById(prefix+'-location').value;
+            if(!item||!location){stockSetStatus(prefix+'-status','Item နဲ့ Location ရွေးပါ။');return;}
+            const note=document.getElementById(prefix+'-note').value.trim(),ref=document.getElementById(prefix+'-ref').value.trim(),party=document.getElementById(prefix+'-party').value.trim();let result;
+            if(item.tracking_type==='serial'){
+                const serials=stockSerialLines(document.getElementById(prefix+'-serials').value);if(!serials.length){stockSetStatus(prefix+'-status','MAC / Serial ထည့်ပါ။');return;}
+                result=await dashboardSupabase.rpc('stock_post_serials',{p_item_id:item.id,p_action:type,p_location_id:location,p_destination_location_id:null,p_serial_numbers:serials,p_reference_no:ref||null,p_party_name:party||null,p_note:note||null});
+            }else{
+                const qty=Number(document.getElementById(prefix+'-qty').value);if(!(qty>0)){stockSetStatus(prefix+'-status','Qty မှန်ကန်စွာ ထည့်ပါ။');return;}
+                result=await dashboardSupabase.rpc('stock_post_quantity',{p_item_id:item.id,p_action:type,p_location_id:location,p_destination_location_id:null,p_qty:qty,p_reference_no:ref||null,p_party_name:party||null,p_note:note||null});
+            }
+            if(result.error){stockSetStatus(prefix+'-status',result.error.message);return;}stockSetStatus(prefix+'-status','Saved successfully.',true);await stockLoadAll();
+        }
+        async function stockSubmitTransfer(){
+            const item=stockItems.find(x=>x.id===document.getElementById('stock-transfer-item').value),from=document.getElementById('stock-transfer-from').value,to=document.getElementById('stock-transfer-to').value,note=document.getElementById('stock-transfer-note').value.trim();
+            if(!item||!from||!to||from===to){stockSetStatus('stock-transfer-status','Item နဲ့ မတူညီတဲ့ From / To Location ရွေးပါ။');return;}let result;
+            if(item.tracking_type==='serial'){const serials=stockSerialLines(document.getElementById('stock-transfer-serials').value);if(!serials.length){stockSetStatus('stock-transfer-status','MAC / Serial ထည့်ပါ။');return;}result=await dashboardSupabase.rpc('stock_post_serials',{p_item_id:item.id,p_action:'TRANSFER',p_location_id:from,p_destination_location_id:to,p_serial_numbers:serials,p_reference_no:null,p_party_name:null,p_note:note||null});}
+            else{const qty=Number(document.getElementById('stock-transfer-qty').value);if(!(qty>0)){stockSetStatus('stock-transfer-status','Qty မှန်ကန်စွာ ထည့်ပါ။');return;}result=await dashboardSupabase.rpc('stock_post_quantity',{p_item_id:item.id,p_action:'TRANSFER',p_location_id:from,p_destination_location_id:to,p_qty:qty,p_reference_no:null,p_party_name:null,p_note:note||null});}
+            if(result.error){stockSetStatus('stock-transfer-status',result.error.message);return;}stockSetStatus('stock-transfer-status','Transfer saved.',true);await stockLoadAll();
+        }
+        async function stockPreviewOpeningFile(){
+            const file=document.getElementById('stock-opening-file').files[0];if(!file){alert('Excel file ရွေးပါ။');return;}try{const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];stockOpeningRows=XLSX.utils.sheet_to_json(ws,{defval:''});if(!stockOpeningRows.length)throw new Error('No data rows found.');
+                const keys=Object.keys(stockOpeningRows[0]);const required=['Item Name','Location'];const missing=required.filter(k=>!keys.some(x=>x.toLowerCase().trim()===k.toLowerCase()));if(missing.length)throw new Error('Missing required columns: '+missing.join(', '));
+                document.getElementById('stock-opening-preview').innerHTML=`<div class="rounded-lg bg-emerald-50 p-3 text-emerald-800"><b>${stockOpeningRows.length} rows ready.</b><br>Detected columns: ${keys.map(stockEscape).join(', ')}<br>Quantity rows and MAC/Serial rows will be processed separately.</div>`;document.getElementById('stock-opening-confirm').disabled=false;
+            }catch(e){stockOpeningRows=[];document.getElementById('stock-opening-confirm').disabled=true;document.getElementById('stock-opening-preview').textContent=e.message;}
+        }
+        async function stockImportOpeningFile(){
+            if(!stockOpeningRows.length)return;const btn=document.getElementById('stock-opening-confirm');btn.disabled=true;
+            try{
+                const file=document.getElementById('stock-opening-file').files[0];if(!file)throw new Error('Excel file ရွေးပါ။');
+                const val=(row,...names)=>{const k=Object.keys(row).find(x=>names.some(n=>x.toLowerCase().trim()===n.toLowerCase()));return k?String(row[k]??'').trim():'';};
+                const rows=stockOpeningRows.map((row,index)=>{const name=val(row,'Item Name'),location=val(row,'Location');const serial=val(row,'MAC','Serial Number');const tracking=(val(row,'Tracking Type')||(serial?'serial':'quantity')).toLowerCase().includes('serial')?'serial':'quantity';return {row_number:index+2,item_name:name,location_name:location,tracking_type:tracking,sku:val(row,'SKU')||null,category:val(row,'Category')||null,unit:val(row,'Unit')||'pcs',qty:tracking==='quantity'?Number(val(row,'Qty','Quantity')):1,serial_number:serial?serial.toUpperCase():null};});
+                const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest('SHA-256',bytes);const fileHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+                const {data,error}=await dashboardSupabase.rpc('stock_import_opening_rows',{p_rows:rows,p_file_name:file.name,p_file_hash:fileHash});if(error)throw error;
+                document.getElementById('stock-opening-status').textContent=`Opening Stock imported successfully · ${rows.length} rows · Batch ${data}`;document.getElementById('stock-opening-status').className='ml-2 text-xs font-bold text-emerald-700';stockOpeningRows=[];document.getElementById('stock-opening-preview').textContent='Import completed. This exact file cannot be imported again.';await stockLoadAll();
+            }catch(e){document.getElementById('stock-opening-status').textContent=e.message||String(e);document.getElementById('stock-opening-status').className='ml-2 text-xs font-bold text-rose-700';}
+            btn.disabled=false;
+        }
+        function stockExportHistory(){const rows=[['Date','Type','Item','From Location','To Location','Qty','Reference','Party','Note','Created By'],...stockTransactions.map(t=>[t.created_at,t.transaction_type,stockItems.find(i=>i.id===t.item_id)?.item_name||'',stockLocations.find(l=>l.id===t.source_location_id)?.location_name||'',stockLocations.find(l=>l.id===t.destination_location_id)?.location_name||'',t.qty,t.reference_no||'',t.party_name||'',t.note||'',t.created_by||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Stock_Transaction_History.csv';a.click();URL.revokeObjectURL(a.href);}
+        async function stockLoadAccess(){const box=document.getElementById('stock-access-list');if(!box)return;const {data,error}=await dashboardSupabase.from('stock_user_access').select('*').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML=(data||[]).map(x=>`<div class="flex justify-between border-t py-2"><span>${stockEscape(x.user_id)}</span><button onclick="stockRevokeAccess('${x.user_id}')" class="text-rose-700 font-bold">Revoke</button></div>`).join('')||'No users granted.';}
+        async function stockGrantAccess(){const id=document.getElementById('stock-access-user-id').value.trim();if(!/^[0-9a-f-]{36}$/i.test(id)){alert('Valid user UUID ထည့်ပါ။');return;}const {error}=await dashboardSupabase.from('stock_user_access').upsert({user_id:id,is_active:true,granted_by:dashboardActiveUserId});if(error){alert(error.message);return;}document.getElementById('stock-access-user-id').value='';stockLoadAccess();}
+        async function stockRevokeAccess(id){if(!confirm('ဒီ User ရဲ့ Stock access ကို ပိတ်မှာ သေချာပါသလား?'))return;const {error}=await dashboardSupabase.from('stock_user_access').update({is_active:false}).eq('user_id',id);if(error){alert(error.message);return;}stockLoadAccess();}
 
         // Resolve the newest uploaded batch for a source instead of relying on stale IDs.
         async function fetchLatestSupabaseImportRows(sourceKey, sheetName, recordType) {
@@ -6863,5 +7335,11 @@ The newest batch of ANY status for every source is protected. Processing, failed
             }
         });
     </script>
+
+<script>
+function stockDesignPreviewTab(key,button){document.querySelectorAll('#section-stock .sm-preview-tab').forEach(b=>b.classList.toggle('active',b===button));document.querySelectorAll('#section-stock .sm-preview-page').forEach(p=>p.classList.add('hidden'));const panel=document.getElementById('sm-preview-'+key);if(panel)panel.classList.remove('hidden');}
+function stockPreviewNotice(){alert('ဒီနေရာက Design Preview သာဖြစ်ပါတယ်။ Database နဲ့ Transaction ကို မချိတ်ဆက်ရသေးပါ။');}
+function stockPreviewSearch(input){const q=(input.value||'').toLowerCase();document.querySelectorAll('#sm-preview-stock-rows tr').forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?'':'none');}
+</script>
 </body>
 </html>
