@@ -32,6 +32,13 @@
         #section-stock .stock-table-scroll tbody td{font-weight:700;border-bottom:1px solid #e2e8f0;padding:14px 16px}
         #section-stock .stock-overview-card{border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.055)}
         @media(max-width:640px){#section-stock .stock-titlebar{top:50px;padding:12px}#section-stock .stock-tabbar{top:116px;padding:10px;gap:8px}#section-stock .stock-app-cards>div{min-height:105px;padding:14px!important}}
+         /* Consistent visible grid lines for Stock Management tables. */
+         #section-stock .sm-table{border-collapse:separate;border-spacing:0;width:100%;}
+         #section-stock .sm-table th,#section-stock .sm-table td{border-right:1px solid #dbe3ed;border-bottom:1px solid #dbe3ed;}
+         #section-stock .sm-table th:first-child,#section-stock .sm-table td:first-child{border-left:1px solid #dbe3ed;}
+         #section-stock .sm-table thead th{border-top:1px solid #dbe3ed;}
+         #section-stock .sm-table tbody tr:nth-child(even){background:#f8fafc;}
+         #section-stock .sm-table tbody tr:hover{background:#eff6ff;}
         /* Stock Management: freeze navigation and table headings while keeping tables independently scrollable. */
         #section-stock .stock-tabbar { position:sticky; top:108px; z-index:35; background:rgba(248,250,252,.97); backdrop-filter:blur(8px); }
         #section-stock .stock-table-scroll { max-height: min(62vh, 560px); overflow:auto; border:1px solid #cbd5e1; border-radius:12px; }
@@ -84,6 +91,13 @@
         #section-staff-kpi .staff-kpi-section-label { display:flex; align-items:center; gap:9px; }
         #section-staff-kpi .staff-kpi-section-label:before { content:''; width:4px; height:19px; border-radius:9px; background:#2563eb; display:inline-block; }
         #section-staff-kpi .staff-kpi-table-wrap { border:1px solid #cbd5e1; border-radius:14px; overflow:auto; }
+        #section-staff-kpi .staff-sort-btn{display:inline-flex;align-items:center;gap:6px;color:inherit;font:inherit;font-weight:900;white-space:nowrap;text-decoration:none}
+        #section-staff-kpi .staff-sort-btn span{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:5px;background:rgba(255,255,255,.16);font-size:10px}
+        #section-staff-kpi .staff-sort-btn:hover{color:#bfdbfe}
+        #section-stock #stock-panel-overview .sm-table th,#section-stock #stock-panel-overview .sm-table td{text-align:center;vertical-align:middle}
+        #section-stock #stock-panel-overview .sm-table td:first-child{text-align:left}
+        #section-stock #stock-panel-overview .stock-app-cards>div:nth-child(4){background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-color:#c4b5fd}
+        #section-stock #stock-panel-overview .stock-app-cards>div:nth-child(5){background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#6ee7b7}
         #section-staff-kpi .staff-attendance-summary-table thead th { position:sticky; top:0; z-index:5; white-space:nowrap; }
         #section-staff-kpi .staff-attendance-summary-table tbody tr { border-top:1px solid #dbe3ee; }
         #section-staff-kpi .staff-attendance-summary-table tbody tr:nth-child(even) { background:#f8fafc; }
@@ -474,7 +488,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             </div>
             <div id="staff-monthly-attendance-panel" class="staff-kpi-panel p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Monthly Attendance Summary</h3><p id="staff-attendance-period-label" class="text-[11px] font-semibold text-slate-500 mt-1">Current month · Latest imported attendance data</p></div>
+                    <div><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Monthly Attendance Summary</h3><p id="staff-attendance-period-label" class="text-[11px] font-semibold text-slate-500 mt-1">Current month · Latest imported attendance data</p></div><button type="button" onclick="resetStaffAttendanceSort()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-[10px] font-black text-slate-700 hover:bg-slate-100">↺ Reset Order</button>
                     <span class="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 text-[10px] font-black">AUTO · CURRENT MONTH</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -484,7 +498,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 </div>
                 <div class="staff-kpi-table-wrap">
                     <table class="w-full text-xs text-left staff-attendance-summary-table">
-                        <thead class="bg-slate-800 text-white"><tr><th class="p-3">Staff Name</th><th class="p-3 text-right">Leave Days</th><th class="p-3 text-right">Late Days</th><th class="p-3 text-center">Details</th></tr></thead>
+                        <thead class="bg-slate-800 text-white"><tr><th class="p-3"><button type="button" class="staff-sort-btn" onclick="sortStaffAttendanceSummary('name')">Staff Name <span id="staff-att-sort-name">↕</span></button></th><th class="p-3 text-center"><button type="button" class="staff-sort-btn" onclick="sortStaffAttendanceSummary('leaveDays')">Leave Days <span id="staff-att-sort-leaveDays">↕</span></button></th><th class="p-3 text-center"><button type="button" class="staff-sort-btn" onclick="sortStaffAttendanceSummary('lateDays')">Late Days <span id="staff-att-sort-lateDays">↕</span></button></th><th class="p-3 text-center">Details</th></tr></thead>
                         <tbody id="staff-attendance-summary-body"><tr><td colspan="4" class="p-5 text-center text-slate-500">Waiting for attendance data...</td></tr></tbody>
                     </table>
                 </div>
@@ -495,8 +509,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 <div class="staff-kpi-panel p-4"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900 mb-3">Staff Performance Ranking <span class="text-[10px] font-bold text-slate-500">(Total KPI)</span></h3><div class="h-72"><canvas id="staff-kpi-ranking-chart"></canvas></div></div>
             </div>
             <div class="staff-kpi-panel p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Staff Performance Ranking Details</h3><span class="text-[11px] font-bold text-slate-600">Rank is based on total Final KPI in selected period.</span></div>
-                <div class="staff-kpi-table-wrap"><table class="w-full text-xs text-left"><thead class="bg-slate-800 text-white"><tr><th class="p-3">Rank</th><th class="p-3">Staff</th><th class="p-3 text-right">Active Days</th><th class="p-3 text-right">JD Entries</th><th class="p-3 text-right">Total Units</th><th class="p-3 text-right">Total KPI</th><th class="p-3 text-right">Avg Daily KPI</th><th class="p-3 text-right">Achievement</th><th class="p-3 text-right">Leave</th><th class="p-3 text-right">Late</th><th class="p-3 text-center">Status</th></tr></thead><tbody id="staff-kpi-table-body"><tr><td colspan="11" class="p-6 text-center text-slate-500">Waiting for KPI data...</td></tr></tbody></table></div>
+                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Staff Performance Ranking Details</h3><div class="flex items-center gap-2"><span class="text-[11px] font-bold text-slate-600">Rank is based on total Final KPI in selected period.</span><button type="button" onclick="resetStaffKpiRankingSort()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-[10px] font-black text-slate-700 hover:bg-slate-100">↺ Reset Order</button></div></div>
+                <div class="staff-kpi-table-wrap"><table class="w-full text-xs text-left"><thead class="bg-slate-800 text-white"><tr><th class="p-3">Rank</th><th class="p-3">Staff</th><th class="p-3 text-right">Active Days</th><th class="p-3 text-right">JD Entries</th><th class="p-3 text-right">Total Units</th><th class="p-3 text-right">Total KPI</th><th class="p-3 text-right">Avg Daily KPI</th><th class="p-3 text-right">Achievement</th><th class="p-3 text-center"><button type="button" class="staff-sort-btn" onclick="sortStaffKpiRanking('leaveDays')">Leave <span id="staff-rank-sort-leaveDays">↕</span></button></th><th class="p-3 text-center"><button type="button" class="staff-sort-btn" onclick="sortStaffKpiRanking('lateDays')">Late <span id="staff-rank-sort-lateDays">↕</span></button></th><th class="p-3 text-center">Status</th></tr></thead><tbody id="staff-kpi-table-body"><tr><td colspan="11" class="p-6 text-center text-slate-500">Waiting for KPI data...</td></tr></tbody></table></div>
             </div>
             <div class="staff-kpi-panel p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="staff-kpi-section-label text-sm font-black text-slate-900">Monthly Performance Comparison</h3><span class="text-[11px] font-bold text-slate-600">Total Final KPI by staff and month</span></div>
@@ -834,56 +848,140 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
         <!-- SECTION: Import Files (dashboard UI; Supabase upload connection will be added after dashboard layout approval) -->
         <div id="section-stock" class="dashboard-section hidden space-y-0">
-  <style>
-    #section-stock .sm-preview-head{position:sticky;top:54px;z-index:42;background:linear-gradient(115deg,#172554,#1e40af);color:#fff;padding:20px 24px 14px;border-radius:0 0 18px 18px;box-shadow:0 8px 22px #17255420}
-    #section-stock .sm-preview-head h2{font-size:25px;font-weight:950;letter-spacing:-.03em;color:#fff}
-    #section-stock .sm-preview-head p{color:#dbeafe;font-weight:650}
-    #section-stock .sm-preview-tabs{position:sticky;top:155px;z-index:40;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;background:#1e40af;padding:0 20px 16px;scrollbar-width:thin}
-    #section-stock .sm-preview-tab{flex:0 0 auto;padding:11px 18px;border-radius:11px;background:#ffffff20;color:#eff6ff;font-size:13px;font-weight:900;border:1px solid #ffffff25}
-    #section-stock .sm-preview-tab.active{background:#fff;color:#172554;box-shadow:0 4px 12px #0f172a25}
-    #section-stock .sm-preview-card{border-radius:18px;padding:22px;border:1px solid #dbe4ef;box-shadow:0 8px 22px #0f172a0b;min-height:130px}
-    #section-stock .sm-preview-card .num{font-size:36px;line-height:1.15;font-weight:950;letter-spacing:-.04em}
-    #section-stock .sm-preview-panel{padding:24px 26px;border:1px solid #e2e8f0;border-radius:18px;background:white;box-shadow:0 8px 22px #0f172a08}
-    #section-stock .sm-preview-panel h3{font-size:19px;font-weight:950;color:#172033}
-    #section-stock .sm-preview-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-    #section-stock .sm-preview-table thead th{position:sticky;top:0;z-index:5;background:#eef2f7;color:#1e293b;font-weight:950;text-align:left;padding:13px 15px;white-space:nowrap}
-    #section-stock .sm-preview-table tbody td{padding:13px 15px;border-bottom:1px solid #e2e8f0;font-weight:700}
-    #section-stock .sm-preview-scroll{max-height:430px;overflow:auto;border:1px solid #cbd5e1;border-radius:12px}
-    #section-stock .sm-preview-field{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:650;background:#fff}
-    #section-stock .sm-preview-label{font-size:12px;font-weight:900;color:#334155;display:block;margin-bottom:6px}
-    #section-stock .sm-preview-action{padding:10px 16px;border-radius:10px;font-size:12px;font-weight:950}
-    @media(max-width:640px){#section-stock .sm-preview-head{top:50px;padding:14px}#section-stock .sm-preview-tabs{top:130px;padding:0 12px 12px}#section-stock .sm-preview-card{min-height:105px;padding:16px}#section-stock .sm-preview-card .num{font-size:29px}#section-stock .sm-preview-panel{padding:16px}}
-  </style>
-  <div class="sm-preview-head">
-    <div class="flex flex-wrap items-center justify-between gap-3"><div><h2>▦ Stock Management</h2><p class="text-sm mt-1">Provision Team · YGN / MDY</p></div><span class="rounded-full bg-emerald-100 px-4 py-2 text-xs font-black text-emerald-800">DESIGN PREVIEW ONLY</span></div>
-  </div>
-  <div class="sm-preview-tabs" role="tablist" aria-label="Stock Management Preview Tabs">
-    <button class="sm-preview-tab active" data-preview-tab="overview" onclick="stockDesignPreviewTab('overview',this)">Overview</button>
-    <button class="sm-preview-tab" data-preview-tab="in" onclick="stockDesignPreviewTab('in',this)">Stock IN</button>
-    <button class="sm-preview-tab" data-preview-tab="out" onclick="stockDesignPreviewTab('out',this)">Stock OUT</button>
-    <button class="sm-preview-tab" data-preview-tab="history" onclick="stockDesignPreviewTab('history',this)">History</button>
-    <button class="sm-preview-tab" data-preview-tab="upload" onclick="stockDesignPreviewTab('upload',this)">Upload Data</button>
-    <button class="sm-preview-tab" data-preview-tab="setup" onclick="stockDesignPreviewTab('setup',this)">Item Setup</button>
-  </div>
-  <div class="p-4 md:p-6 space-y-5">
-    <section id="sm-preview-overview" class="sm-preview-page space-y-5">
-      <div class="flex flex-wrap items-end justify-between gap-2"><div><h3 class="text-2xl font-black text-slate-900">Stock Overview</h3><p class="text-sm text-slate-500 mt-1">Current Provision stock balance by location.</p></div><span class="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-black text-amber-800">Sample Data · Not Actual Stock</span></div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="sm-preview-card bg-gradient-to-br from-blue-50 to-white border-blue-200"><div class="text-xs uppercase tracking-wide font-black text-blue-700">YGN STOCK</div><div class="num text-blue-800 mt-2">350</div><div class="text-xs font-bold text-slate-500 mt-2">Units · ENUO + HGAO combined</div></div>
-        <div class="sm-preview-card bg-gradient-to-br from-emerald-50 to-white border-emerald-200"><div class="text-xs uppercase tracking-wide font-black text-emerald-700">MDY STOCK</div><div class="num text-emerald-800 mt-2">220</div><div class="text-xs font-bold text-slate-500 mt-2">Units · MDY location</div></div>
-        <div class="sm-preview-card bg-gradient-to-br from-violet-50 to-white border-violet-200"><div class="text-xs uppercase tracking-wide font-black text-violet-700">TOTAL STOCK</div><div class="num text-violet-800 mt-2">570</div><div class="text-xs font-bold text-slate-500 mt-2">Units · YGN + MDY</div></div>
-      </div>
-      <div class="sm-preview-panel"><div class="flex flex-wrap justify-between items-center gap-2 mb-4"><h3>Current Stock Balance</h3><input class="sm-preview-field sm-preview-search" style="max-width:260px" placeholder="Search item / SKU / location..." oninput="stockPreviewSearch(this)"></div><div class="sm-preview-scroll"><table class="sm-preview-table"><thead><tr><th>Item</th><th class="text-right">YGN</th><th class="text-right">MDY</th><th class="text-right">Total</th></tr></thead><tbody id="sm-preview-stock-rows"><tr><td>ONU</td><td class="text-right">100</td><td class="text-right">50</td><td class="text-right font-black">150</td></tr><tr><td>Router</td><td class="text-right">80</td><td class="text-right">40</td><td class="text-right font-black">120</td></tr><tr><td>Adapter</td><td class="text-right">70</td><td class="text-right">50</td><td class="text-right font-black">120</td></tr><tr><td>LAN Cable</td><td class="text-right">100</td><td class="text-right">80</td><td class="text-right font-black">180</td></tr></tbody></table></div></div>
-      <div class="sm-preview-panel"><h3 class="mb-4">Latest Data Upload</h3><div class="grid grid-cols-1 md:grid-cols-3 gap-3"><div class="rounded-xl border border-blue-200 bg-blue-50 p-4"><div class="font-black text-blue-900">YGN ERP</div><div class="text-xs font-bold text-emerald-700 mt-2">● Uploaded · Sample status</div></div><div class="rounded-xl border border-violet-200 bg-violet-50 p-4"><div class="font-black text-violet-900">MDY ERP</div><div class="text-xs font-bold text-emerald-700 mt-2">● Uploaded · Sample status</div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><div class="font-black text-emerald-900">Daily Inbound 2026</div><div class="text-xs font-bold text-emerald-700 mt-2">● Uploaded · Sample status</div></div></div></div>
-    </section>
-    <section id="sm-preview-in" class="sm-preview-page hidden space-y-4"><div class="sm-preview-panel"><div class="flex flex-wrap justify-between gap-2"><div><h3>Stock IN</h3><p class="text-xs text-slate-500 mt-1">Form Entry · Preview only</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">INBOUND</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"><label><span class="sm-preview-label">Receive Date</span><input class="sm-preview-field" type="date" value="2026-12-15"></label><label><span class="sm-preview-label">Location</span><select class="sm-preview-field"><option>YGN</option><option>MDY</option></select></label></div><h4 class="font-black text-slate-800 mt-5 mb-2">Item Details</h4><div class="overflow-x-auto"><table class="sm-preview-table"><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>ONU</td><td>20</td></tr><tr><td>Router</td><td>10</td></tr><tr><td>Adapter</td><td>30</td></tr></tbody></table></div><div class="flex flex-wrap justify-between items-center mt-4"><span class="font-black text-slate-700">Total Quantity</span><strong class="text-3xl font-black text-emerald-700">60</strong></div><div class="flex flex-wrap gap-2 mt-4"><button class="sm-preview-action bg-emerald-600 text-white" onclick="stockPreviewNotice()">+ Add Item</button><button class="sm-preview-action bg-slate-900 text-white" onclick="stockPreviewNotice()">Save Transaction</button></div></div></section>
-    <section id="sm-preview-out" class="sm-preview-page hidden space-y-4"><div class="sm-preview-panel"><h3>Stock OUT</h3><p class="text-xs text-slate-500 mt-1">Form Entry · Preview only</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"><label><span class="sm-preview-label">Date</span><input class="sm-preview-field" type="date" value="2026-12-16"></label><label><span class="sm-preview-label">Location</span><select class="sm-preview-field"><option>MDY</option><option>YGN</option></select></label><label><span class="sm-preview-label">Destination / Type</span><select class="sm-preview-field"><option>Other / Manual Adjustment</option><option>Provision Usage</option><option>RMA Sent to Main Warehouse</option></select></label><label><span class="sm-preview-label">Reference No.</span><input class="sm-preview-field" placeholder="Enter reference number"></label></div><h4 class="font-black mt-5 mb-2">Item Details</h4><div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">Stock OUT item rows preview</div><button class="sm-preview-action bg-blue-600 text-white mt-4" onclick="stockPreviewNotice()">+ Add Item</button><button class="sm-preview-action bg-slate-900 text-white mt-4" onclick="stockPreviewNotice()">Save Transaction</button></div></section>
-    <section id="sm-preview-history" class="sm-preview-page hidden"><div class="sm-preview-panel"><h3>Transaction History</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4"><label><span class="sm-preview-label">Date</span><select class="sm-preview-field"><option>All Dates</option></select></label><label><span class="sm-preview-label">Location</span><select class="sm-preview-field"><option>All</option><option>YGN</option><option>MDY</option></select></label></div><div class="sm-preview-scroll"><table class="sm-preview-table"><thead><tr><th>Date</th><th>Item</th><th>Type</th><th>Qty</th></tr></thead><tbody><tr><td>15-Dec</td><td>ONU</td><td class="text-emerald-700 font-black">IN</td><td class="font-black text-emerald-700">+20</td></tr><tr><td>16-Dec</td><td>Router</td><td class="text-rose-700 font-black">OUT</td><td class="font-black text-rose-700">-5</td></tr><tr><td>17-Dec</td><td>Adapter</td><td class="text-emerald-700 font-black">IN</td><td class="font-black text-emerald-700">+10</td></tr></tbody></table></div></div></section>
-    <section id="sm-preview-upload" class="sm-preview-page hidden space-y-4"><div class="sm-preview-panel"><h3>Upload Data</h3><p class="text-xs text-slate-500 mt-1">Excel upload interface preview. No file will be uploaded.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5"><div class="rounded-xl border border-blue-200 bg-blue-50 p-4"><h4 class="font-black text-blue-900">ERP Location Stock</h4><p class="text-xs text-blue-800 mt-1">YGN / MDY Excel File</p><input class="sm-preview-field mt-4" type="file" accept=".xlsx,.xls" disabled><p class="text-xs font-bold text-slate-500 mt-2">Upload latest location data</p></div><div class="rounded-xl border border-violet-200 bg-violet-50 p-4"><h4 class="font-black text-violet-900">Daily Inbound 2026</h4><p class="text-xs text-violet-800 mt-1">Mnet Inbound · All Daily KPI</p><input class="sm-preview-field mt-4" type="file" accept=".xlsx,.xls" disabled><p class="text-xs font-bold text-slate-500 mt-2">Monthly records · Duplicate checking</p></div></div><div class="rounded-xl bg-slate-100 p-4 text-center text-sm font-black text-slate-600">Upload Preview → Validate → Confirm Import</div><p class="text-xs font-bold text-amber-800">Preview only — Upload / validation / database import မလုပ်ဆောင်ပါ။</p></div></section>
-    <section id="sm-preview-setup" class="sm-preview-page hidden"><div class="sm-preview-panel"><h3>Item Setup</h3><p class="text-xs text-slate-500 mt-1">Item master and opening stock screen preview.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"><label><span class="sm-preview-label">Item Name</span><input class="sm-preview-field" placeholder="e.g. ONU"></label><label><span class="sm-preview-label">SKU / Code</span><input class="sm-preview-field" placeholder="Enter item code"></label><label><span class="sm-preview-label">Unit</span><select class="sm-preview-field"><option>Units</option><option>Rolls</option><option>Pieces</option></select></label><label><span class="sm-preview-label">Tracking Type</span><select class="sm-preview-field"><option>Quantity</option><option>MAC / Serial</option></select></label></div><div class="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">Opening Stock Setup Preview</div><button class="sm-preview-action bg-blue-600 text-white mt-4" onclick="stockPreviewNotice()">Add Item (Preview)</button></div></section>
-    <p class="text-center text-xs font-bold text-slate-400 py-2">Stock Management UI Preview · Sample values only · No database connection or transactions</p>
-  </div>
-</div>
+          <style>
+            #section-stock .sm-head{position:sticky;top:54px;z-index:42;background:linear-gradient(115deg,#172554,#1e40af);color:white;padding:18px 24px 14px}
+            #section-stock .sm-tabs{position:sticky;top:130px;z-index:40;display:flex;gap:8px;overflow-x:auto;background:#1e40af;padding:0 18px 14px;white-space:nowrap}
+            #section-stock .sm-tab{padding:10px 16px;border-radius:10px;background:#ffffff20;color:#eff6ff;font-size:12px;font-weight:900;border:1px solid #ffffff25}
+            #section-stock .sm-tab.active{background:white;color:#172554}
+            #section-stock .sm-panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 5px 18px #0f172a08}
+            #section-stock .sm-field{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;background:white;font-size:13px;font-weight:650}
+            #section-stock .sm-label{display:block;font-size:11px;font-weight:900;color:#334155;margin-bottom:5px}
+            #section-stock .sm-table{width:100%;border-collapse:collapse;font-size:12px}
+            #section-stock .sm-table th{position:sticky;top:0;background:#eaf0f8;color:#172033;padding:12px;text-align:left;font-weight:950;white-space:nowrap}
+            #section-stock .sm-table td{padding:12px;border-bottom:1px solid #e2e8f0;font-weight:700}
+            #section-stock .sm-scroll{max-height:440px;overflow:auto;border:1px solid #cbd5e1;border-radius:10px}
+            #section-stock .sm-btn{border-radius:9px;padding:10px 15px;font-size:12px;font-weight:900;color:white;box-shadow:0 3px 8px rgba(15,23,42,.10);transition:transform .15s,filter .15s}
+            #section-stock .sm-btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+            #section-stock .sm-panel{border-radius:18px;border-color:#dbe4ef;box-shadow:0 8px 24px rgba(15,23,42,.055)}
+            #section-stock .sm-table{font-variant-numeric:tabular-nums}
+            #section-stock .sm-table thead th{background:linear-gradient(180deg,#eaf2ff,#dbeafe);color:#17346b;border-bottom:2px solid #93c5fd;text-transform:uppercase;letter-spacing:.025em;font-size:11px}
+            #section-stock .sm-table td{color:#1e293b}
+            #section-stock .sm-table tbody tr:nth-child(even){background:#f8fbff}
+            #section-stock .sm-table tbody tr:hover{background:#eff6ff}
+            #section-stock .sm-field{border-radius:10px;padding:11px 12px;color:#0f172a}
+            #section-stock .sm-field:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.13)}
+            #section-stock .sm-head{background:linear-gradient(115deg,#0f172a,#1d4ed8 65%,#0e7490)}
+            #section-stock .sm-tabs{background:linear-gradient(115deg,#172554,#1e40af 65%,#0e7490)}
+            #section-stock .sm-tab{transition:all .15s ease}
+            #section-stock .sm-tab.active{box-shadow:0 4px 12px rgba(15,23,42,.18)}
+            #section-stock #stock-panel-overview .stock-app-cards>div{padding:20px;border-radius:18px;box-shadow:0 8px 20px rgba(15,23,42,.06)}
+            #section-stock #stock-panel-overview .stock-app-cards>div:nth-child(1){background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd}
+            #section-stock #stock-panel-overview .stock-app-cards>div:nth-child(2){background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-color:#c4b5fd}
+            #section-stock #stock-panel-overview .stock-app-cards>div:nth-child(3){background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#6ee7b7}
+            #section-stock #stock-panel-control,#section-stock #stock-panel-monthly,#section-stock #stock-panel-rma,#section-stock #stock-panel-setup{display:none!important}
+            /* Operational Stock IN/OUT forms are intentionally disabled in the control/reporting workflow. */
+            #section-stock #stock-panel-in,#section-stock #stock-panel-out{display:none!important}
+            @media(max-width:640px){#section-stock .sm-head{top:50px;padding:14px}#section-stock .sm-tabs{top:118px;padding:0 10px 12px}#section-stock .sm-panel{padding:14px}}
+          </style>
+          <div class="sm-head"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-2xl font-black">▦ Stock Management</h2><p class="text-xs mt-1 text-blue-100 font-bold">Provision Team · Provision Dashboard Supabase</p></div><span class="rounded-full bg-white/15 px-3 py-2 text-[11px] font-black">STOCK CONTROL &amp; REPORTING</span></div></div>
+          <div class="sm-tabs" role="tablist" aria-label="Stock Management tabs">
+            <button class="sm-tab active" onclick="stockUiTab('overview',this)">Overview</button>
+            <button class="sm-tab" onclick="stockUiTab('opening-transfer',this)">Opening Balance &amp; Transfer</button>
+            <button class="sm-tab" onclick="stockUiTab('upload',this)">ERP Main Stock</button>
+            <button class="sm-tab" onclick="stockUiTab('history',this)">History</button>
+          </div>
+          <div id="stock-permission-warning" class="hidden m-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-900">Stock access မရသေးပါ။ Admin ကို Stock User Access ထည့်ပေးရန် ဆက်သွယ်ပါ။</div>
+          <div id="stock-setup-warning" class="hidden m-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800"><p>Stock database connection error.</p></div>
+          <div id="stock-app" class="p-4 md:p-6 space-y-5">
+            <section id="stock-panel-overview" class="stock-panel space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 stock-app-cards">
+                <div class="rounded-2xl border border-blue-200 bg-blue-50"><div class="text-xs font-black text-blue-700">YGN MAIN STOCK</div><div id="stock-card-ygn" class="mt-2 text-3xl font-black text-blue-900">0</div><div class="text-[11px] text-slate-500 font-bold">ERP Main Current Balance</div></div>
+                <div class="rounded-2xl border border-cyan-200 bg-cyan-50"><div class="text-xs font-black text-cyan-700">ENUO STOCK</div><div id="stock-card-enuo" class="mt-2 text-3xl font-black text-cyan-900">0</div><div class="text-[11px] text-slate-500 font-bold">Opening − Inbound − Transfer Out</div></div>
+                <div class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50"><div class="text-xs font-black text-fuchsia-700">HGAO STOCK</div><div id="stock-card-hgao" class="mt-2 text-3xl font-black text-fuchsia-900">0</div><div class="text-[11px] text-slate-500 font-bold">Opening − Inbound + Transfer In</div></div>
+                <div class="rounded-2xl border border-violet-200 bg-violet-50"><div class="text-xs font-black text-violet-700">MDY STOCK</div><div id="stock-card-mdy" class="mt-2 text-3xl font-black text-violet-900">0</div><div class="text-[11px] text-slate-500 font-bold">MDY Current Balance</div></div>
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50"><div class="text-xs font-black text-emerald-700">TOTAL MAIN STOCK</div><div id="stock-card-total" class="mt-2 text-3xl font-black text-emerald-900">0</div><div class="text-[11px] text-slate-500 font-bold">YGN Main + MDY (no double count)</div></div>
+              </div>
+              <div class="sm-panel space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-lg font-black">Item-wise Stock Balance</h3><p class="text-xs text-slate-500">YGN Main Stock = Latest ERP Snapshot − YGN Daily Inbound. HGAO is calculated from Manual Opening Balance, HGAO Inbound and Transfer In; ENUO = YGN Main Stock − HGAO. MDY is calculated separately.</p></div><input id="stock-search" oninput="stockRenderOverview()" class="sm-field max-w-xs" placeholder="Search item / SKU..."></div>
+                <div class="sm-scroll"><table class="sm-table"><thead><tr><th class="text-center">Product</th><th class="text-center">YGN Main</th><th class="text-center">ENUO</th><th class="text-center">HGAO</th><th class="text-center">MDY</th><th class="text-center">Overall Total</th></tr></thead><tbody id="stock-overview-body"><tr><td colspan="6" class="text-center text-slate-400">Loading stock...</td></tr></tbody></table></div>
+                 <p id="stock-control-source-status" class="mt-3 rounded-lg bg-blue-50 border border-blue-100 p-3 text-[11px] font-bold text-blue-800" aria-live="polite">Loading stock sources…</p>
+              </div>
+            </section>
+            <section id="stock-panel-control" class="stock-panel hidden space-y-5">
+              <div class="sm-panel space-y-3"><div><h3 class="text-lg font-black">Location Stock Limits</h3><p class="text-xs text-slate-500">Maximum limit များကို ENUO / HGAO / MDY တစ်ခုချင်းစီနှင့် YGN Total အတွက် စစ်ဆေးထားပါတယ်။ YGN Main Stock ကို ENUO/HGAO limit တွင် မပေါင်းထားပါ။</p></div><div id="stock-limit-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div></div>
+              <div class="sm-panel space-y-2"><h3 class="text-base font-black">Control Rules</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"><div class="rounded-lg bg-blue-50 p-3"><b>ENUO</b><div>Maximum 2,000 units</div></div><div class="rounded-lg bg-fuchsia-50 p-3"><b>HGAO</b><div>Maximum 1,000 units</div></div><div class="rounded-lg bg-indigo-50 p-3"><b>YGN Total</b><div>Maximum 3,000 units (ENUO + HGAO)</div></div><div class="rounded-lg bg-violet-50 p-3"><b>MDY</b><div>Maximum 800 units</div></div></div><p class="text-[11px] text-slate-500">Limit status သည် ERP Snapshot၊ Confirmed CPE Mapping၊ Daily Inbound နှင့် HGAO Opening/Transfer reports ကို reconcile လုပ်ထားသော current balance ကို အခြေခံပါတယ်။</p></div>
+            </section>
+            <section id="stock-panel-opening-transfer" class="stock-panel hidden space-y-5">
+              <div class="sm-panel space-y-3">
+                <div><h3 class="text-lg font-black">HGAO Manual Opening Balance</h3><p class="text-xs text-slate-500">HGAO ရဲ့ လက်ရှိ Physical Qty ကိုသာ Manual Opening Balance အဖြစ်ထည့်ပါ။ ENUO Stock ကို YGN Main Stock − HGAO Stock ဖြင့် အလိုအလျောက်တွက်ပေးပါမယ်။ Daily Inbound နဲ့ ENUO → HGAO Transfer တွေကိုလည်း အလိုအလျောက်ထည့်တွက်ပါမယ်။</p></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
+                  <label><span class="sm-label">Product</span><select id="stock-opening-item" class="sm-field"><option value="">Select item</option></select></label>
+                  <label><span class="sm-label">Location</span><select id="stock-opening-location" class="sm-field"><option value="">Select HGAO</option></select></label>
+                  <label><span class="sm-label">Opening Quantity</span><input id="stock-opening-qty" type="number" min="0" step="1" class="sm-field" placeholder="Enter current quantity"></label>
+                  <label><span class="sm-label">Effective Date</span><input id="stock-opening-date" type="date" class="sm-field"></label>
+                </div>
+                <label><span class="sm-label">Note</span><input id="stock-opening-note" class="sm-field" placeholder="Optional note / physical count reference"></label>
+                <div class="flex flex-wrap items-center gap-2"><button class="sm-btn bg-emerald-600" onclick="stockSaveOpeningBalance()">Save Opening Balance</button><button class="sm-btn bg-slate-700" onclick="stockLoadOpeningTransferData()">Refresh</button><span id="stock-opening-balance-status" class="text-xs font-bold"></span></div>
+                <div class="sm-scroll"><table class="sm-table"><thead><tr><th>Product</th><th>Location</th><th class="text-right">Opening Qty</th><th>Effective Date</th><th>Last Updated</th></tr></thead><tbody id="stock-opening-balance-body"><tr><td colspan="5" class="text-center text-slate-400">Loading opening balances...</td></tr></tbody></table></div>
+                <div><h4 class="text-sm font-black">Opening Balance Change History</h4><div class="sm-scroll mt-2"><table class="sm-table"><thead><tr><th>Changed At</th><th>Product</th><th>Location</th><th>Action</th><th class="text-right">Old Qty</th><th class="text-right">New Qty</th><th>Note</th></tr></thead><tbody id="stock-opening-audit-body"><tr><td colspan="7" class="text-center text-slate-400">Loading audit history...</td></tr></tbody></table></div></div>
+              </div>
+              <div class="sm-panel space-y-3">
+                <div><h3 class="text-lg font-black">ENUO → HGAO Transfer Report</h3><p class="text-xs text-slate-500">ENUO မှ HGAO သို့ ပို့လိုက်သော Product နဲ့ Qty ကို မှတ်တမ်းတင်ပါ။ ENUO လက်ကျန်လျော့ပြီး HGAO လက်ကျန်တိုးပါမယ်။ Main Stock စုစုပေါင်း မပြောင်းပါ။ MAC / Serial မလိုပါ။</p></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
+                  <label><span class="sm-label">Product</span><select id="stock-transfer-report-item" class="sm-field"><option value="">Select item</option></select></label>
+                  <label><span class="sm-label">From</span><select id="stock-transfer-report-from" class="sm-field"><option value="ENUO">ENUO</option></select></label>
+                  <label><span class="sm-label">To</span><select id="stock-transfer-report-to" class="sm-field"><option value="HGAO">HGAO</option></select></label>
+                  <label><span class="sm-label">Quantity</span><input id="stock-transfer-report-qty" type="number" min="1" step="1" class="sm-field" placeholder="Enter quantity"></label>
+                  <label><span class="sm-label">Transfer Date</span><input id="stock-transfer-report-date" type="date" class="sm-field"></label>
+                  <label><span class="sm-label">Reference No.</span><input id="stock-transfer-report-ref" class="sm-field" placeholder="Optional reference"></label>
+                </div>
+                <label><span class="sm-label">Note</span><input id="stock-transfer-report-note" class="sm-field" placeholder="Optional note"></label>
+                <div class="flex flex-wrap items-center gap-2"><button class="sm-btn bg-blue-700" onclick="stockSaveTransferReport()">Save Transfer Report</button><span id="stock-transfer-report-status" class="text-xs font-bold"></span></div>
+                <div class="sm-scroll"><table class="sm-table"><thead><tr><th>Date</th><th>Product</th><th>From</th><th>To</th><th class="text-right">Qty</th><th>Reference / Note</th></tr></thead><tbody id="stock-transfer-report-body"><tr><td colspan="6" class="text-center text-slate-400">Loading transfer reports...</td></tr></tbody></table></div>
+              </div>
+              <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs font-semibold text-sky-900">တွက်ချက်ပုံ — ENUO Current = ENUO Opening − ENUO Daily Inbound − Transfer Out. HGAO Current = HGAO Opening − HGAO Daily Inbound + Transfer In. Main Stock = ERP Snapshot − ENUO Daily Inbound − HGAO Daily Inbound.</div>
+            </section>
+            <section id="stock-panel-monthly" class="stock-panel hidden space-y-4">
+              <div class="sm-panel space-y-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-black">Monthly Closing Report</h3><p class="text-xs text-slate-500">လကုန်တွင် reconcile လုပ်ပြီးသော balance ကို immutable Month-end snapshot အဖြစ် သိမ်းဆည်းကာ နောက်လများနှင့် ပြန်လည်နှိုင်းယှဉ်နိုင်ပါတယ်။</p></div><button class="sm-btn bg-blue-700" onclick="stockSaveMonthlyClosing()">Save Month-end Snapshot</button></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"><label><span class="sm-label">Closing Month</span><input id="stock-closing-month" type="month" class="sm-field" onchange="stockRenderMonthlyClosing()"></label><button class="sm-btn bg-slate-800" onclick="stockLoadMonthlyClosings()">Refresh Report</button><span id="stock-closing-status" class="text-xs font-bold"></span></div>
+                <div id="stock-closing-summary" class="text-xs text-slate-500">No monthly closing snapshot loaded.</div>
+                <div class="sm-scroll"><table class="sm-table"><thead><tr><th>Item</th><th class="text-right">YGN Main</th><th class="text-right">ENUO</th><th class="text-right">HGAO</th><th class="text-right">YGN Controlled</th><th class="text-right">MDY</th><th class="text-right">Overall Total</th></tr></thead><tbody id="stock-closing-body"><tr><td colspan="7" class="text-center text-slate-400">Select a month or save the first month-end snapshot.</td></tr></tbody></table></div>
+                <p class="text-[11px] text-amber-800 rounded-lg bg-amber-50 p-3">မှတ်ချက် — ဒီ Snapshot က သိမ်းဆည်းချိန်ရှိ Database Balance ကိုသာ မှတ်တမ်းတင်ပါတယ်။ ERP Main Stock / MDY snapshot upload အသစ်တင်လျှင် သက်ဆိုင်ရာ ERP location balance ကို အစားထိုးပါမယ်။ ENUO / HGAO stock allocation နဲ့ actual handover movement တွေကို source data သီးခြားချိတ်ဆက်ပြီးမှ monthly movement breakdown အဖြစ် ထည့်သွင်းပါမယ်။</p>
+              </div>
+            </section>
+            <section id="stock-panel-in" class="stock-panel hidden space-y-4">
+              <div class="sm-panel space-y-4"><div><h3 class="text-lg font-black">Stock IN</h3><p class="text-xs text-slate-500">ERP import အတွက် Upload Data tab ကိုသုံးပါ။ ဒီ form သည် manual receipt / RMA return အတွက်ဖြစ်သည်။</p></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><label><span class="sm-label">Item</span><select id="stock-in-item" class="sm-field"><option value="">Select item</option></select></label><label><span class="sm-label">Receive Location</span><select id="stock-in-location" class="sm-field"><option value="">Select location</option></select></label><label><span class="sm-label">Reference No.</span><input id="stock-in-ref" class="sm-field" placeholder="Reference / RMA No."></label><label><span class="sm-label">Received From</span><input id="stock-in-party" class="sm-field" placeholder="ERP / RMA / person"></label></div>
+                <div id="stock-in-qty-wrap"><label><span class="sm-label">Quantity</span><input id="stock-in-qty" type="number" min="0.001" step="0.001" class="sm-field" placeholder="Enter quantity"></label></div>
+                <div id="stock-in-serial-wrap" class="hidden"><label><span class="sm-label">MAC / Serial numbers (one per line)</span><textarea id="stock-in-serials" rows="5" class="sm-field" placeholder="Enter MAC / Serial"></textarea></label></div>
+                <label><span class="sm-label">Note</span><input id="stock-in-note" class="sm-field" placeholder="Optional note"></label><div><button class="sm-btn bg-emerald-600" onclick="stockSubmitMovement('IN')">Save Stock IN</button><span id="stock-in-status" class="ml-2 text-xs font-bold"></span></div>
+              </div>
+              <div class="sm-panel space-y-4"><h3 class="text-lg font-black">Location Transfer</h3><p class="text-xs text-slate-500">ENUO → HGAO transfer သည် quantity only ဖြစ်ပြီး MAC / Serial ကို transfer အချိန်တွင် မပြောင်းပါ။ Daily Inbound handover သည် သီးခြား process ဖြစ်သည်။</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><label><span class="sm-label">Item</span><select id="stock-transfer-item" class="sm-field"><option value="">Select item</option></select></label><label><span class="sm-label">Quantity</span><input id="stock-transfer-qty" type="number" min="0.001" step="0.001" class="sm-field"></label><label><span class="sm-label">From</span><select id="stock-transfer-from" class="sm-field"><option value="">Select location</option></select></label><label><span class="sm-label">To</span><select id="stock-transfer-to" class="sm-field"><option value="">Select location</option></select></label></div><label><span class="sm-label">Note</span><input id="stock-transfer-note" class="sm-field" placeholder="e.g. ENUO to HGAO allocation"></label><div><button class="sm-btn bg-blue-700" onclick="stockSubmitTransfer()">Save Transfer</button><span id="stock-transfer-status" class="ml-2 text-xs font-bold"></span></div>
+              </div>
+            </section>
+            <section id="stock-panel-out" class="stock-panel hidden"><div class="sm-panel space-y-4"><h3 class="text-lg font-black">Stock OUT</h3><p class="text-xs text-slate-500">Provision usage, RMA sent, or actual stock issue. Use Reference / Note to identify RMA details.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><label><span class="sm-label">Item</span><select id="stock-out-item" class="sm-field"><option value="">Select item</option></select></label><label><span class="sm-label">Issue Location</span><select id="stock-out-location" class="sm-field"><option value="">Select location</option></select></label><label><span class="sm-label">Reference No.</span><input id="stock-out-ref" class="sm-field" placeholder="RMA No. / Reference"></label><label><span class="sm-label">Issued To / Recipient</span><input id="stock-out-party" class="sm-field" placeholder="Recipient / warehouse"></label></div>
+              <div id="stock-out-qty-wrap"><label><span class="sm-label">Quantity</span><input id="stock-out-qty" type="number" min="0.001" step="0.001" class="sm-field"></label></div><div id="stock-out-serial-wrap" class="hidden"><label><span class="sm-label">MAC / Serial numbers (one per line)</span><textarea id="stock-out-serials" rows="5" class="sm-field"></textarea></label></div><label><span class="sm-label">Note / OUT Type (e.g. RMA SENT)</span><input id="stock-out-note" class="sm-field" placeholder="Provision usage / RMA sent / other"></label><div><button class="sm-btn bg-rose-600" onclick="stockSubmitMovement('OUT')">Save Stock OUT</button><span id="stock-out-status" class="ml-2 text-xs font-bold"></span></div></div></section>
+            <section id="stock-panel-upload" class="stock-panel hidden"><div class="sm-panel space-y-4"><h3 class="text-lg font-black">ERP Main Stock Upload</h3><p class="text-xs text-slate-600">Location မှ Download လုပ်ထားတဲ့ ERP Excel ကို Upload လုပ်ပါ။ YGN ERP (HTYM/YGN CPE Provision) နဲ့ MDY ERP ကို သက်ဆိုင်ရာ Main Stock Baseline အဖြစ် သတ်မှတ်ပါမယ်။ File အသစ် Upload လုပ်ရင် အဲဒီ Region ရဲ့ Main Stock ကို အသစ်နဲ့ အစားထိုးပြီး နောက်ပိုင်း Daily Inbound ကို ပြန်နုတ်တွက်ပါမယ်။</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><label class="rounded-xl border border-blue-200 bg-blue-50 p-4"><span class="font-black text-blue-900">YGN ERP Excel</span><input id="stock-opening-file-ygn" type="file" accept=".xlsx,.xls" class="sm-field mt-3" onchange="stockSelectERPFile('ygn')"></label><label class="rounded-xl border border-violet-200 bg-violet-50 p-4"><span class="font-black text-violet-900">MDY ERP Excel</span><input id="stock-opening-file-mdy" type="file" accept=".xlsx,.xls" class="sm-field mt-3" onchange="stockSelectERPFile('mdy')"></label></div>
+              <input id="stock-opening-file" type="file" accept=".xlsx,.xls" class="hidden"><div id="stock-opening-preview" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">Excel ရွေးချယ်ပြီး Preview လုပ်ပါ။</div><div class="flex flex-wrap items-center gap-2"><button class="sm-btn bg-blue-700" onclick="stockPreviewOpeningFile()">Preview ERP File</button><button id="stock-opening-confirm" class="sm-btn bg-emerald-600" onclick="stockImportOpeningFile()" disabled>Confirm Replace ERP Snapshot</button><span id="stock-opening-status" class="text-xs font-bold"></span></div><p class="text-[11px] text-amber-800 font-bold">တူညီတဲ့ ERP File ကို ထပ်မံတင်ခြင်းကို SHA-256 ဖြင့် တားဆီးပါမယ်။ Duplicate Product + MAC/Serial တွေ့ပါက Import ကို ပယ်ချပါမယ်။ ERP Import History ကို ဆက်လက်သိမ်းထားပါမယ်။ Daily Inbound ကို Import File tab မှ Upload လုပ်ပြီးနောက် Stock Overview ကို ပြန်ဖွင့်ပါက လက်ကျန်အသစ်ကို တွက်ချက်ပြပါမယ်။</p>
+            </div></section>
+            <section id="stock-panel-rma" class="stock-panel hidden space-y-4">
+              <div class="sm-panel space-y-3">
+                <div><h3 class="text-lg font-black">RMA Inbound</h3><p class="text-xs text-slate-500">MAC Inbound Checker မှ Location စစ်ဆေးပြီးသား RMA ပစ္စည်းများကို မှတ်တမ်းတင်ရန်။ Submit အောင်မြင်ပါက YGN Main Stock မှ 1 လျော့တွက်ပါမည်။ Location validation ထပ်မလုပ်ပါ။</p></div>
+                <label class="block"><span class="sm-label">MAC / Serial Number</span><input id="stock-rma-serial" class="sm-field max-w-xl font-mono" placeholder="Scan or enter MAC / Serial" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();stockSubmitRma();}"></label>
+                <div class="flex flex-wrap items-center gap-3"><button id="stock-rma-submit" class="sm-btn bg-rose-600" onclick="stockSubmitRma()">Submit RMA Inbound</button><span id="stock-rma-status" class="text-xs font-bold" aria-live="polite"></span></div>
+              </div>
+              <div class="sm-panel space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-black">RMA Inbound History</h3><button class="sm-btn bg-slate-700" onclick="stockLoadRmaHistory()">Refresh</button></div><div class="sm-scroll"><table class="sm-table"><thead><tr><th>Date / Time</th><th>MAC / Serial</th><th>Product</th><th>Qty</th><th>Submitted By</th></tr></thead><tbody id="stock-rma-history"><tr><td colspan="5" class="text-center text-slate-400">Loading RMA history...</td></tr></tbody></table></div></div>
+            </section>
+            <section id="stock-panel-history" class="stock-panel hidden"><div class="sm-panel space-y-3"><div class="flex flex-wrap justify-between gap-2"><h3 class="text-lg font-black">Transaction History</h3><button onclick="stockExportHistory()" class="sm-btn bg-slate-800">Export CSV</button></div><input id="stock-history-search" oninput="stockRenderHistory()" class="sm-field max-w-md" placeholder="Search item / type / reference / recipient"><div class="sm-scroll"><table class="sm-table"><thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Location / Route</th><th>Qty</th><th>Reference / Recipient / Note</th><th>Created By</th></tr></thead><tbody id="stock-history-body"><tr><td colspan="7" class="text-center text-slate-400">No transactions.</td></tr></tbody></table></div><div class="pt-3"><h4 class="text-base font-black">ERP Snapshot Import History</h4><div class="sm-scroll mt-2"><table class="sm-table"><thead><tr><th>Imported At</th><th>Region</th><th>Target Location</th><th>File Name</th><th class="text-right">Rows</th><th>Imported By</th></tr></thead><tbody id="stock-erp-import-history"><tr><td colspan="6" class="text-center text-slate-400">Loading import history...</td></tr></tbody></table></div></div></div></section>
+            <section id="stock-panel-setup" class="stock-panel hidden space-y-4"><div class="sm-panel space-y-3"><h3 class="text-lg font-black">Item Setup</h3><div class="grid grid-cols-1 md:grid-cols-3 gap-3"><label><span class="sm-label">Item Name</span><input id="stock-new-name" class="sm-field"></label><label><span class="sm-label">SKU / Code</span><input id="stock-new-sku" class="sm-field"></label><label><span class="sm-label">Category</span><input id="stock-new-category" class="sm-field"></label><label><span class="sm-label">Unit</span><input id="stock-new-unit" class="sm-field" value="pcs"></label><label><span class="sm-label">Tracking Type</span><select id="stock-new-tracking" class="sm-field"><option value="quantity">Quantity</option><option value="serial">MAC / Serial</option></select></label></div><button class="sm-btn bg-blue-700" onclick="stockAddItem()">Add Item</button><div id="stock-items-manage" class="text-xs"></div></div>
+              <div class="sm-panel space-y-3"><h3 class="text-lg font-black">Location Setup</h3><p class="text-xs text-slate-500">Recommended: YGN Main Stock, ENUO, HGAO, MDY.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-3"><label><span class="sm-label">Location Name</span><input id="stock-new-location" class="sm-field" placeholder="e.g. ENUO"></label><label><span class="sm-label">Description</span><input id="stock-location-note" class="sm-field"></label></div><button class="sm-btn bg-violet-700" onclick="stockAddLocation()">Add Location</button><div id="stock-locations-manage" class="text-xs"></div></div>
+              <div id="stock-access-tab" class="sm-panel space-y-3"><h3 class="text-lg font-black">Stock User Access</h3><p class="text-xs text-slate-500">Admin သာ operator user များကို ခွင့်ပြုနိုင်ပါသည်။</p><div class="flex flex-wrap gap-2"><input id="stock-access-user-id" class="sm-field max-w-md" placeholder="Dashboard User UUID"><button class="sm-btn bg-slate-800" onclick="stockGrantAccess()">Grant Access</button></div><div id="stock-access-list" class="text-xs"></div></div>
+            </section>
+            <div id="stock-item-detail" class="hidden fixed inset-0 z-[100] bg-slate-950/50 p-3 md:p-8" onclick="if(event.target===this)this.classList.add('hidden')"><div class="mx-auto mt-8 max-w-4xl rounded-2xl bg-white p-5 shadow-2xl"><div class="flex justify-between gap-3"><div><h3 id="stock-item-detail-title" class="text-xl font-black">Item Detail</h3><p class="text-xs text-slate-500">Location balance and recent transaction history</p></div><button class="rounded-lg bg-slate-100 px-3 py-2 font-black" onclick="document.getElementById('stock-item-detail').classList.add('hidden')">Close</button></div><div id="stock-item-detail-body" class="mt-4 space-y-4"></div></div></div>
+          </div>
+        </div>
 
         <div id="section-import" class="dashboard-section hidden space-y-6">
             <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -894,7 +992,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">YGN - 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">YGN monthly KPI and RMA Repair data</span><input id="import-ygn-file" data-import-kind="regional" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
                     <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">MDY - 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">MDY monthly KPI data</span><input id="import-mdy-file" data-import-kind="regional" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
-                    <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">Daily Inbound KPI 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">Daily Inbound and Team Attendance</span><input id="import-inbound-file" data-import-kind="inbound" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
+                    <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">Daily Inbound KPI 2026.xlsx</span><span class="block text-xs text-slate-500 mt-1">Daily Inbound and Team Attendance · Stock Main / ENUO / HGAO / MDY auto deduction after import</span><input id="import-inbound-file" data-import-kind="inbound" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
                     <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50"><span class="block text-sm font-black text-slate-800">Granfana QC_Report.xlsx</span><span class="block text-xs text-slate-500 mt-1">First Test, Second Test and Exchange</span><input id="import-qc-file" data-import-kind="qc" type="file" accept=".xlsx,.xls" onchange="previewImportWorkbook(this)" class="mt-3 block w-full text-xs text-slate-600"></label>
                 </div>
                 <div id="import-preview-results" class="space-y-4">
@@ -1521,7 +1619,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             if (btn) btn.className = 'px-3 py-1.5 text-xs font-bold rounded-md bg-blue-600 text-white transition shadow';
 
             if (sectionId === 'section-stock') {
-                /* UI preview only: intentionally do not call Supabase or stockLoadAll(). */
+                stockLoadAll();
             } else if (sectionId === 'section-1hc-jd-kpi') {
                 loadAndRender1hcDailyJdKpi();
             } else if (sectionId === 'section-staff-kpi') {
@@ -4108,20 +4206,39 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 ? `${monthLabel} · Data imported through ${formatStaffAttendanceDate(latestImportedDate)}`
                 : `${monthLabel} · No attendance records imported yet`;
 
-            body.innerHTML = summaries.length ? summaries.map(item => `<tr>
-                <td class="p-3 font-black text-slate-800">${escapeStaffAttendanceHtml(item.name)}</td>
-                <td class="p-3 text-right font-black text-blue-700">${item.leaveDays}</td>
-                <td class="p-3 text-right font-black text-orange-700">${item.lateDays}</td>
-                <td class="p-3 text-center"><button type="button" data-staff-key="${escapeStaffAttendanceHtml(item.key)}" onclick="showStaffAttendanceDetail(this.dataset.staffKey)" class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[10px] font-black text-blue-700 hover:bg-blue-100">View Dates</button></td>
-            </tr>`).join('') : `<tr><td colspan="4" class="p-5 text-center font-bold text-slate-500">No staff records available.</td></tr>`;
-
             window.staffMonthlyAttendanceSummary = summaries;
+            window.staffAttendanceSort = window.staffAttendanceSort || { key:'name', direction:1 };
+            renderStaffAttendanceSummaryRows();
             const detail = document.getElementById('staff-attendance-detail');
             if (detail && selectedStaffAttendanceDetailKey) {
                 const stillExists = summaries.some(item => item.key === selectedStaffAttendanceDetailKey);
                 if (stillExists) showStaffAttendanceDetail(selectedStaffAttendanceDetailKey);
                 else { detail.classList.add('hidden'); detail.innerHTML = ''; selectedStaffAttendanceDetailKey = ''; }
             }
+        }
+
+        function renderStaffAttendanceSummaryRows() {
+            const body=document.getElementById('staff-attendance-summary-body');
+            if(!body)return;
+            const rows=[...(window.staffMonthlyAttendanceSummary||[])];
+            const sort=window.staffAttendanceSort||{key:'name',direction:1};
+            rows.sort((a,b)=>sort.key==='name'?a.name.localeCompare(b.name)*sort.direction:((Number(a[sort.key]||0)-Number(b[sort.key]||0))*sort.direction)||a.name.localeCompare(b.name));
+            body.innerHTML=rows.length?rows.map(item=>`<tr>
+                <td class="p-3 font-black text-slate-800">${escapeStaffAttendanceHtml(item.name)}</td>
+                <td class="p-3 text-center font-black text-blue-700 tabular-nums">${item.leaveDays}</td>
+                <td class="p-3 text-center font-black text-orange-700 tabular-nums">${item.lateDays}</td>
+                <td class="p-3 text-center"><button type="button" data-staff-key="${escapeStaffAttendanceHtml(item.key)}" onclick="showStaffAttendanceDetail(this.dataset.staffKey)" class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-[10px] font-black text-blue-700 hover:bg-blue-100">View Dates</button></td>
+            </tr>`).join(''):`<tr><td colspan="4" class="p-5 text-center font-bold text-slate-500">No staff records available.</td></tr>`;
+            ['name','leaveDays','lateDays'].forEach(key=>{const el=document.getElementById('staff-att-sort-'+key);if(el)el.textContent=sort.key===key?(sort.direction===1?'↑':'↓'):'↕';});
+        }
+        function sortStaffAttendanceSummary(key){
+            const current=window.staffAttendanceSort||{key:'name',direction:1};
+            window.staffAttendanceSort={key,direction:current.key===key?-current.direction:(key==='name'?1:-1)};
+            renderStaffAttendanceSummaryRows();
+        }
+        function resetStaffAttendanceSort(){
+            window.staffAttendanceSort={key:'name',direction:1};
+            renderStaffAttendanceSummaryRows();
         }
 
         function showStaffAttendanceDetail(staffKey) {
@@ -4233,8 +4350,9 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             document.getElementById('staff-kpi-below').textContent = summaries.length-meet;
             document.getElementById('staff-kpi-average').textContent = formatKpiScore(avg);
             renderStaffMonthlyAttendanceSummary();
-            const tbody = document.getElementById('staff-kpi-table-body');
-            tbody.innerHTML = summaries.length ? summaries.map((st,i)=>`<tr class="hover:bg-blue-50"><td class="p-3"><span class="staff-kpi-rank">${i+1}</span></td><td class="p-3 font-black">${st.name}</td><td class="p-3 text-right font-bold">${st.activeDays}</td><td class="p-3 text-right font-bold">${st.jdEntries}</td><td class="p-3 text-right font-bold">${formatUnitScore(st.totalUnits)}</td><td class="p-3 text-right font-black">${formatKpiScore(st.totalKpi)}</td><td class="p-3 text-right font-black">${formatKpiScore(st.score)}</td><td class="p-3 text-right font-bold">${st.achievement.toFixed(1)}%</td><td class="p-3 text-right font-bold text-amber-700">${st.leaveDays}</td><td class="p-3 text-right font-bold text-rose-700">${st.lateDays}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-[10px] font-black ${st.meet?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${st.meet?'MEET':'BELOW'}</span></td></tr>`).join('') : `<tr><td colspan="11" class="p-6 text-center font-bold text-slate-500">No staff KPI data for selected filters.</td></tr>`;
+            window.staffKpiRankingSummaries=summaries;
+            window.staffKpiRankingSort=window.staffKpiRankingSort||{key:'totalKpi',direction:-1};
+            renderStaffKpiRankingRows();
 
             const trendMap = {};
             dateRows.forEach(item => { if (!trendMap[item.date]) trendMap[item.date]=0; trendMap[item.date]+=item.kpiPoints; });
@@ -4261,6 +4379,23 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const personEl=document.getElementById('staff-kpi-person');
             if(personEl){const old=personEl.value;personEl.innerHTML=`<option value="">Select Staff</option>`+allStaffNames.map(n=>`<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`).join('');if(allStaffNames.includes(old))personEl.value=old;else personEl.value='';}
             renderStaffKpiIndividual();
+        }
+
+        function renderStaffKpiRankingRows(){
+            const tbody=document.getElementById('staff-kpi-table-body');if(!tbody)return;
+            const rows=[...(window.staffKpiRankingSummaries||[])],sort=window.staffKpiRankingSort||{key:'totalKpi',direction:-1};
+            rows.sort((a,b)=>((Number(a[sort.key]||0)-Number(b[sort.key]||0))*sort.direction)||b.totalKpi-a.totalKpi||a.name.localeCompare(b.name));
+            tbody.innerHTML=rows.length?rows.map((st,i)=>`<tr class="hover:bg-blue-50"><td class="p-3"><span class="staff-kpi-rank">${i+1}</span></td><td class="p-3 font-black">${st.name}</td><td class="p-3 text-center font-bold">${st.activeDays}</td><td class="p-3 text-center font-bold">${st.jdEntries}</td><td class="p-3 text-center font-bold">${formatUnitScore(st.totalUnits)}</td><td class="p-3 text-center font-black">${formatKpiScore(st.totalKpi)}</td><td class="p-3 text-center font-black">${formatKpiScore(st.score)}</td><td class="p-3 text-center font-bold">${st.achievement.toFixed(1)}%</td><td class="p-3 text-center font-bold text-amber-700">${st.leaveDays}</td><td class="p-3 text-center font-bold text-rose-700">${st.lateDays}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-[10px] font-black ${st.meet?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${st.meet?'MEET':'BELOW'}</span></td></tr>`).join(''):`<tr><td colspan="11" class="p-6 text-center font-bold text-slate-500">No staff KPI data for selected filters.</td></tr>`;
+            ['leaveDays','lateDays'].forEach(key=>{const el=document.getElementById('staff-rank-sort-'+key);if(el)el.textContent=sort.key===key?(sort.direction===1?'↑':'↓'):'↕';});
+        }
+        function sortStaffKpiRanking(key){
+            const current=window.staffKpiRankingSort||{key:'totalKpi',direction:-1};
+            window.staffKpiRankingSort={key,direction:current.key===key?-current.direction:-1};
+            renderStaffKpiRankingRows();
+        }
+        function resetStaffKpiRankingSort(){
+            window.staffKpiRankingSort={key:'totalKpi',direction:-1};
+            renderStaffKpiRankingRows();
         }
 
         function renderStaffKpiIndividual() {
@@ -6077,7 +6212,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         });
 
         // Stock Management module: isolated tables and RPCs; does not touch KPI import data.
-        let stockItems = [], stockLocations = [], stockBalances = [], stockTransactions = [], stockSerials = [], stockOpeningRows = [];
+        let stockItems = [], stockLocations = [], stockBalances = [], stockTransactions = [], stockOpeningRows = [], stockMonthlyClosings = [], stockMonthlyClosingRows = [], stockErpSnapshotImports = [], stockOpeningBalances = [], stockOpeningAudit = [], stockTransferReports = [], stockCpeMappings = [], stockDailyInboundRows = [], stockRmaRecords = [], stockControlByItem = new Map(), stockControlWarnings = [], stockControlReady = false;
         let stockCanManage = false, stockIsAdmin = false;
         const stockFmt = n => Number(n || 0).toLocaleString(undefined, {maximumFractionDigits: 3});
         const stockEscape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6089,9 +6224,11 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             document.querySelectorAll('.stock-tab').forEach(el=>{el.className='stock-tab rounded-lg bg-white px-3 py-2 text-xs font-black text-slate-700 border';});
             if(btn) btn.className='stock-tab rounded-lg bg-blue-600 px-3 py-2 text-xs font-black text-white';
             if(name==='history') stockRenderHistory();
-            if(name==='serial') stockRenderSerials();
+            
             if(name==='access' && stockIsAdmin) stockLoadAccess();
         }
+        function stockUiTab(name,btn){document.querySelectorAll('#section-stock .stock-panel').forEach(x=>x.classList.add('hidden'));document.getElementById('stock-panel-'+name)?.classList.remove('hidden');document.querySelectorAll('#section-stock .sm-tab').forEach(x=>x.classList.toggle('active',x===btn));if(name==='history'){stockRenderHistory();stockLoadErpSnapshotHistory();}if(name==='overview'){stockRenderOverview();stockRenderCards();}if(name==='opening-transfer')stockLoadOpeningTransferData();}
+        function stockSelectERPFile(region){const source=document.getElementById('stock-opening-file-'+region);const target=document.getElementById('stock-opening-file');if(source?.files?.[0]){const dt=new DataTransfer();dt.items.add(source.files[0]);target.files=dt.files;document.getElementById('stock-opening-preview').textContent=(region==='ygn'?'YGN':'MDY')+' ERP file selected. Click Preview ERP File.';document.getElementById('stock-opening-confirm').disabled=true;}}
         async function stockCheckPermission() {
             stockIsAdmin=String(dashboardActiveRole||'').toLowerCase()==='admin';
             stockCanManage=stockIsAdmin;
@@ -6105,7 +6242,6 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             document.getElementById('stock-app')?.classList.toggle('hidden',!stockCanManage);
             return stockCanManage;
         }
-        async function stockFetchAllSerials(){const out=[];let from=0;while(true){const {data,error}=await dashboardSupabase.from('stock_serials').select('id,item_id,serial_number,current_location_id,status,created_at').order('serial_number').range(from,from+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;from+=1000;}return out;}
         async function stockLoadAll() {
             if(!dashboardActiveUserId) return;
             const allowed=await stockCheckPermission(); if(!allowed) return;
@@ -6115,23 +6251,109 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     dashboardSupabase.from('stock_items').select('*').eq('is_active',true).order('item_name'),
                     dashboardSupabase.from('stock_locations').select('*').eq('is_active',true).order('location_name'),
                     dashboardSupabase.from('stock_balances').select('item_id,location_id,qty'),
-                    dashboardSupabase.from('stock_transactions').select('id,transaction_type,item_id,source_location_id,destination_location_id,qty,reference_no,party_name,note,created_by,created_at').order('created_at',{ascending:false}).limit(500),
-                    stockFetchAllSerials()
+                    dashboardSupabase.from('stock_transactions').select('id,transaction_type,item_id,source_location_id,destination_location_id,qty,reference_no,party_name,note,created_by,created_at').order('created_at',{ascending:false}).limit(500)
                 ]);
-                const err=results.slice(0,4).find(r=>r.error); if(err) throw err.error;
-                [stockItems,stockLocations,stockBalances,stockTransactions]=results.slice(0,4).map(r=>r.data||[]); stockSerials=results[4]||[];
+                const err=results.find(r=>r.error); if(err) throw err.error;
+                [stockItems,stockLocations,stockBalances,stockTransactions]=results.map(r=>r.data||[]);
                 warning?.classList.add('hidden');
-                stockFillSelects(); stockRenderOverview(); stockRenderSerials(); stockRenderHistory(); stockRenderSetup(); stockRenderCards();
+                stockFillSelects();
+                await stockLoadOpeningTransferData();
+                await stockLoadControlSources();
+                stockRenderOverview(); stockRenderHistory(); stockRenderSetup(); stockRenderCards(); stockRenderLimits(); stockLoadErpSnapshotHistory();
+                const today=new Date().toISOString().slice(0,10);['stock-opening-date','stock-transfer-report-date'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.value)el.value=today;});
             } catch(e) {
                 console.error('Stock module load:',e);
-                if(warning){warning.classList.remove('hidden');warning.querySelector('p').textContent='Database tables/RLS မရှိသေးပါ သို့မဟုတ် Permission မရပါ။ Supabase SQL migration ကို Run လုပ်ပါ။ Error: '+(e.message||e);}
+                if(warning){warning.classList.remove('hidden');warning.querySelector('p').textContent='Stock database / source data load error: '+(e.message||e);}
             }
+        }
+        async function stockLoadControlSources(){
+            stockControlWarnings=[];
+            const [mappingResult,inboundRows,snapshotResult]=await Promise.all([
+                dashboardSupabase.from('stock_cpe_mappings').select('daily_prefix,erp_raw_name,is_confirmed').eq('is_confirmed',true),
+                fetchLatestSupabaseImportRowsForType('DAILY_INBOUND_2026','inbound'),
+                dashboardSupabase.from('stock_erp_snapshot_imports').select('id,region,created_at').order('created_at',{ascending:false}).limit(100)
+            ]);
+            if(mappingResult.error) throw mappingResult.error;
+            if(snapshotResult.error) throw snapshotResult.error;
+            stockCpeMappings=mappingResult.data||[];
+            stockDailyInboundRows=inboundRows||[];
+            stockErpSnapshotImports=snapshotResult.data||[];
+            if(!stockDailyInboundRows.length) stockControlWarnings.push('Latest Daily Inbound batch မတွေ့ပါ။');
+            if(!stockCpeMappings.length) stockControlWarnings.push('Confirmed CPE mapping မတွေ့ပါ။');
+            stockRebuildControlBalances();
+        }
+        function stockRebuildControlBalances(){
+            const locName=id=>String(stockLocations.find(x=>x.id===id)?.location_name||'').trim().toUpperCase();
+            const qtyAt=(itemId,names)=>stockBalances.filter(b=>b.item_id===itemId&&names.includes(locName(b.location_id))).reduce((n,b)=>n+Number(b.qty||0),0);
+            const mapping=new Map(stockCpeMappings.map(x=>[String(x.daily_prefix||'').trim().toUpperCase(),String(x.erp_raw_name||'').trim()]));
+            const itemByName=new Map(stockItems.map(x=>[String(x.item_name||'').trim().toLowerCase(),x]));
+            const inboundByItem=new Map(), enuoInboundByItem=new Map(), hgaoInboundByItem=new Map(), mdyInboundByItem=new Map(), unmapped=new Map();
+            const latestSnapshot=region=>stockErpSnapshotImports.find(x=>String(x.region||'').toUpperCase()===region);
+            const ygnSnapshot=latestSnapshot('YGN'), mdySnapshot=latestSnapshot('MDY');
+            const ygnCutoff=String(ygnSnapshot?.created_at||'').slice(0,10), mdyCutoff=String(mdySnapshot?.created_at||'').slice(0,10);
+            for(const row of stockDailyInboundRows){
+                const region=String(getVal(row,['Regional','Region'],1)||'').trim().toUpperCase();
+                if(!['ENUO','HGAO','MYFO'].includes(region)) continue;
+                const eventDate=parseLocalDate(getVal(row,['Date','Inbound Date','Handover Date'],0));
+                const cutoff=region==='MYFO'?mdyCutoff:ygnCutoff;
+                // Daily Inbound data has date-only precision. Exclude snapshot day to avoid double deduction.
+                if(!eventDate||!cutoff||eventDate<=cutoff) continue;
+                const prefix=String(getVal(row,['CPE Type','CPE Type Prefix'],3)||'').trim().toUpperCase();
+                const erpName=mapping.get(prefix);
+                const item=erpName?itemByName.get(erpName.toLowerCase()):null;
+                if(!item){unmapped.set(prefix,(unmapped.get(prefix)||0)+1);continue;}
+                if(region==='MYFO') mdyInboundByItem.set(item.id,(mdyInboundByItem.get(item.id)||0)+1);
+                else {
+                    inboundByItem.set(item.id,(inboundByItem.get(item.id)||0)+1);
+                    const opening=stockOpeningBalances.find(x=>x.item_id===item.id&&locName(x.location_id)===region);
+                    const openingDate=String(opening?.effective_date||'0001-01-01');
+                    if(eventDate>openingDate){
+                        const target=region==='ENUO'?enuoInboundByItem:hgaoInboundByItem;
+                        target.set(item.id,(target.get(item.id)||0)+1);
+                    }
+                }
+            }
+            if(unmapped.size) stockControlWarnings.push('Mapping မတွေ့သော CPE Type: '+[...unmapped.keys()].filter(Boolean).join(', '));
+            stockControlByItem=new Map();
+            let missingEnuoOpenings=0,missingHgaoOpenings=0;
+            for(const item of stockItems){
+                const mainSnapshot=qtyAt(item.id,['YGN MAIN STOCK','HTYM/YGN CPE PROVISION']);
+                const mdy=qtyAt(item.id,['MDY','MDY MAIN STOCK','MDYM/MDY CPE RE-PROVISION']);
+                const openingHgao=stockOpeningBalances.find(x=>x.item_id===item.id&&locName(x.location_id)==='HGAO');
+                const openingEnuo=stockOpeningBalances.find(x=>x.item_id===item.id&&locName(x.location_id)==='ENUO');
+                const hgaoEffectiveDate=String(openingHgao?.effective_date||'0001-01-01');
+                const enuoInbound=enuoInboundByItem.get(item.id)||0;
+                const hgaoInbound=hgaoInboundByItem.get(item.id)||0;
+                const transfersIn=stockTransferReports.filter(x=>x.item_id===item.id&&locName(x.source_location_id)==='ENUO'&&locName(x.destination_location_id)==='HGAO'&&String(x.transfer_date||'')>hgaoEffectiveDate).reduce((n,x)=>n+Number(x.qty||0),0);
+                const transfersOut=transfersIn;
+                const mainInbound=inboundByItem.get(item.id)||0;
+                const mdyInbound=mdyInboundByItem.get(item.id)||0;
+                const mainCurrent=mainSnapshot-mainInbound;
+                const hgaoCurrent=Number(openingHgao?.qty||0)-hgaoInbound+transfersIn;
+                const enuoCurrent=mainCurrent-hgaoCurrent;
+                const mdyCurrent=mdy-mdyInbound;
+                const openingReady=!!openingHgao;
+                stockControlByItem.set(item.id,{item,mainSnapshot,mainInbound,mainCurrent,openingEnuo:enuoCurrent,openingHgao:Number(openingHgao?.qty||0),enuoInbound,hgaoInbound,transfersOut,transfersIn,enuoCurrent,hgaoCurrent,mdy,mdyInbound,mdyCurrent,hasHgaoOpening:!!openingHgao,hasEnuoOpening:true,openingReady});
+                if(mainSnapshot>0&&!openingHgao) missingHgaoOpenings++;
+                if(enuoCurrent<0||hgaoCurrent<0||mainCurrent<0) stockControlWarnings.push(item.item_name+' တွင် calculated balance အနုတ်ဖြစ်နေပါတယ်။');
+            }
+            if(missingHgaoOpenings) stockControlWarnings.push('HGAO Opening Balance မထည့်ရသေးသော Product '+missingHgaoOpenings+' ခုရှိပါတယ်။');
+            stockControlReady=stockControlWarnings.length===0&&stockDailyInboundRows.length>0&&stockCpeMappings.length>0;
+            const note=document.getElementById('stock-control-source-status');
+            if(note) note.textContent=stockControlWarnings.length?stockControlWarnings.join(' · '):`Latest Daily Inbound ${stockDailyInboundRows.length.toLocaleString()} rows · Confirmed mappings ${stockCpeMappings.length} · ERP Main Stock and location balances updated`;
         }
         function stockFillSelects(){
             const itemOpts='<option value="">Select item</option>'+stockItems.map(x=>`<option value="${x.id}">${stockEscape(x.item_name)} (${stockEscape(x.tracking_type)})</option>`).join('');
-            ['stock-in-item','stock-out-item','stock-transfer-item'].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=itemOpts;if(old)e.value=old;}});
+            ['stock-in-item','stock-out-item','stock-transfer-item','stock-opening-item','stock-transfer-report-item'].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=itemOpts;if(old)e.value=old;}});
             const locOpts='<option value="">Select location</option>'+stockLocations.map(x=>`<option value="${x.id}">${stockEscape(x.location_name)}</option>`).join('');
             ['stock-in-location','stock-out-location','stock-transfer-from','stock-transfer-to'].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=locOpts;if(old)e.value=old;}});
+            const controlled=stockLocations.filter(x=>['ENUO','HGAO'].includes(String(x.location_name||'').trim().toUpperCase()));
+            const controlledOpts='<option value="">Select HGAO</option>'+controlled.filter(x=>String(x.location_name||'').trim().toUpperCase()==='HGAO').map(x=>`<option value="${x.id}">${stockEscape(x.location_name)}</option>`).join('');
+            const openingLoc=document.getElementById('stock-opening-location');if(openingLoc){const old=openingLoc.value;openingLoc.innerHTML=controlledOpts;if(old)openingLoc.value=old;}
+            const transferFrom=document.getElementById('stock-transfer-report-from'),transferTo=document.getElementById('stock-transfer-report-to');
+            const enuo=controlled.find(x=>x.location_name.toUpperCase()==='ENUO'),hgao=controlled.find(x=>x.location_name.toUpperCase()==='HGAO');
+            if(transferFrom)transferFrom.innerHTML=enuo?`<option value="${enuo.id}">ENUO</option>`:'<option value="">ENUO location missing</option>';
+            if(transferTo)transferTo.innerHTML=hgao?`<option value="${hgao.id}">HGAO</option>`:'<option value="">HGAO location missing</option>';
             ['stock-in-item','stock-out-item','stock-transfer-item'].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=()=>stockUpdateTrackingFields(id);});
         }
         function stockUpdateTrackingFields(selectId){
@@ -6139,26 +6361,141 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const item=stockItems.find(x=>x.id===document.getElementById(selectId)?.value); const serial=item?.tracking_type==='serial';
             ['qty-wrap','serial-wrap'].forEach(suffix=>{const el=document.getElementById(`stock-${kind}-${suffix}`);if(el)el.classList.toggle('hidden',suffix==='qty-wrap'?serial:!serial);});
         }
-        function stockLocationRegion(name){const n=String(name||'').trim().toUpperCase();if(['YGN','ENUO','HGAO'].includes(n))return 'YGN';if(['MDY','MYFO'].includes(n))return 'MDY';return null;}
+        function stockLocationRegion(name){const n=String(name||'').trim().toUpperCase();if(['YGN','YGN MAIN STOCK','HTYM/YGN CPE PROVISION','ENUO','HGAO'].includes(n))return 'YGN';if(['MDY','MDY MAIN STOCK','MDYM/MDY CPE RE-PROVISION','MYFO'].includes(n))return 'MDY';return null;}
+        const STOCK_LIMITS = { ENUO: 2000, HGAO: 1000, YGN: 3000, MDY: 800 };
+        function stockQtyAt(itemId, aliases){return stockBalances.filter(b=>b.item_id===itemId&&aliases.includes(String(stockLocations.find(l=>l.id===b.location_id)?.location_name||'').trim().toUpperCase())).reduce((sum,b)=>sum+Number(b.qty||0),0);}
+        function stockLocationQty(aliases){return stockBalances.filter(b=>aliases.includes(String(stockLocations.find(l=>l.id===b.location_id)?.location_name||'').trim().toUpperCase())).reduce((sum,b)=>sum+Number(b.qty||0),0);}
+        function stockRenderLimits(){
+            const box=document.getElementById('stock-limit-cards');if(!box)return;
+            let enuo=0,hgao=0,main=0,mdy=0,enuoReady=true,hgaoReady=true;
+            stockControlByItem.forEach(x=>{enuo+=x.enuoCurrent;hgao+=x.hgaoCurrent;main+=x.mainCurrent;mdy+=x.mdyCurrent;if(!x.hasHgaoOpening)hgaoReady=false;});
+            const data=[['ENUO',enuo,STOCK_LIMITS.ENUO,true],['HGAO',hgao,STOCK_LIMITS.HGAO,hgaoReady],['YGN Total',main,STOCK_LIMITS.YGN,stockControlByItem.size>0],['MDY',mdy,STOCK_LIMITS.MDY,stockControlByItem.size>0]];
+            box.innerHTML=data.map(([name,qty,limit,ready])=>{const over=ready&&qty>limit;const pct=ready&&limit?Math.min(100,qty/limit*100):0;const status=!ready?'NEEDS OPENING / DATA':over?'OVER LIMIT':'WITHIN LIMIT';return `<div class="rounded-xl border ${!ready?'border-amber-200 bg-amber-50':over?'border-rose-300 bg-rose-50':'border-slate-200 bg-slate-50'} p-4"><div class="flex items-center justify-between gap-2"><b class="text-sm">${name}</b><span class="text-[10px] font-black ${!ready?'text-amber-700':over?'text-rose-700':'text-emerald-700'}">${status}</span></div><div class="mt-2 text-2xl font-black ${over?'text-rose-800':'text-slate-900'}">${ready?stockFmt(qty):'—'} <span class="text-xs font-bold text-slate-500">/ ${stockFmt(limit)}</span></div><div class="mt-2 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${over?'bg-rose-600':'bg-blue-600'}" style="width:${pct}%"></div></div><div class="mt-1 text-[10px] text-slate-500">${ready?stockFmt(Math.max(0,limit-qty))+' units remaining':'HGAO opening allocation or source data is missing'}</div></div>`;}).join('');
+        }
+        async function stockLoadMonthlyClosings(){
+            const body=document.getElementById('stock-closing-body');if(!body)return;
+            body.innerHTML='<tr><td colspan="6" class="text-center text-slate-400">Loading monthly closing records...</td></tr>';
+            const [h,r]=await Promise.all([
+                dashboardSupabase.from('stock_monthly_closings').select('id,month_key,closed_at,created_at').order('month_key',{ascending:false}),
+                dashboardSupabase.from('stock_monthly_closing_rows').select('closing_id,item_id,location_id,qty')
+            ]);
+            if(h.error||r.error){body.innerHTML=`<tr><td colspan="6" class="text-center text-rose-700">${stockEscape((h.error||r.error).message)} · Monthly closing SQL migration လိုအပ်နိုင်ပါတယ်။</td></tr>`;return;}
+            stockMonthlyClosings=h.data||[];stockMonthlyClosingRows=r.data||[];
+            const input=document.getElementById('stock-closing-month');
+            if(input&&!input.value){const latest=stockMonthlyClosings[0]?.month_key;input.value=latest?String(latest).slice(0,7):new Date().toISOString().slice(0,7);}
+            stockRenderMonthlyClosing();
+        }
+        function stockRenderMonthlyClosing(){
+            const input=document.getElementById('stock-closing-month'),body=document.getElementById('stock-closing-body'),summary=document.getElementById('stock-closing-summary');if(!body||!input)return;
+            const month=input.value;const closing=stockMonthlyClosings.find(x=>String(x.month_key).slice(0,7)===month);
+            if(!closing){body.innerHTML='<tr><td colspan="7" class="text-center text-slate-400">No saved closing snapshot for this month.</td></tr>';if(summary)summary.textContent='No closing snapshot saved for '+month+'.';return;}
+            const rows=stockMonthlyClosingRows.filter(x=>x.closing_id===closing.id);const byItem=new Map();
+            rows.forEach(x=>{const item=stockItems.find(i=>i.id===x.item_id),loc=String(stockLocations.find(l=>l.id===x.location_id)?.location_name||'').trim().toUpperCase();if(!item)return;const v=byItem.get(x.item_id)||{item,main:0,enuo:0,hgao:0,mdy:0};if(['YGN MAIN STOCK','HTYM/YGN CPE PROVISION'].includes(loc))v.main+=Number(x.qty||0);if(loc==='ENUO')v.enuo+=Number(x.qty||0);if(loc==='HGAO')v.hgao+=Number(x.qty||0);if(['MDY','MDY MAIN STOCK','MDYM/MDY CPE RE-PROVISION','MYFO'].includes(loc))v.mdy+=Number(x.qty||0);byItem.set(x.item_id,v);});
+            const list=[...byItem.values()].sort((a,b)=>a.item.item_name.localeCompare(b.item.item_name));
+            body.innerHTML=list.length?list.map(x=>`<tr><td class="font-black">${stockEscape(x.item.item_name)}</td><td class="text-right">${stockFmt(x.main)}</td><td class="text-right">${stockFmt(x.enuo)}</td><td class="text-right">${stockFmt(x.hgao)}</td><td class="text-right font-black">${stockFmt(x.enuo+x.hgao)}</td><td class="text-right">${stockFmt(x.mdy)}</td><td class="text-right font-black">${stockFmt(x.enuo+x.hgao+x.mdy)}</td></tr>`).join(''):'<tr><td colspan="7" class="text-center text-slate-400">Snapshot has no matching active items.</td></tr>';
+            const totals=list.reduce((a,x)=>({main:a.main+x.main,enuo:a.enuo+x.enuo,hgao:a.hgao+x.hgao,mdy:a.mdy+x.mdy}),{main:0,enuo:0,hgao:0,mdy:0});
+            if(summary)summary.innerHTML=`<b>${month}</b> · Closed ${closing.closed_at||closing.created_at} · YGN Main ${stockFmt(totals.main)} · ENUO ${stockFmt(totals.enuo)} · HGAO ${stockFmt(totals.hgao)} · YGN Controlled ${stockFmt(totals.enuo+totals.hgao)} · MDY ${stockFmt(totals.mdy)} · Overall ${stockFmt(totals.enuo+totals.hgao+totals.mdy)}`;
+        }
+        async function stockLoadOpeningTransferData(){
+            const openingBody=document.getElementById('stock-opening-balance-body');
+            const auditBody=document.getElementById('stock-opening-audit-body');
+            const transferBody=document.getElementById('stock-transfer-report-body');
+            if(openingBody)openingBody.innerHTML='<tr><td colspan="5" class="text-center text-slate-400">Loading...</td></tr>';
+            if(auditBody)auditBody.innerHTML='<tr><td colspan="7" class="text-center text-slate-400">Loading...</td></tr>';
+            if(transferBody)transferBody.innerHTML='<tr><td colspan="6" class="text-center text-slate-400">Loading...</td></tr>';
+            const [o,a,t]=await Promise.all([
+                dashboardSupabase.from('stock_opening_balances').select('id,item_id,location_id,qty,effective_date,note,created_at,updated_at').order('updated_at',{ascending:false}),
+                dashboardSupabase.from('stock_opening_balance_audit').select('id,item_id,location_id,old_qty,new_qty,action,changed_at,note').order('changed_at',{ascending:false}).limit(300),
+                dashboardSupabase.from('stock_transfer_reports').select('id,item_id,source_location_id,destination_location_id,qty,transfer_date,reference_no,note,created_at').order('transfer_date',{ascending:false}).order('created_at',{ascending:false}).limit(500)
+            ]);
+            if(o.error||a.error||t.error){const err=o.error||a.error||t.error; if(openingBody)openingBody.innerHTML=`<tr><td colspan="5" class="text-rose-700">${stockEscape(err.message)}</td></tr>`;if(auditBody)auditBody.innerHTML=`<tr><td colspan="7" class="text-rose-700">${stockEscape(err.message)}</td></tr>`;if(transferBody)transferBody.innerHTML=`<tr><td colspan="6" class="text-rose-700">${stockEscape(err.message)}</td></tr>`;return;}
+            stockOpeningBalances=o.data||[];stockOpeningAudit=a.data||[];stockTransferReports=t.data||[];
+            stockRebuildControlBalances();stockRenderOverview();stockRenderCards();stockRenderLimits();
+            if(openingBody)openingBody.innerHTML=stockOpeningBalances.length?stockOpeningBalances.map(x=>`<tr><td>${stockEscape(stockItems.find(i=>i.id===x.item_id)?.item_name||'Unknown')}</td><td>${stockEscape(stockLocations.find(l=>l.id===x.location_id)?.location_name||'Unknown')}</td><td class="text-right font-black">${stockFmt(x.qty)}</td><td>${stockEscape(x.effective_date||'')}</td><td>${x.updated_at?new Date(x.updated_at).toLocaleString():''}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-slate-400">No opening balances entered.</td></tr>';
+            if(auditBody)auditBody.innerHTML=stockOpeningAudit.length?stockOpeningAudit.map(x=>`<tr><td>${x.changed_at?new Date(x.changed_at).toLocaleString():''}</td><td>${stockEscape(stockItems.find(i=>i.id===x.item_id)?.item_name||'Unknown')}</td><td>${stockEscape(stockLocations.find(l=>l.id===x.location_id)?.location_name||'Unknown')}</td><td class="font-black">${stockEscape(x.action)}</td><td class="text-right">${x.old_qty===null?'—':stockFmt(x.old_qty)}</td><td class="text-right font-black">${stockFmt(x.new_qty)}</td><td>${stockEscape(x.note||'—')}</td></tr>`).join(''):'<tr><td colspan="7" class="text-center text-slate-400">No opening balance changes yet.</td></tr>';
+            if(transferBody)transferBody.innerHTML=stockTransferReports.length?stockTransferReports.map(x=>`<tr><td>${stockEscape(x.transfer_date||'')}</td><td>${stockEscape(stockItems.find(i=>i.id===x.item_id)?.item_name||'Unknown')}</td><td>${stockEscape(stockLocations.find(l=>l.id===x.source_location_id)?.location_name||'')}</td><td>${stockEscape(stockLocations.find(l=>l.id===x.destination_location_id)?.location_name||'')}</td><td class="text-right font-black">${stockFmt(x.qty)}</td><td>${stockEscape([x.reference_no,x.note].filter(Boolean).join(' · ')||'—')}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center text-slate-400">No transfer reports entered.</td></tr>';
+        }
+        async function stockSaveOpeningBalance(){
+            const item=document.getElementById('stock-opening-item')?.value;
+            const location=document.getElementById('stock-opening-location')?.value;
+            const qtyRaw=String(document.getElementById('stock-opening-qty')?.value??'').trim();
+            const qty=Number(qtyRaw);
+            const effectiveDate=document.getElementById('stock-opening-date')?.value||new Date().toISOString().slice(0,10);
+            const note=document.getElementById('stock-opening-note')?.value.trim()||null;
+            if(!item||!location||qtyRaw===''||!Number.isFinite(qty)||qty<0){stockSetStatus('stock-opening-balance-status','Product, ENUO/HGAO Location နဲ့ Qty (0 သို့မဟုတ် အပေါင်း) ကို ဖြည့်ပါ။');return;}
+            const loc=stockLocations.find(x=>x.id===location);
+            if(String(loc?.location_name||'').trim().toUpperCase()!=='HGAO'){stockSetStatus('stock-opening-balance-status','Manual Opening Balance ကို HGAO အတွက်သာ ထည့်နိုင်ပါတယ်။');return;}
+            const {data,error}=await dashboardSupabase.rpc('stock_save_opening_balance',{p_item_id:item,p_location_id:location,p_qty:qty,p_effective_date:effectiveDate,p_note:note});
+            if(error){stockSetStatus('stock-opening-balance-status',error.message);return;}
+            stockSetStatus('stock-opening-balance-status','Opening Balance saved / updated. Change history recorded.',true);
+            document.getElementById('stock-opening-qty').value='';document.getElementById('stock-opening-note').value='';
+            await stockLoadOpeningTransferData();
+        }
+        async function stockSaveTransferReport(){
+            const item=document.getElementById('stock-transfer-report-item')?.value;
+            const from=document.getElementById('stock-transfer-report-from')?.value;
+            const to=document.getElementById('stock-transfer-report-to')?.value;
+            const qty=Number(document.getElementById('stock-transfer-report-qty')?.value);
+            const transferDate=document.getElementById('stock-transfer-report-date')?.value||new Date().toISOString().slice(0,10);
+            const reference=document.getElementById('stock-transfer-report-ref')?.value.trim()||null;
+            const note=document.getElementById('stock-transfer-report-note')?.value.trim()||null;
+            if(!item||!from||!to||from===to||!Number.isFinite(qty)||qty<=0){stockSetStatus('stock-transfer-report-status','Product, ENUO → HGAO နှင့် မှန်ကန်သော Qty ထည့်ပါ။');return;}
+            const names=[stockLocations.find(x=>x.id===from)?.location_name,stockLocations.find(x=>x.id===to)?.location_name].map(x=>String(x||'').toUpperCase());
+            if(names[0]!=='ENUO'||names[1]!=='HGAO'){stockSetStatus('stock-transfer-report-status','ဒီ Report မှာ ENUO → HGAO Transfer ကိုသာ မှတ်တမ်းတင်နိုင်ပါတယ်။');return;}
+            const {data,error}=await dashboardSupabase.rpc('stock_save_transfer_report',{p_item_id:item,p_source_location_id:from,p_destination_location_id:to,p_qty:qty,p_transfer_date:transferDate,p_reference_no:reference,p_note:note});
+            if(error){stockSetStatus('stock-transfer-report-status',error.message);return;}
+            stockSetStatus('stock-transfer-report-status','Transfer saved. ENUO decreased and HGAO increased in the calculated balances.',true);
+            document.getElementById('stock-transfer-report-qty').value='';document.getElementById('stock-transfer-report-ref').value='';document.getElementById('stock-transfer-report-note').value='';
+            await stockLoadOpeningTransferData();
+        }
+        async function stockSaveMonthlyClosing(){
+            const input=document.getElementById('stock-closing-month');if(!input?.value){stockSetStatus('stock-closing-status','Closing month ရွေးပါ။');return;}
+            if(!stockControlByItem.size||!stockControlReady){stockSetStatus('stock-closing-status','Source data / CPE mapping / HGAO Opening Balance ကို အရင်ပြည့်စုံအောင်လုပ်ပါ။ Overview ရှိ warning ကိုစစ်ပါ။');return;}
+            const [year,month]=input.value.split('-').map(Number);const monthKey=`${year}-${String(month).padStart(2,'0')}-01`;
+            if(!confirm(`${input.value} အတွက် calculated month-end balance ကို Snapshot အဖြစ် သိမ်းမှာ သေချာပါသလား?`))return;
+            const locationId=name=>stockLocations.find(x=>String(x.location_name||'').trim().toUpperCase()===name)?.id;
+            const ygnMainId=locationId('YGN MAIN STOCK'),enuoId=locationId('ENUO'),hgaoId=locationId('HGAO'),mdyId=locationId('MDY');
+            if(!ygnMainId||!enuoId||!hgaoId||!mdyId){stockSetStatus('stock-closing-status','YGN Main Stock / ENUO / HGAO / MDY locations မပြည့်စုံပါ။');return;}
+            const rows=[];
+            stockControlByItem.forEach(x=>{
+                rows.push({item_id:x.item.id,location_id:ygnMainId,qty:Math.max(0,x.mainCurrent)});
+                rows.push({item_id:x.item.id,location_id:enuoId,qty:Math.max(0,x.enuoCurrent)});
+                rows.push({item_id:x.item.id,location_id:hgaoId,qty:Math.max(0,x.hgaoCurrent)});
+                rows.push({item_id:x.item.id,location_id:mdyId,qty:Math.max(0,x.mdyCurrent)});
+            });
+            if([...stockControlByItem.values()].some(x=>x.mainCurrent<0||x.enuoCurrent<0||x.hgaoCurrent<0)){stockSetStatus('stock-closing-status','Negative calculated balance ရှိနေသောကြောင့် Closing မသိမ်းနိုင်ပါ။');return;}
+            const {data,error}=await dashboardSupabase.rpc('stock_save_monthly_closing_from_rows',{p_month_key:monthKey,p_rows:rows});
+            if(error){stockSetStatus('stock-closing-status',error.message+' · SQL migration အသစ်ကို အရင် Run လုပ်ပါ။');return;}
+            stockSetStatus('stock-closing-status','Calculated monthly closing snapshot saved: '+data,true);await stockLoadMonthlyClosings();
+        }
         function stockRenderCards(){
-            let ygn=0,mdy=0;
-            stockBalances.forEach(b=>{const loc=stockLocations.find(x=>x.id===b.location_id);const region=stockLocationRegion(loc?.location_name);if(region==='YGN')ygn+=Number(b.qty||0);if(region==='MDY')mdy+=Number(b.qty||0);});
+            let ygn=0,enuo=0,hgao=0,mdy=0;
+            stockControlByItem.forEach(x=>{ygn+=x.mainCurrent;enuo+=x.enuoCurrent;hgao+=x.hgaoCurrent;mdy+=x.mdyCurrent;});
             const total=ygn+mdy;
-            const y=document.getElementById('stock-card-ygn'),m=document.getElementById('stock-card-mdy'),t=document.getElementById('stock-card-total');
-            if(y)y.textContent=stockFmt(ygn);if(m)m.textContent=stockFmt(mdy);if(t)t.textContent=stockFmt(total);
+            const values={ 'stock-card-ygn':ygn,'stock-card-enuo':enuo,'stock-card-hgao':hgao,'stock-card-mdy':mdy,'stock-card-total':total };
+            Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=stockFmt(value);});
         }
         function stockRenderOverview(){
             const q=(document.getElementById('stock-search')?.value||'').toLowerCase();const body=document.getElementById('stock-overview-body');if(!body)return;
-            const rows=[];
-            stockItems.forEach(item=>{
-                const qtyByRegion={YGN:0,MDY:0};
-                stockBalances.filter(b=>b.item_id===item.id).forEach(b=>{const loc=stockLocations.find(x=>x.id===b.location_id);const region=stockLocationRegion(loc?.location_name);if(region)qtyByRegion[region]+=Number(b.qty||0);});
-                const total=qtyByRegion.YGN+qtyByRegion.MDY;
-                if([item.item_name,item.sku,item.tracking_type].join(' ').toLowerCase().includes(q)) rows.push({item,...qtyByRegion,total});
-            });
-            body.innerHTML=rows.length?rows.map(r=>`<tr class="hover:bg-blue-50/60"><td class="p-3 font-black text-slate-900">${stockEscape(r.item.item_name)}<div class="text-[10px] font-bold text-slate-400">${stockEscape(r.item.sku||'')} · ${r.item.tracking_type==='serial'?'MAC / Serial':'Quantity'} · ${stockEscape(r.item.unit||'pcs')}</div></td><td class="p-3 text-right font-black text-blue-800">${stockFmt(r.YGN)}</td><td class="p-3 text-right font-black text-violet-800">${stockFmt(r.MDY)}</td><td class="p-3 text-right font-black text-emerald-800">${stockFmt(r.total)}</td></tr>`).join(''):'<tr><td colspan="4" class="p-4 text-center text-slate-400">No YGN / MDY stock records yet. Add items and import opening stock.</td></tr>';
+            const rows=[...stockControlByItem.values()].filter(x=>[x.item.item_name,x.item.sku].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.item.item_name.localeCompare(b.item.item_name));
+            body.innerHTML=rows.length?rows.map(x=>`<tr class="hover:bg-blue-50/60 cursor-pointer" onclick="stockShowItemDetail('${x.item.id}')" title="Click to view item detail"><td class="font-black text-center">${stockEscape(x.item.item_name)}</td><td class="text-center tabular-nums">${stockFmt(x.mainCurrent)}</td><td class="text-center tabular-nums">${stockFmt(x.enuoCurrent)}</td><td class="text-center tabular-nums">${stockFmt(x.hgaoCurrent)}</td><td class="text-center tabular-nums">${stockFmt(x.mdyCurrent)}</td><td class="text-center font-black tabular-nums">${stockFmt(x.mainCurrent+x.mdyCurrent)}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center text-slate-400">No stock data available.</td></tr>';
         }
-        function stockRenderSerials(){const body=document.getElementById('stock-serial-body');if(!body)return;const q=(document.getElementById('stock-serial-search')?.value||'').toLowerCase();const rows=stockSerials.filter(x=>{const item=stockItems.find(i=>i.id===x.item_id);return [x.serial_number,item?.item_name,x.status,stockLocations.find(l=>l.id===x.current_location_id)?.location_name].join(' ').toLowerCase().includes(q);});body.innerHTML=rows.length?rows.map(x=>`<tr class="border-t"><td class="p-2 font-bold">${stockEscape(stockItems.find(i=>i.id===x.item_id)?.item_name||'')}</td><td class="p-2 font-mono">${stockEscape(x.serial_number)}</td><td class="p-2">${stockEscape(stockLocations.find(l=>l.id===x.current_location_id)?.location_name||'—')}</td><td class="p-2 font-bold ${x.status==='in_stock'?'text-emerald-700':'text-slate-500'}">${x.status==='in_stock'?'IN STOCK':'ISSUED'}</td></tr>`).join(''):'<tr><td colspan="4" class="p-4 text-center text-slate-400">No MAC / Serial records found.</td></tr>';}
+        function stockShowItemDetail(itemId){
+            const item=stockItems.find(x=>x.id===itemId);if(!item)return;
+            const box=document.getElementById('stock-item-detail');document.getElementById('stock-item-detail-title').textContent=item.item_name;
+            const c=stockControlByItem.get(itemId);
+            const locRows=c?[
+                ['YGN Main ERP Snapshot',c.mainSnapshot],
+                ['YGN Main Current Balance',c.mainCurrent],
+                ['ENUO = YGN Main Current − HGAO Current',c.enuoCurrent],
+                ['HGAO Opening − Inbound + Transfer In',c.hgaoCurrent],
+                ['MDY Current Balance',c.mdyCurrent]
+            ].map(([name,qty])=>`<tr><td class="p-2">${stockEscape(name)}</td><td class="p-2 text-right font-black">${stockFmt(qty)}</td></tr>`).join(''):'<tr><td class="p-2">No calculated balance</td></tr>';
+            const txs=stockTransactions.filter(t=>t.item_id===itemId).slice(0,40);
+            const hist=txs.map(t=>{const from=stockLocations.find(l=>l.id===t.source_location_id)?.location_name||'';const to=stockLocations.find(l=>l.id===t.destination_location_id)?.location_name||'';return `<tr><td class="p-2 whitespace-nowrap">${new Date(t.created_at).toLocaleString()}</td><td class="p-2 font-black">${t.transaction_type}</td><td class="p-2">${stockEscape(from+(to?' → '+to:''))}</td><td class="p-2 text-right">${stockFmt(t.qty)}</td><td class="p-2">${stockEscape(t.reference_no||t.party_name||t.note||'')}</td></tr>`}).join('');
+            document.getElementById('stock-item-detail-body').innerHTML=`<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="rounded-xl bg-slate-50 p-3"><b>Item Info</b><p class="mt-2 text-sm">SKU: ${stockEscape(item.sku||'—')}</p><p class="text-sm">Tracking: ${stockEscape(item.tracking_type)}</p><p class="text-sm">Unit: ${stockEscape(item.unit||'pcs')}</p></div><div class="rounded-xl bg-blue-50 p-3"><b>Reconciled Stock Balances</b><table class="sm-table mt-2"><tbody>${locRows}</tbody></table></div></div><div><b>Legacy Transaction History</b><div class="sm-scroll mt-2"><table class="sm-table"><thead><tr><th>Date</th><th>Type</th><th>Location / Route</th><th>Qty</th><th>Reference / Note</th></tr></thead><tbody>${hist||'<tr><td colspan="5" class="p-3 text-center">No transactions</td></tr>'}</tbody></table></div></div>`;
+            box.classList.remove('hidden');
+        }
         function stockRenderHistory(){
             const body=document.getElementById('stock-history-body');if(!body)return;const q=(document.getElementById('stock-history-search')?.value||'').toLowerCase();
             const rows=stockTransactions.filter(t=>{const item=stockItems.find(i=>i.id===t.item_id);return [item?.item_name,t.transaction_type,t.reference_no,t.party_name,t.note].join(' ').toLowerCase().includes(q);});
@@ -6194,27 +6531,40 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         async function stockSubmitTransfer(){
             const item=stockItems.find(x=>x.id===document.getElementById('stock-transfer-item').value),from=document.getElementById('stock-transfer-from').value,to=document.getElementById('stock-transfer-to').value,note=document.getElementById('stock-transfer-note').value.trim();
             if(!item||!from||!to||from===to){stockSetStatus('stock-transfer-status','Item နဲ့ မတူညီတဲ့ From / To Location ရွေးပါ။');return;}let result;
-            if(item.tracking_type==='serial'){const serials=stockSerialLines(document.getElementById('stock-transfer-serials').value);if(!serials.length){stockSetStatus('stock-transfer-status','MAC / Serial ထည့်ပါ။');return;}result=await dashboardSupabase.rpc('stock_post_serials',{p_item_id:item.id,p_action:'TRANSFER',p_location_id:from,p_destination_location_id:to,p_serial_numbers:serials,p_reference_no:null,p_party_name:null,p_note:note||null});}
-            else{const qty=Number(document.getElementById('stock-transfer-qty').value);if(!(qty>0)){stockSetStatus('stock-transfer-status','Qty မှန်ကန်စွာ ထည့်ပါ။');return;}result=await dashboardSupabase.rpc('stock_post_quantity',{p_item_id:item.id,p_action:'TRANSFER',p_location_id:from,p_destination_location_id:to,p_qty:qty,p_reference_no:null,p_party_name:null,p_note:note||null});}
+            const qty=Number(document.getElementById('stock-transfer-qty').value);if(!(qty>0)){stockSetStatus('stock-transfer-status','Qty မှန်ကန်စွာ ထည့်ပါ။');return;}
+            // Transfers are quantity allocations only. Serial location is intentionally not reassigned here;
+            // it will be associated with the processing region at the actual Daily Inbound handover.
+            result=await dashboardSupabase.rpc('stock_post_quantity',{p_item_id:item.id,p_action:'TRANSFER',p_location_id:from,p_destination_location_id:to,p_qty:qty,p_reference_no:null,p_party_name:null,p_note:note||'Quantity-only location allocation'});
             if(result.error){stockSetStatus('stock-transfer-status',result.error.message);return;}stockSetStatus('stock-transfer-status','Transfer saved.',true);await stockLoadAll();
         }
         async function stockPreviewOpeningFile(){
-            const file=document.getElementById('stock-opening-file').files[0];if(!file){alert('Excel file ရွေးပါ။');return;}try{const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];stockOpeningRows=XLSX.utils.sheet_to_json(ws,{defval:''});if(!stockOpeningRows.length)throw new Error('No data rows found.');
-                const keys=Object.keys(stockOpeningRows[0]);const required=['Item Name','Location'];const missing=required.filter(k=>!keys.some(x=>x.toLowerCase().trim()===k.toLowerCase()));if(missing.length)throw new Error('Missing required columns: '+missing.join(', '));
-                document.getElementById('stock-opening-preview').innerHTML=`<div class="rounded-lg bg-emerald-50 p-3 text-emerald-800"><b>${stockOpeningRows.length} rows ready.</b><br>Detected columns: ${keys.map(stockEscape).join(', ')}<br>Quantity rows and MAC/Serial rows will be processed separately.</div>`;document.getElementById('stock-opening-confirm').disabled=false;
-            }catch(e){stockOpeningRows=[];document.getElementById('stock-opening-confirm').disabled=true;document.getElementById('stock-opening-preview').textContent=e.message;}
+            const file=document.getElementById('stock-opening-file').files[0];if(!file){alert('YGN or MDY ERP Excel file ရွေးပါ။');return;}
+            try{const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const raw=XLSX.utils.sheet_to_json(ws,{defval:''});if(!raw.length)throw new Error('No data rows found.');
+                const norm=x=>String(x||'').trim().toLowerCase();const get=(r,...names)=>{const k=Object.keys(r).find(x=>names.map(norm).includes(norm(x)));return k?String(r[k]??'').trim():'';};
+                const keys=Object.keys(raw[0]);const required=['Product','Location','Lot/Serial Number'];const missing=required.filter(k=>!keys.some(x=>norm(x)===norm(k)));if(missing.length)throw new Error('ERP columns missing: '+missing.join(', '));
+                const locs=[...new Set(raw.map(r=>get(r,'Location')).filter(Boolean))];const region=locs.some(x=>/MDYM|MDY/i.test(x))?'MDY':locs.some(x=>/HTYM|YGN/i.test(x))?'YGN':null;if(!region)throw new Error('ERP Location ကို မသိနိုင်ပါ။ HTYM/Ygn CPE provision သို့မဟုတ် MDYM/MDY CPE Re-provision ဖြစ်ရပါမည်.');
+                if(region==='YGN'&&!locs.some(x=>/HTYM\/Ygn CPE provision/i.test(x)))throw new Error('YGN ERP Location must be HTYM/Ygn CPE provision.');if(region==='MDY'&&!locs.some(x=>/MDYM\/MDY CPE Re-provision/i.test(x)))throw new Error('MDY ERP Location must be MDYM/MDY CPE Re-provision.');
+                const allSerialRows=raw.map((r,i)=>({row:i+2,item:get(r,'Product'),serial:get(r,'Lot/Serial Number'),cid:get(r,'MAC Address/CID')}));const isSummaryRow=x=>!x.item&&(/^\s*\[.+\].*\(\d+\)\s*$/.test(x.serial||'')||/^\s*HTYM\/Ygn CPE provision\s*\(\d+\)\s*$/i.test(x.serial||'')||/^\s*MDYM\/MDY CPE Re-provision\s*\(\d+\)\s*$/i.test(x.serial||''));const summaryRows=allSerialRows.filter(isSummaryRow);const serials=allSerialRows.filter(x=>!isSummaryRow(x));const missingSerial=serials.filter(x=>!x.item||!x.serial);const counts={};serials.forEach(x=>{if(x.item&&x.serial){const k=x.item+'|'+x.serial.toUpperCase();counts[k]=(counts[k]||0)+1;}});const dups=Object.entries(counts).filter(([k,v])=>v>1);const serialOwners={};serials.forEach(x=>{if(x.serial){const k=x.serial.toUpperCase();(serialOwners[k]??=new Set()).add(x.item);}});const crossItemDups=Object.entries(serialOwners).filter(([k,v])=>v.size>1);
+                stockOpeningRows=raw;window.stockERPPreview={region,locs,serials,missingSerial,dups,fileName:file.name};
+                document.getElementById('stock-opening-preview').innerHTML=`<div class="space-y-2"><div class="rounded-lg bg-emerald-50 p-3 text-emerald-900"><b>${region} ERP · ${raw.length.toLocaleString()} records</b><br>ERP Location: ${locs.map(stockEscape).join(', ')}<br>Target Stock Location: <b>${region==='YGN'?'YGN Main Stock':'MDY'}</b><br>Items: ${new Set(serials.map(x=>x.item).filter(Boolean)).size} · Unique item/serial pairs: ${Object.keys(counts).length}<br>Ignored ERP summary rows: ${summaryRows.length}</div>${missingSerial.length?`<div class="rounded-lg bg-rose-50 p-3 text-rose-800">${missingSerial.length} rows missing Product or Lot/Serial Number. Import blocked.</div>`:''}${dups.length?`<div class="rounded-lg bg-amber-50 p-3 text-amber-900">${dups.length} duplicate Item + Lot/Serial pairs detected. Import blocked to prevent duplicate stock.</div>`:'<div class="rounded-lg bg-blue-50 p-3 text-blue-800">No duplicate Item + Lot/Serial pairs detected.</div>'}${crossItemDups.length?`<div class="rounded-lg bg-amber-50 p-3 text-amber-900">Warning: ${crossItemDups.length} Lot/Serial value(s) appear under multiple Product names. These are retained as separate item records; please review the ERP source.</div>`:''}<div class="text-xs text-slate-500">Detected columns: ${keys.map(stockEscape).join(', ')}</div></div>`;
+                document.getElementById('stock-opening-confirm').disabled=!!(missingSerial.length||dups.length);document.getElementById('stock-opening-confirm').textContent='Confirm '+region+' ERP Import';
+            }catch(e){stockOpeningRows=[];window.stockERPPreview=null;document.getElementById('stock-opening-confirm').disabled=true;document.getElementById('stock-opening-preview').textContent=e.message;}
         }
         async function stockImportOpeningFile(){
-            if(!stockOpeningRows.length)return;const btn=document.getElementById('stock-opening-confirm');btn.disabled=true;
-            try{
-                const file=document.getElementById('stock-opening-file').files[0];if(!file)throw new Error('Excel file ရွေးပါ။');
-                const val=(row,...names)=>{const k=Object.keys(row).find(x=>names.some(n=>x.toLowerCase().trim()===n.toLowerCase()));return k?String(row[k]??'').trim():'';};
-                const rows=stockOpeningRows.map((row,index)=>{const name=val(row,'Item Name'),location=val(row,'Location');const serial=val(row,'MAC','Serial Number');const tracking=(val(row,'Tracking Type')||(serial?'serial':'quantity')).toLowerCase().includes('serial')?'serial':'quantity';return {row_number:index+2,item_name:name,location_name:location,tracking_type:tracking,sku:val(row,'SKU')||null,category:val(row,'Category')||null,unit:val(row,'Unit')||'pcs',qty:tracking==='quantity'?Number(val(row,'Qty','Quantity')):1,serial_number:serial?serial.toUpperCase():null};});
-                const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest('SHA-256',bytes);const fileHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
-                const {data,error}=await dashboardSupabase.rpc('stock_import_opening_rows',{p_rows:rows,p_file_name:file.name,p_file_hash:fileHash});if(error)throw error;
-                document.getElementById('stock-opening-status').textContent=`Opening Stock imported successfully · ${rows.length} rows · Batch ${data}`;document.getElementById('stock-opening-status').className='ml-2 text-xs font-bold text-emerald-700';stockOpeningRows=[];document.getElementById('stock-opening-preview').textContent='Import completed. This exact file cannot be imported again.';await stockLoadAll();
-            }catch(e){document.getElementById('stock-opening-status').textContent=e.message||String(e);document.getElementById('stock-opening-status').className='ml-2 text-xs font-bold text-rose-700';}
-            btn.disabled=false;
+            const btn=document.getElementById('stock-opening-confirm');if(!stockOpeningRows.length||!window.stockERPPreview)return;btn.disabled=true;
+            try{const file=document.getElementById('stock-opening-file').files[0];const preview=window.stockERPPreview;const targetLocation=preview.region==='YGN'?'YGN Main Stock':'MDY';
+                const rows=preview.serials.map(x=>({row_number:x.row,item_name:x.item,serial_number:x.serial.toUpperCase(),cid:x.cid||null}));
+                const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());const hash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+                const {data,error}=await dashboardSupabase.rpc('stock_replace_erp_snapshot',{p_rows:rows,p_file_name:file.name,p_file_hash:hash,p_region:preview.region});if(error)throw error;
+                document.getElementById('stock-opening-status').textContent=`${preview.region} ERP snapshot replaced successfully · ${rows.length.toLocaleString()} serial records · Batch ${data}`;document.getElementById('stock-opening-status').className='text-xs font-bold text-emerald-700';stockOpeningRows=[];window.stockERPPreview=null;document.getElementById('stock-opening-preview').textContent='Main Stock Baseline updated. Previous ERP import history was retained. This exact file cannot be imported again.';await stockLoadAll();
+            }catch(e){document.getElementById('stock-opening-status').textContent=e.message||String(e);document.getElementById('stock-opening-status').className='text-xs font-bold text-rose-700';}btn.disabled=false;
+        }
+        async function stockLoadErpSnapshotHistory(){
+            const body=document.getElementById('stock-erp-import-history');if(!body)return;
+            const {data,error}=await dashboardSupabase.from('stock_erp_snapshot_imports').select('id,region,location_id,file_name,row_count,imported_by,created_at').order('created_at',{ascending:false}).limit(100);
+            if(error){body.innerHTML=`<tr><td colspan="6" class="text-center text-rose-700">${stockEscape(error.message)} · Migration လိုအပ်နိုင်ပါတယ်။</td></tr>`;return;}
+            stockErpSnapshotImports=data||[];
+            body.innerHTML=stockErpSnapshotImports.length?stockErpSnapshotImports.map(x=>`<tr><td class="whitespace-nowrap">${new Date(x.created_at).toLocaleString()}</td><td class="font-black">${stockEscape(x.region)}</td><td>${stockEscape(stockLocations.find(l=>l.id===x.location_id)?.location_name||(x.region==='YGN'?'YGN Main Stock':'MDY'))}</td><td>${stockEscape(x.file_name)}</td><td class="text-right font-black">${stockFmt(x.row_count)}</td><td>${stockEscape(x.imported_by||'')}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center text-slate-400">No ERP snapshot imports yet.</td></tr>';
         }
         function stockExportHistory(){const rows=[['Date','Type','Item','From Location','To Location','Qty','Reference','Party','Note','Created By'],...stockTransactions.map(t=>[t.created_at,t.transaction_type,stockItems.find(i=>i.id===t.item_id)?.item_name||'',stockLocations.find(l=>l.id===t.source_location_id)?.location_name||'',stockLocations.find(l=>l.id===t.destination_location_id)?.location_name||'',t.qty,t.reference_no||'',t.party_name||'',t.note||'',t.created_by||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Stock_Transaction_History.csv';a.click();URL.revokeObjectURL(a.href);}
         async function stockLoadAccess(){const box=document.getElementById('stock-access-list');if(!box)return;const {data,error}=await dashboardSupabase.from('stock_user_access').select('*').order('created_at',{ascending:false});if(error){box.textContent=error.message;return;}box.innerHTML=(data||[]).map(x=>`<div class="flex justify-between border-t py-2"><span>${stockEscape(x.user_id)}</span><button onclick="stockRevokeAccess('${x.user_id}')" class="text-rose-700 font-bold">Revoke</button></div>`).join('')||'No users granted.';}
@@ -7337,9 +7687,9 @@ The newest batch of ANY status for every source is protected. Processing, failed
     </script>
 
 <script>
-function stockDesignPreviewTab(key,button){document.querySelectorAll('#section-stock .sm-preview-tab').forEach(b=>b.classList.toggle('active',b===button));document.querySelectorAll('#section-stock .sm-preview-page').forEach(p=>p.classList.add('hidden'));const panel=document.getElementById('sm-preview-'+key);if(panel)panel.classList.remove('hidden');}
-function stockPreviewNotice(){alert('ဒီနေရာက Design Preview သာဖြစ်ပါတယ်။ Database နဲ့ Transaction ကို မချိတ်ဆက်ရသေးပါ။');}
-function stockPreviewSearch(input){const q=(input.value||'').toLowerCase();document.querySelectorAll('#sm-preview-stock-rows tr').forEach(row=>row.style.display=row.innerText.toLowerCase().includes(q)?'':'none');}
+function stockDesignPreviewTab(key,button){stockUiTab(key,button);}
+function stockPreviewNotice(){alert('Please use the active Stock Management form.');}
+function stockPreviewSearch(input){const el=document.getElementById('stock-search');if(el){el.value=input.value;stockRenderOverview();}}
 </script>
 </body>
 </html>
