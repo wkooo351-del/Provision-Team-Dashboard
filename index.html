@@ -539,6 +539,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                         <button type="button" onclick="renderInboundWeek('Week 4 (22 - End)', this)" class="inbound-wk-btn px-4 py-2 text-sm font-bold rounded-xl bg-white text-slate-800 hover:bg-slate-100 border border-slate-300">Week 4 (22 - End)</button>
                         <button type="button" onclick="renderInboundWeek('all-region', this)" class="inbound-wk-btn px-4 py-2 text-sm font-bold rounded-xl bg-white text-slate-800 hover:bg-slate-100 border border-slate-300">All Region</button>
                         <button type="button" onclick="renderInboundWeek('week-comparison', this)" class="inbound-wk-btn px-4 py-2 text-sm font-bold rounded-xl bg-white text-slate-800 hover:bg-slate-100 border border-slate-300">Week Comparison</button>
+                        <button type="button" onclick="renderInboundMonthlyComparison(this)" class="inbound-wk-btn px-4 py-2 text-sm font-bold rounded-xl bg-white text-slate-800 hover:bg-slate-100 border border-slate-300">Monthly Comparison</button>
                     </div>
                 </div>
                 <div id="inbound-sticky-kpi-container"></div>
@@ -2851,10 +2852,10 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
 
         function renderInboundMonthCheckboxes() {
-            const months = Object.keys(inboundLiveDataByMonth);
+            const months = ['ALL', "Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
             const box = document.getElementById('inbound-month-options');
             if (!box) return;
-            box.innerHTML = months.map(m => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer text-xs font-bold"><input type="checkbox" ${activeInboundMonth === m ? 'checked' : ''} onchange="switchInboundMonth(this.value)" value="${m}" class="w-3.5 h-3.5"><span>${m}</span></label>`).join('');
+            box.innerHTML = months.map(m => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer text-xs font-bold"><input type="checkbox" ${activeInboundMonth === m ? 'checked' : ''} onchange="switchInboundMonth(this.value)" value="${m}" class="w-3.5 h-3.5"><span>${m === 'ALL' ? 'All Months' : m}</span></label>`).join('');
             const btn = document.getElementById('inbound-month-btn');
             if (btn) btn.innerText = `${activeInboundMonth} ▼`;
         }
@@ -2866,7 +2867,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             inboundLiveData = inboundLiveDataByMonth[monthKey] || getEmptyInboundMonthStructure();
             selectedInboundReportDates = [];
             pendingDateSelections.inbound = null;
-            renderInboundWeek(activeInboundWeek);
+            if (activeInboundWeek === 'monthly-comparison') renderInboundMonthlyComparison();
+            else renderInboundWeek(activeInboundWeek);
         }
 
         async function switchRegionalTab(regName, btn) {
@@ -4459,7 +4461,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             ]);
 
             // Months absent from imported workbooks intentionally remain empty.
-            const monthKeys = ["Oct'26", "Nov'26", "Dec'26"];
+            const monthKeys = ["Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
             for (const monthKey of monthKeys) {
                 const monthRows = allKpiRows.filter(row => formatMonthKeyFromDate(parseLocalDate(getVal(row, ['Date'], 0))) === monthKey);
                 staffGroupedDataByMonth[monthKey] = processStaffPivotRows(monthRows);
@@ -5167,6 +5169,90 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     <div class="rounded-xl border border-slate-200 bg-white p-3"><h3 class="text-sm font-black mb-2">Category Summary</h3><table class="w-full text-xs"><tbody>${summaryRows}</tbody></table></div>
                     <div class="rounded-xl border border-slate-200 bg-white p-3"><h3 class="text-sm font-black mb-2">Overall Summary</h3><div class="text-3xl font-black text-indigo-800">${fmt(totalCount)}</div><div class="text-xs text-slate-500">Combined JD quantity for selected region and date range</div><div class="mt-3 text-xs font-bold text-slate-600">${sortedDates.length} date(s) · ${activeRegionalMode === 'monthly' ? 'Monthly' : 'Daily'} view</div></div>
                 </div>
+            </div>`;
+        }
+
+        function renderInboundMonthlyComparison(btn) {
+            activeInboundWeek = 'monthly-comparison';
+            const container = document.getElementById('inbound-dynamic-container');
+            const sticky = document.getElementById('inbound-sticky-kpi-container');
+            if (!container) return;
+            if (sticky) sticky.innerHTML = '';
+            document.querySelectorAll('.inbound-wk-btn').forEach(b => b.className = 'inbound-wk-btn px-4 py-2 text-sm font-bold rounded-xl bg-white text-slate-800 hover:bg-slate-100 border border-slate-300');
+            const activeBtn = btn || Array.from(document.querySelectorAll('.inbound-wk-btn')).find(b => b.textContent.trim() === 'Monthly Comparison');
+            if (activeBtn) activeBtn.className = 'inbound-wk-btn px-4 py-2 text-sm font-black rounded-xl bg-indigo-600 text-white shadow';
+
+            const months = ["Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
+            const getMonthData = month => inboundLiveDataByMonth[month] || getEmptyInboundMonthStructure();
+            const getMonthTotal = month => Object.values(getMonthData(month)).reduce((sum, week) => sum + (Number(week.totalQty) || 0), 0);
+            const monthlyTotals = months.map(getMonthTotal);
+            const maxMonthTotal = Math.max(...monthlyTotals, 1);
+            const monthlyBarsHtml = months.map((month, index) => {
+                const qty = monthlyTotals[index];
+                const pct = qty > 0 ? Math.max(1, (qty / maxMonthTotal) * 100) : 0;
+                return `<div class="grid grid-cols-[68px_minmax(0,1fr)_64px] items-center gap-2 text-xs sm:text-sm">
+                    <span class="text-slate-800 text-right whitespace-nowrap font-extrabold">${month}</span>
+                    <div class="h-6 rounded-md bg-indigo-100 overflow-hidden"><div class="h-full rounded-md bg-indigo-700" style="width:${pct}%;"></div></div>
+                    <span class="text-slate-800 text-right font-semibold tabular-nums">${qty.toLocaleString()}</span>
+                </div>`;
+            }).join('');
+
+            // Device totals reflect the selected month, or the full year when All Months is selected.
+            const modelTotals = {};
+            const breakdownMonths = activeInboundMonth === 'ALL' ? months : [activeInboundMonth];
+            breakdownMonths.forEach(month => {
+                Object.values(getMonthData(month)).forEach(week => {
+                    Object.entries(week.cpeTotals || {}).forEach(([model, qty]) => {
+                        const cleanModel = String(model || '').trim();
+                        if (cleanModel) modelTotals[cleanModel] = (modelTotals[cleanModel] || 0) + (Number(qty) || 0);
+                    });
+                });
+            });
+            const modelEntries = Object.entries(modelTotals).filter(([, qty]) => qty > 0).sort((a, b) => b[1] - a[1]);
+            const maxModelTotal = Math.max(...modelEntries.map(([, qty]) => qty), 1);
+            const modelBarsHtml = modelEntries.length ? modelEntries.map(([model, qty]) => {
+                const pct = Math.max(1, (qty / maxModelTotal) * 100);
+                return `<div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-slate-900"><span>${model}</span><span class="whitespace-nowrap tabular-nums">${qty.toLocaleString()} units</span></div>
+                    <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-blue-600" style="width:${pct}%;"></div></div>
+                </div>`;
+            }).join('') : `<div class="py-8 text-center text-sm font-semibold text-slate-500">No inbound device records for ${activeInboundMonth === 'ALL' ? 'all months' : activeInboundMonth}.</div>`;
+
+            // Regional comparison uses the same selected-period rule as the CPE breakdown.
+            const regionalTotals = { ENUO: 0, HGAO: 0, MYFO: 0 };
+            breakdownMonths.forEach(month => {
+                Object.values(getMonthData(month)).forEach(week => {
+                    Object.entries(week.regionalTotals || {}).forEach(([region, qty]) => {
+                        const key = String(region || '').trim().toUpperCase();
+                        if (Object.prototype.hasOwnProperty.call(regionalTotals, key)) regionalTotals[key] += Number(qty) || 0;
+                    });
+                });
+            });
+            const regionEntries = Object.entries(regionalTotals);
+            const maxRegionTotal = Math.max(...regionEntries.map(([, qty]) => qty), 1);
+            const regionColors = { ENUO: 'bg-indigo-600', HGAO: 'bg-blue-600', MYFO: 'bg-cyan-600' };
+            const regionalBarsHtml = regionEntries.map(([region, qty]) => {
+                const pct = qty > 0 ? Math.max(1, (qty / maxRegionTotal) * 100) : 0;
+                return `<div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-3 text-xs sm:text-sm font-extrabold text-slate-900"><span>${region}</span><span class="whitespace-nowrap tabular-nums">${qty.toLocaleString()} units</span></div>
+                    <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${regionColors[region]}" style="width:${pct}%;"></div></div>
+                </div>`;
+            }).join('');
+
+            const breakdownLabel = activeInboundMonth === 'ALL' ? 'ALL MONTHS' : activeInboundMonth.toUpperCase();
+            container.innerHTML = `<div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3"><h3 class="text-base font-black text-slate-950">Monthly Inbound Volume</h3><span class="text-[11px] font-bold text-slate-500">Jan–Dec 2026</span></div>
+                    <div class="space-y-3">${monthlyBarsHtml}</div>
+                </section>
+                <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3"><h3 class="text-base font-black text-slate-950">CPE-TYPE VOLUME BREAKDOWN</h3><span class="text-[11px] font-bold text-slate-500">${breakdownLabel}</span></div>
+                    <div class="space-y-3">${modelBarsHtml}</div>
+                </section>
+                <section class="xl:col-span-2 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3"><h3 class="text-base font-black text-slate-950">REGIONAL INBOUND COMPARISON</h3><span class="text-[11px] font-bold text-slate-500">${breakdownLabel}</span></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">${regionalBarsHtml}</div>
+                </section>
             </div>`;
         }
 
