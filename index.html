@@ -6595,8 +6595,11 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
         async function stockAddItem(){
             const name=document.getElementById('stock-new-name').value.trim();if(!name){alert('Item name ထည့်ပါ။');return;}
-            const row={item_name:name,sku:document.getElementById('stock-new-sku').value.trim()||null,category:document.getElementById('stock-new-category').value.trim()||null,tracking_type:document.getElementById('stock-new-tracking').value,unit:document.getElementById('stock-new-unit').value.trim()||'pcs',created_by:dashboardActiveUserId};
-            const {error}=await dashboardSupabase.from('stock_items').insert(row);if(error){alert(error.message);return;}['stock-new-name','stock-new-sku','stock-new-category'].forEach(id=>document.getElementById(id).value='');await stockLoadAll();
+            const sku=document.getElementById('stock-new-sku').value.trim()||null;
+            if(sku&&stockItems.some(x=>String(x.sku||'').trim().toUpperCase()===sku.toUpperCase())){alert('ဒီ SKU / Code ကို Active Stock Catalog ထဲမှာ ရှိပြီးသားပါ။');return;}
+            const row={item_name:name,sku,category:document.getElementById('stock-new-category').value.trim()||null,tracking_type:document.getElementById('stock-new-tracking').value,unit:document.getElementById('stock-new-unit').value.trim()||'pcs',is_active:true,created_by:dashboardActiveUserId};
+            const {data:inserted,error}=await dashboardSupabase.from('stock_items').insert(row).select('id,item_name,sku,is_active').single();if(error){alert(error.message);return;}
+            if(!inserted||inserted.is_active!==true){alert('Product saved, but it is not active in Stock Catalog. Please check the stock_items record.');return;}['stock-new-name','stock-new-sku','stock-new-category'].forEach(id=>document.getElementById(id).value='');await stockLoadAll();
         }
         async function stockAddLocation(){
             const name=document.getElementById('stock-new-location').value.trim();if(!name){alert('Location name ထည့်ပါ။');return;}
