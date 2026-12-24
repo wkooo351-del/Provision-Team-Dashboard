@@ -269,7 +269,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 @media(max-width:640px){#section-stock > .stock-titlebar{top:50px;padding:12px}#section-stock .stock-tabbar{top:116px;padding:10px;gap:8px}#section-stock .stock-app-cards>div{min-height:105px;padding:14px!important}}
 </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
+<body class="bg-slate-50 text-slate-900 min-h-screen sidebar-hidden">
     <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 px-4 py-8">
         <div class="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl">
             <div class="mb-6 text-center">
@@ -330,7 +330,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         <div class="mt-2 pt-2 border-t border-white/20">Supabase imported data<br>Provision Team Operations</div>
       </div>
     </aside>
-    <button id="sidebar-toggle-btn" type="button" onclick="togglePremiumSidebar()" aria-label="Hide sidebar" aria-expanded="true" title="Hide sidebar">‹</button>
+    <button id="sidebar-toggle-btn" type="button" onclick="togglePremiumSidebar()" aria-label="Show sidebar" aria-expanded="false" title="Show sidebar">☰</button>
 
     <button id="screenshot-mode-toggle" type="button" onclick="toggleScreenshotMode()" aria-pressed="false" title="Fit the current report for screenshots">📸 Screenshot Mode</button>
 
@@ -529,8 +529,12 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="relative" id="inbound-month-picker-wrapper">
                             <button type="button" id="inbound-month-btn" onclick="toggleInboundMonthDropdown(event)" class="px-3 py-2 text-xs font-extrabold rounded-xl bg-slate-50 text-slate-900 border border-slate-300 cursor-pointer">Dec'26 ▼</button>
-                            <div id="inbound-month-dropdown" class="hidden absolute left-0 top-full mt-1.5 w-40 bg-white rounded-xl shadow-xl border border-slate-200 z-50 p-2 space-y-1">
-                                <div id="inbound-month-options" class="space-y-0.5"></div>
+                            <div id="inbound-month-dropdown" class="hidden absolute left-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-slate-200 z-50 p-2 space-y-1">
+                                <div id="inbound-month-options" class="space-y-0.5 max-h-64 overflow-y-auto"></div>
+                                <div class="grid grid-cols-2 gap-2 border-t border-slate-100 pt-2">
+                                    <button type="button" onclick="applyInboundMonthFilter()" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-black hover:bg-blue-700">OK</button>
+                                    <button type="button" onclick="clearInboundMonthFilter()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-black hover:bg-slate-200">Clear</button>
+                                </div>
                             </div>
                         </div>
                         <button type="button" onclick="renderInboundWeek('Week 1 (1 - 7)', this)" class="inbound-wk-btn px-4 py-2 text-sm font-bold rounded-xl bg-blue-600 text-white shadow">Week 1 (1 - 7)</button>
@@ -1116,6 +1120,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         let inboundLiveData = {};
         let activeInboundMonth = "Dec'26";
         let selectedInboundMonths = ["Dec'26"];
+        let pendingInboundMonths = null;
         let inboundRawRowsByMonth = {};
         let activeInboundWeek = 'Week 1 (1 - 7)';
         let activeInboundReportRegion = 'All Region';
@@ -1159,6 +1164,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         let activeStaffKpiDate = 'ALL';
         let rmaPassFailChartInstance = null;
         let rmaFailReasonChartInstance = null;
+        let rmaMonthlyPassChartInstance = null;
+        let rmaMonthlyFailChartInstance = null;
         let staffKpiTrendChartInstance = null;
         let staffKpiRankingChartInstance = null;
 
@@ -1536,6 +1543,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 document.querySelectorAll('.dashboard-section').forEach(el => el.classList.add('hidden'));
                 document.getElementById('premium-overview').classList.remove('hidden');
                 renderPremiumOverview();
+                togglePremiumSidebar(false);
                 return;
             }
             const masterIds = {
@@ -1551,6 +1559,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             };
             const masterBtn = document.getElementById(masterIds[sectionId] || '');
             switchMasterTab(sectionId, masterBtn);
+            // Keep the sidebar available on demand, but tuck it away after navigation.
+            togglePremiumSidebar(false);
         }
 
         function renderPremiumOverview() {
@@ -2838,38 +2848,57 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const dropdown = document.getElementById('inbound-month-dropdown');
             const opening = dropdown && dropdown.classList.contains('hidden');
             document.querySelectorAll('[id$="-month-dropdown"]').forEach(el => el.classList.add('hidden'));
-            if (dropdown && opening) dropdown.classList.remove('hidden');
+            if (dropdown && opening) {
+                pendingInboundMonths = [...selectedInboundMonths];
+                renderInboundMonthCheckboxes();
+                dropdown.classList.remove('hidden');
+            }
         }
 
         function renderInboundMonthCheckboxes() {
             const months = ['ALL', "Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
             const box = document.getElementById('inbound-month-options');
             if (!box) return;
+            const checkedMonths = pendingInboundMonths !== null ? pendingInboundMonths : selectedInboundMonths;
             box.innerHTML = months.map(m => {
-                const checked = m === 'ALL' ? selectedInboundMonths.length === 0 : selectedInboundMonths.includes(m);
-                return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer text-xs font-bold"><input type="checkbox" ${checked ? 'checked' : ''} onchange="switchInboundMonth(this.value)" value="${m}" class="w-3.5 h-3.5"><span>${m === 'ALL' ? 'All Months' : m}</span></label>`;
+                const checked = m === 'ALL' ? checkedMonths.length === 0 : checkedMonths.includes(m);
+                return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer text-xs font-bold"><input type="checkbox" ${checked ? 'checked' : ''} onchange="switchInboundMonth(this.value, this.checked)" value="${m}" class="w-3.5 h-3.5"><span>${m === 'ALL' ? 'All Months' : m}</span></label>`;
             }).join('');
             const btn = document.getElementById('inbound-month-btn');
-            const label = selectedInboundMonths.length === 0 ? 'ALL' : selectedInboundMonths.length === 1 ? selectedInboundMonths[0] : `${selectedInboundMonths.length} Months`;
+            const label = selectedInboundMonths.length === 0 ? 'All Months' : selectedInboundMonths.length === 1 ? selectedInboundMonths[0] : `${selectedInboundMonths.length} Months`;
             if (btn) btn.innerText = `${label} ▼`;
         }
 
-        function switchInboundMonth(monthKey) {
+        function switchInboundMonth(monthKey, checked) {
             const monthKeys = ["Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
-            if (monthKey === 'ALL') selectedInboundMonths = [];
-            else if (selectedInboundMonths.length === 0) selectedInboundMonths = [monthKey];
-            else selectedInboundMonths = selectedInboundMonths.includes(monthKey)
-                ? selectedInboundMonths.filter(m => m !== monthKey)
-                : [...selectedInboundMonths, monthKey];
+            let next = [...(pendingInboundMonths !== null ? pendingInboundMonths : selectedInboundMonths)];
+            if (monthKey === 'ALL') next = [];
+            else if (checked && !next.includes(monthKey)) next.push(monthKey);
+            else if (!checked) next = next.filter(m => m !== monthKey);
+            pendingInboundMonths = monthKeys.filter(m => next.includes(m));
+            renderInboundMonthCheckboxes();
+        }
+
+        function applyInboundMonthFilter() {
+            selectedInboundMonths = pendingInboundMonths === null ? [...selectedInboundMonths] : [...pendingInboundMonths];
+            pendingInboundMonths = null;
+            const monthKeys = ["Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
             const chosenMonths = selectedInboundMonths.length ? selectedInboundMonths : monthKeys;
             activeInboundMonth = selectedInboundMonths.length ? selectedInboundMonths.join(', ') : 'ALL';
             const combinedRows = chosenMonths.flatMap(m => inboundRawRowsByMonth[m] || []);
             inboundLiveData = buildInboundMonthData(combinedRows);
             renderInboundMonthCheckboxes();
+            document.getElementById('inbound-month-dropdown')?.classList.add('hidden');
             selectedInboundReportDates = [];
             pendingDateSelections.inbound = null;
             if (activeInboundWeek === 'monthly-comparison') renderInboundMonthlyComparison();
             else renderInboundWeek(activeInboundWeek);
+        }
+
+        function clearInboundMonthFilter() {
+            selectedInboundMonths = [];
+            pendingInboundMonths = null;
+            applyInboundMonthFilter();
         }
 
         async function switchRegionalTab(regName, btn) {
@@ -4066,6 +4095,20 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                     </div>
 
                     <div class="space-y-3 pt-2">
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">Monthly Comparison — Repair PASS / FAIL</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-emerald-50/50 rounded-xl border border-emerald-200 p-4">
+                                <h4 class="text-sm font-black text-emerald-800 mb-2">Monthly Repair PASS</h4>
+                                <div class="h-64"><canvas id="rma-monthly-pass-chart"></canvas></div>
+                            </div>
+                            <div class="bg-rose-50/50 rounded-xl border border-rose-200 p-4">
+                                <h4 class="text-sm font-black text-rose-800 mb-2">Monthly Repair FAIL</h4>
+                                <div class="h-64"><canvas id="rma-monthly-fail-chart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-2">
                         <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">Repair Reason Breakdown</h3>
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                             <div class="rounded-xl border border-emerald-200 overflow-hidden shadow-sm">
@@ -4126,6 +4169,43 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const failCanvas = document.getElementById('rma-fail-reason-chart');
             if (rmaFailReasonChartInstance) rmaFailReasonChartInstance.destroy();
             if (failCanvas && typeof Chart !== 'undefined') rmaFailReasonChartInstance = new Chart(failCanvas, {type:'bar',data:{labels:failLabels,datasets:[{label:'Repair Fail',data:failValues,backgroundColor:'#f43f5e',borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+
+            // Monthly comparison follows the selected RMA month filter, but is independent
+            // of the daily date selection so the monthly trend remains visible.
+            const monthlyRmaCounts = {};
+            const monthlyLabels = ["Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
+            monthlyLabels.forEach(month => { monthlyRmaCounts[month] = { pass: 0, fail: 0 }; });
+            // Always use the complete RMA source rows so month/date filters do not hide months.
+            (rmaRepairRawRows || []).forEach(row => {
+                const dt = parseLocalDate(getVal(row, ['Date', 'Repair Date'], 0));
+                if (!dt || !/^2026-/.test(dt)) return;
+                const monthKey = formatMonthKeyFromDate(dt);
+                if (!monthKey || !monthlyRmaCounts[monthKey]) return;
+                if (isRmaReuseRow(row)) monthlyRmaCounts[monthKey].pass += 1;
+                else monthlyRmaCounts[monthKey].fail += 1;
+            });
+            const monthlyPassValues = monthlyLabels.map(month => monthlyRmaCounts[month].pass);
+            const monthlyFailValues = monthlyLabels.map(month => monthlyRmaCounts[month].fail);
+
+            const monthlyPassCanvas = document.getElementById('rma-monthly-pass-chart');
+            if (rmaMonthlyPassChartInstance) rmaMonthlyPassChartInstance.destroy();
+            if (monthlyPassCanvas && typeof Chart !== 'undefined') {
+                rmaMonthlyPassChartInstance = new Chart(monthlyPassCanvas, {
+                    type: 'bar',
+                    data: { labels: monthlyLabels, datasets: [{ label: 'Repair PASS', data: monthlyPassValues, backgroundColor: '#10b981', borderRadius: 5 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+                });
+            }
+
+            const monthlyFailCanvas = document.getElementById('rma-monthly-fail-chart');
+            if (rmaMonthlyFailChartInstance) rmaMonthlyFailChartInstance.destroy();
+            if (monthlyFailCanvas && typeof Chart !== 'undefined') {
+                rmaMonthlyFailChartInstance = new Chart(monthlyFailCanvas, {
+                    type: 'bar',
+                    data: { labels: monthlyLabels, datasets: [{ label: 'Repair FAIL', data: monthlyFailValues, backgroundColor: '#f43f5e', borderRadius: 5 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+                });
+            }
         }
 
         function updateStaffKpiFilters() {
