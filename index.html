@@ -898,34 +898,21 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             <section id="stock-panel-overview" class="stock-panel space-y-5">
               <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 stock-app-cards">
                 <div class="rounded-2xl border border-blue-200 bg-blue-50"><div class="text-xs font-black text-blue-700">YGN MAIN STOCK</div><div id="stock-card-ygn" class="mt-2 text-3xl font-black text-blue-900">0</div><div class="text-[11px] text-slate-500 font-bold">ERP Main Current Balance</div></div>
-                <div class="rounded-2xl border border-cyan-200 bg-cyan-50"><div class="text-xs font-black text-cyan-700">ENUO STOCK</div><div id="stock-card-enuo" class="mt-2 text-3xl font-black text-cyan-900">0</div><div class="text-[11px] text-slate-500 font-bold">Opening − Inbound − Transfer Out</div></div>
-                <div class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50"><div class="text-xs font-black text-fuchsia-700">HGAO STOCK</div><div id="stock-card-hgao" class="mt-2 text-3xl font-black text-fuchsia-900">0</div><div class="text-[11px] text-slate-500 font-bold">Opening − Inbound + Transfer In</div></div>
+                <div class="rounded-2xl border border-cyan-200 bg-cyan-50"><div class="text-xs font-black text-cyan-700">ENUO STOCK</div><div id="stock-card-enuo" class="mt-2 text-3xl font-black text-cyan-900">0</div><div class="text-[11px] text-slate-500 font-bold">YGN Main Current − HGAO Current</div></div>
+                <div class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50"><div class="text-xs font-black text-fuchsia-700">HGAO STOCK</div><div id="stock-card-hgao" class="mt-2 text-3xl font-black text-fuchsia-900">0</div><div class="text-[11px] text-slate-500 font-bold">Transfer In − Inbound</div></div>
                 <div class="rounded-2xl border border-violet-200 bg-violet-50"><div class="text-xs font-black text-violet-700">MDY STOCK</div><div id="stock-card-mdy" class="mt-2 text-3xl font-black text-violet-900">0</div><div class="text-[11px] text-slate-500 font-bold">MDY Current Balance</div></div>
                 <div class="rounded-2xl border border-emerald-200 bg-emerald-50"><div class="text-xs font-black text-emerald-700">TOTAL MAIN STOCK</div><div id="stock-card-total" class="mt-2 text-3xl font-black text-emerald-900">0</div><div class="text-[11px] text-slate-500 font-bold">YGN Main + MDY (no double count)</div></div>
               </div>
-              <div class="sm-panel space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-lg font-black">Item-wise Stock Balance</h3><p class="text-xs text-slate-500">YGN Main Stock = Latest ERP Snapshot − YGN Daily Inbound. HGAO is calculated from Manual Opening Balance, HGAO Inbound and Transfer In; ENUO = YGN Main Stock − HGAO. MDY is calculated separately.</p></div><input id="stock-search" oninput="stockRenderOverview()" class="sm-field max-w-xs" placeholder="Search item / SKU..."></div>
+              <div class="sm-panel space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-lg font-black">Item-wise Stock Balance</h3><p class="text-xs text-slate-500">YGN Main Stock = Latest ERP Snapshot − YGN Daily Inbound. HGAO = ENUO → HGAO Transfer In − HGAO Daily Inbound; ENUO = YGN Main Stock − HGAO. MDY is calculated separately.</p></div><input id="stock-search" oninput="stockRenderOverview()" class="sm-field max-w-xs" placeholder="Search item / SKU..."></div>
                 <div class="sm-scroll"><table class="sm-table"><thead><tr><th class="text-center">Product</th><th class="text-center">YGN Main</th><th class="text-center">ENUO</th><th class="text-center">HGAO</th><th class="text-center">MDY</th><th class="text-center">Overall Total</th></tr></thead><tbody id="stock-overview-body"><tr><td colspan="6" class="text-center text-slate-400">Loading stock...</td></tr></tbody></table></div>
                  <p id="stock-control-source-status" class="mt-3 rounded-lg bg-blue-50 border border-blue-100 p-3 text-[11px] font-bold text-blue-800" aria-live="polite">Loading stock sources…</p>
               </div>
             </section>
             <section id="stock-panel-control" class="stock-panel hidden space-y-5">
               <div class="sm-panel space-y-3"><div><h3 class="text-lg font-black">Location Stock Limits</h3><p class="text-xs text-slate-500">Maximum limit များကို ENUO / HGAO / MDY တစ်ခုချင်းစီနှင့် YGN Total အတွက် စစ်ဆေးထားပါတယ်။ YGN Main Stock ကို ENUO/HGAO limit တွင် မပေါင်းထားပါ။</p></div><div id="stock-limit-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div></div>
-              <div class="sm-panel space-y-2"><h3 class="text-base font-black">Control Rules</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"><div class="rounded-lg bg-blue-50 p-3"><b>ENUO</b><div>Maximum 2,000 units</div></div><div class="rounded-lg bg-fuchsia-50 p-3"><b>HGAO</b><div>Maximum 1,000 units</div></div><div class="rounded-lg bg-indigo-50 p-3"><b>YGN Total</b><div>Maximum 3,000 units (ENUO + HGAO)</div></div><div class="rounded-lg bg-violet-50 p-3"><b>MDY</b><div>Maximum 800 units</div></div></div><p class="text-[11px] text-slate-500">Limit status သည် ERP Snapshot၊ Confirmed CPE Mapping၊ Daily Inbound နှင့် HGAO Opening/Transfer reports ကို reconcile လုပ်ထားသော current balance ကို အခြေခံပါတယ်။</p></div>
+              <div class="sm-panel space-y-2"><h3 class="text-base font-black">Control Rules</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm"><div class="rounded-lg bg-blue-50 p-3"><b>ENUO</b><div>Maximum 2,000 units</div></div><div class="rounded-lg bg-fuchsia-50 p-3"><b>HGAO</b><div>Maximum 1,000 units</div></div><div class="rounded-lg bg-indigo-50 p-3"><b>YGN Total</b><div>Maximum 3,000 units (ENUO + HGAO)</div></div><div class="rounded-lg bg-violet-50 p-3"><b>MDY</b><div>Maximum 800 units</div></div></div><p class="text-[11px] text-slate-500">Limit status သည် ERP Snapshot၊ Confirmed CPE Mapping၊ Daily Inbound နှင့် HGAO Transfer reports ကို reconcile လုပ်ထားသော current balance ကို အခြေခံပါတယ်။</p></div>
             </section>
             <section id="stock-panel-opening-transfer" class="stock-panel hidden space-y-5">
-              <div class="sm-panel space-y-3">
-                <div><h3 class="text-lg font-black">HGAO Manual Opening Balance</h3><p class="text-xs text-slate-500">HGAO ရဲ့ လက်ရှိ Physical Qty ကိုသာ Manual Opening Balance အဖြစ်ထည့်ပါ။ ENUO Stock ကို YGN Main Stock − HGAO Stock ဖြင့် အလိုအလျောက်တွက်ပေးပါမယ်။ Daily Inbound နဲ့ ENUO → HGAO Transfer တွေကိုလည်း အလိုအလျောက်ထည့်တွက်ပါမယ်။</p></div>
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
-                  <label><span class="sm-label">Product</span><select id="stock-opening-item" class="sm-field"><option value="">Select item</option></select></label>
-                  <label><span class="sm-label">Location</span><select id="stock-opening-location" class="sm-field"><option value="">Select HGAO</option></select></label>
-                  <label><span class="sm-label">Opening Quantity</span><input id="stock-opening-qty" type="number" min="0" step="1" class="sm-field" placeholder="Enter current quantity"></label>
-                  <label><span class="sm-label">Effective Date</span><input id="stock-opening-date" type="date" class="sm-field"></label>
-                </div>
-                <label><span class="sm-label">Note</span><input id="stock-opening-note" class="sm-field" placeholder="Optional note / physical count reference"></label>
-                <div class="flex flex-wrap items-center gap-2"><button class="sm-btn bg-emerald-600" onclick="stockSaveOpeningBalance()">Save Opening Balance</button><button class="sm-btn bg-slate-700" onclick="stockLoadOpeningTransferData()">Refresh</button><span id="stock-opening-balance-status" class="text-xs font-bold"></span></div>
-                <div class="sm-scroll"><table class="sm-table"><thead><tr><th>Product</th><th>Location</th><th class="text-right">Opening Qty</th><th>Effective Date</th><th>Last Updated</th></tr></thead><tbody id="stock-opening-balance-body"><tr><td colspan="5" class="text-center text-slate-400">Loading opening balances...</td></tr></tbody></table></div>
-                <div><h4 class="text-sm font-black">Opening Balance Change History</h4><div class="sm-scroll mt-2"><table class="sm-table"><thead><tr><th>Changed At</th><th>Product</th><th>Location</th><th>Action</th><th class="text-right">Old Qty</th><th class="text-right">New Qty</th><th>Note</th></tr></thead><tbody id="stock-opening-audit-body"><tr><td colspan="7" class="text-center text-slate-400">Loading audit history...</td></tr></tbody></table></div></div>
-              </div>
               <div class="sm-panel space-y-3">
                 <div><h3 class="text-lg font-black">ENUO → HGAO Transfer Report</h3><p class="text-xs text-slate-500">ENUO မှ HGAO သို့ ပို့လိုက်သော Product နဲ့ Qty ကို မှတ်တမ်းတင်ပါ။ ENUO လက်ကျန်လျော့ပြီး HGAO လက်ကျန်တိုးပါမယ်။ Main Stock စုစုပေါင်း မပြောင်းပါ။ MAC / Serial မလိုပါ။</p></div>
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
@@ -940,7 +927,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 <div class="flex flex-wrap items-center gap-2"><button class="sm-btn bg-blue-700" onclick="stockSaveTransferReport()">Save Transfer Report</button><span id="stock-transfer-report-status" class="text-xs font-bold"></span></div>
                 <div class="sm-scroll"><table class="sm-table"><thead><tr><th>Date</th><th>Product</th><th>From</th><th>To</th><th class="text-right">Qty</th><th>Reference / Note</th></tr></thead><tbody id="stock-transfer-report-body"><tr><td colspan="6" class="text-center text-slate-400">Loading transfer reports...</td></tr></tbody></table></div>
               </div>
-              <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs font-semibold text-sky-900">တွက်ချက်ပုံ — ENUO Current = ENUO Opening − ENUO Daily Inbound − Transfer Out. HGAO Current = HGAO Opening − HGAO Daily Inbound + Transfer In. Main Stock = ERP Snapshot − ENUO Daily Inbound − HGAO Daily Inbound.</div>
+              <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs font-semibold text-sky-900">တွက်ချက်ပုံ — HGAO Current = ENUO → HGAO Transfer In − HGAO Daily Inbound. ENUO Current = YGN Main Current − HGAO Current. YGN Main Current = ERP Snapshot − YGN Daily Inbound.</div>
             </section>
             <section id="stock-panel-monthly" class="stock-panel hidden space-y-4">
               <div class="sm-panel space-y-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-black">Monthly Closing Report</h3><p class="text-xs text-slate-500">လကုန်တွင် reconcile လုပ်ပြီးသော balance ကို immutable Month-end snapshot အဖြစ် သိမ်းဆည်းကာ နောက်လများနှင့် ပြန်လည်နှိုင်းယှဉ်နိုင်ပါတယ်။</p></div><button class="sm-btn bg-blue-700" onclick="stockSaveMonthlyClosing()">Save Month-end Snapshot</button></div>
@@ -1128,6 +1115,8 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         let inboundLiveDataByMonth = {};
         let inboundLiveData = {};
         let activeInboundMonth = "Dec'26";
+        let selectedInboundMonths = ["Dec'26"];
+        let inboundRawRowsByMonth = {};
         let activeInboundWeek = 'Week 1 (1 - 7)';
         let activeInboundReportRegion = 'All Region';
         let selectedInboundReportDates = [];
@@ -2856,16 +2845,27 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             const months = ['ALL', "Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
             const box = document.getElementById('inbound-month-options');
             if (!box) return;
-            box.innerHTML = months.map(m => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer text-xs font-bold"><input type="checkbox" ${activeInboundMonth === m ? 'checked' : ''} onchange="switchInboundMonth(this.value)" value="${m}" class="w-3.5 h-3.5"><span>${m === 'ALL' ? 'All Months' : m}</span></label>`).join('');
+            box.innerHTML = months.map(m => {
+                const checked = m === 'ALL' ? selectedInboundMonths.length === 0 : selectedInboundMonths.includes(m);
+                return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer text-xs font-bold"><input type="checkbox" ${checked ? 'checked' : ''} onchange="switchInboundMonth(this.value)" value="${m}" class="w-3.5 h-3.5"><span>${m === 'ALL' ? 'All Months' : m}</span></label>`;
+            }).join('');
             const btn = document.getElementById('inbound-month-btn');
-            if (btn) btn.innerText = `${activeInboundMonth} ▼`;
+            const label = selectedInboundMonths.length === 0 ? 'ALL' : selectedInboundMonths.length === 1 ? selectedInboundMonths[0] : `${selectedInboundMonths.length} Months`;
+            if (btn) btn.innerText = `${label} ▼`;
         }
 
         function switchInboundMonth(monthKey) {
-            activeInboundMonth = monthKey;
+            const monthKeys = ["Jan'26", "Feb'26", "Mar'26", "Apr'26", "May'26", "Jun'26", "Jul'26", "Aug'26", "Sep'26", "Oct'26", "Nov'26", "Dec'26"];
+            if (monthKey === 'ALL') selectedInboundMonths = [];
+            else if (selectedInboundMonths.length === 0) selectedInboundMonths = [monthKey];
+            else selectedInboundMonths = selectedInboundMonths.includes(monthKey)
+                ? selectedInboundMonths.filter(m => m !== monthKey)
+                : [...selectedInboundMonths, monthKey];
+            const chosenMonths = selectedInboundMonths.length ? selectedInboundMonths : monthKeys;
+            activeInboundMonth = selectedInboundMonths.length ? selectedInboundMonths.join(', ') : 'ALL';
+            const combinedRows = chosenMonths.flatMap(m => inboundRawRowsByMonth[m] || []);
+            inboundLiveData = buildInboundMonthData(combinedRows);
             renderInboundMonthCheckboxes();
-            document.getElementById('inbound-month-dropdown')?.classList.add('hidden');
-            inboundLiveData = inboundLiveDataByMonth[monthKey] || getEmptyInboundMonthStructure();
             selectedInboundReportDates = [];
             pendingDateSelections.inbound = null;
             if (activeInboundWeek === 'monthly-comparison') renderInboundMonthlyComparison();
@@ -4476,9 +4476,12 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
 
             for (const monthKey of monthKeys) {
                 const monthRows = allInboundRows.filter(row => formatMonthKeyFromDate(parseLocalDate(getVal(row, ['Date'], 0))) === monthKey);
+                inboundRawRowsByMonth[monthKey] = monthRows;
                 inboundLiveDataByMonth[monthKey] = buildInboundMonthData(monthRows);
             }
-            inboundLiveData = inboundLiveDataByMonth[activeInboundMonth] || getEmptyInboundMonthStructure();
+            const selectedRows = (selectedInboundMonths.length ? selectedInboundMonths : monthKeys).flatMap(m => inboundRawRowsByMonth[m] || []);
+            activeInboundMonth = selectedInboundMonths.length ? selectedInboundMonths.join(', ') : 'ALL';
+            inboundLiveData = buildInboundMonthData(selectedRows);
             renderInboundMonthCheckboxes();
             renderInboundWeek(activeInboundWeek);
 
@@ -5194,13 +5197,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 return `<div class="grid grid-cols-[68px_minmax(0,1fr)_64px] items-center gap-2 text-xs sm:text-sm">
                     <span class="text-slate-800 text-right whitespace-nowrap font-extrabold">${month}</span>
                     <div class="h-6 rounded-md bg-indigo-100 overflow-hidden"><div class="h-full rounded-md bg-indigo-700" style="width:${pct}%;"></div></div>
-                    <span class="text-slate-800 text-right font-semibold tabular-nums">${qty.toLocaleString()}</span>
+                    <span class="text-slate-950 text-right font-black tabular-nums">${qty.toLocaleString()}</span>
                 </div>`;
             }).join('');
 
             // Device totals reflect the selected month, or the full year when All Months is selected.
             const modelTotals = {};
-            const breakdownMonths = activeInboundMonth === 'ALL' ? months : [activeInboundMonth];
+            const breakdownMonths = selectedInboundMonths.length ? selectedInboundMonths : months;
             breakdownMonths.forEach(month => {
                 Object.values(getMonthData(month)).forEach(week => {
                     Object.entries(week.cpeTotals || {}).forEach(([model, qty]) => {
@@ -5240,7 +5243,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 </div>`;
             }).join('');
 
-            const breakdownLabel = activeInboundMonth === 'ALL' ? 'ALL MONTHS' : activeInboundMonth.toUpperCase();
+            const breakdownLabel = selectedInboundMonths.length ? selectedInboundMonths.join(', ').toUpperCase() : 'ALL MONTHS';
             container.innerHTML = `<div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
                 <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                     <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3"><h3 class="text-base font-black text-slate-950">Monthly Inbound Volume</h3><span class="text-[11px] font-bold text-slate-500">Jan–Dec 2026</span></div>
@@ -6392,8 +6395,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 if(region==='MYFO') mdyInboundByItem.set(item.id,(mdyInboundByItem.get(item.id)||0)+1);
                 else {
                     inboundByItem.set(item.id,(inboundByItem.get(item.id)||0)+1);
-                    const opening=stockOpeningBalances.find(x=>x.item_id===item.id&&locName(x.location_id)===region);
-                    const openingDate=String(opening?.effective_date||'0001-01-01');
+                    const openingDate=String(ygnCutoff||'0001-01-01');
                     if(eventDate>openingDate){
                         const target=region==='ENUO'?enuoInboundByItem:hgaoInboundByItem;
                         target.set(item.id,(target.get(item.id)||0)+1);
@@ -6402,13 +6404,13 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             }
             if(unmapped.size) stockControlWarnings.push('Mapping မတွေ့သော CPE Type: '+[...unmapped.keys()].filter(Boolean).join(', '));
             stockControlByItem=new Map();
-            let missingEnuoOpenings=0,missingHgaoOpenings=0;
+            let missingEnuoOpenings=0;
             for(const item of stockItems){
                 const mainSnapshot=qtyAt(item.id,['YGN MAIN STOCK','HTYM/YGN CPE PROVISION']);
                 const mdy=qtyAt(item.id,['MDY','MDY MAIN STOCK','MDYM/MDY CPE RE-PROVISION']);
-                const openingHgao=stockOpeningBalances.find(x=>x.item_id===item.id&&locName(x.location_id)==='HGAO');
+                
                 const openingEnuo=stockOpeningBalances.find(x=>x.item_id===item.id&&locName(x.location_id)==='ENUO');
-                const hgaoEffectiveDate=String(openingHgao?.effective_date||'0001-01-01');
+                const hgaoEffectiveDate=ygnCutoff||'0001-01-01';
                 const enuoInbound=enuoInboundByItem.get(item.id)||0;
                 const hgaoInbound=hgaoInboundByItem.get(item.id)||0;
                 const transfersIn=stockTransferReports.filter(x=>x.item_id===item.id&&locName(x.source_location_id)==='ENUO'&&locName(x.destination_location_id)==='HGAO'&&String(x.transfer_date||'')>hgaoEffectiveDate).reduce((n,x)=>n+Number(x.qty||0),0);
@@ -6416,15 +6418,15 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 const mainInbound=inboundByItem.get(item.id)||0;
                 const mdyInbound=mdyInboundByItem.get(item.id)||0;
                 const mainCurrent=mainSnapshot-mainInbound;
-                const hgaoCurrent=Number(openingHgao?.qty||0)-hgaoInbound+transfersIn;
+                const hgaoCurrent=transfersIn-hgaoInbound;
                 const enuoCurrent=mainCurrent-hgaoCurrent;
                 const mdyCurrent=mdy-mdyInbound;
-                const openingReady=!!openingHgao;
-                stockControlByItem.set(item.id,{item,mainSnapshot,mainInbound,mainCurrent,openingEnuo:enuoCurrent,openingHgao:Number(openingHgao?.qty||0),enuoInbound,hgaoInbound,transfersOut,transfersIn,enuoCurrent,hgaoCurrent,mdy,mdyInbound,mdyCurrent,hasHgaoOpening:!!openingHgao,hasEnuoOpening:true,openingReady});
-                if(mainSnapshot>0&&!openingHgao) missingHgaoOpenings++;
+                const openingReady=true;
+                stockControlByItem.set(item.id,{item,mainSnapshot,mainInbound,mainCurrent,openingEnuo:enuoCurrent,openingHgao:0,enuoInbound,hgaoInbound,transfersOut,transfersIn,enuoCurrent,hgaoCurrent,mdy,mdyInbound,mdyCurrent,hasHgaoOpening:true,hasEnuoOpening:true,openingReady});
+                
                 if(enuoCurrent<0||hgaoCurrent<0||mainCurrent<0) stockControlWarnings.push(item.item_name+' တွင် calculated balance အနုတ်ဖြစ်နေပါတယ်။');
             }
-            if(missingHgaoOpenings) stockControlWarnings.push('HGAO Opening Balance မထည့်ရသေးသော Product '+missingHgaoOpenings+' ခုရှိပါတယ်။');
+            
             stockControlReady=stockControlWarnings.length===0&&stockDailyInboundRows.length>0&&stockCpeMappings.length>0;
             const note=document.getElementById('stock-control-source-status');
             if(note) note.textContent=stockControlWarnings.length?stockControlWarnings.join(' · '):`Latest Daily Inbound ${stockDailyInboundRows.length.toLocaleString()} rows · Confirmed mappings ${stockCpeMappings.length} · ERP Main Stock and location balances updated`;
@@ -6455,7 +6457,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         function stockRenderLimits(){
             const box=document.getElementById('stock-limit-cards');if(!box)return;
             let enuo=0,hgao=0,main=0,mdy=0,enuoReady=true,hgaoReady=true;
-            stockControlByItem.forEach(x=>{enuo+=x.enuoCurrent;hgao+=x.hgaoCurrent;main+=x.mainCurrent;mdy+=x.mdyCurrent;if(!x.hasHgaoOpening)hgaoReady=false;});
+            stockControlByItem.forEach(x=>{enuo+=x.enuoCurrent;hgao+=x.hgaoCurrent;main+=x.mainCurrent;mdy+=x.mdyCurrent;});
             const data=[['ENUO',enuo,STOCK_LIMITS.ENUO,true],['HGAO',hgao,STOCK_LIMITS.HGAO,hgaoReady],['YGN Total',main,STOCK_LIMITS.YGN,stockControlByItem.size>0],['MDY',mdy,STOCK_LIMITS.MDY,stockControlByItem.size>0]];
             box.innerHTML=data.map(([name,qty,limit,ready])=>{const over=ready&&qty>limit;const pct=ready&&limit?Math.min(100,qty/limit*100):0;const status=!ready?'NEEDS OPENING / DATA':over?'OVER LIMIT':'WITHIN LIMIT';return `<div class="rounded-xl border ${!ready?'border-amber-200 bg-amber-50':over?'border-rose-300 bg-rose-50':'border-slate-200 bg-slate-50'} p-4"><div class="flex items-center justify-between gap-2"><b class="text-sm">${name}</b><span class="text-[10px] font-black ${!ready?'text-amber-700':over?'text-rose-700':'text-emerald-700'}">${status}</span></div><div class="mt-2 text-2xl font-black ${over?'text-rose-800':'text-slate-900'}">${ready?stockFmt(qty):'—'} <span class="text-xs font-bold text-slate-500">/ ${stockFmt(limit)}</span></div><div class="mt-2 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${over?'bg-rose-600':'bg-blue-600'}" style="width:${pct}%"></div></div><div class="mt-1 text-[10px] text-slate-500">${ready?stockFmt(Math.max(0,limit-qty))+' units remaining':'HGAO opening allocation or source data is missing'}</div></div>`;}).join('');
         }
@@ -6503,20 +6505,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
             if(transferBody)transferBody.innerHTML=stockTransferReports.length?stockTransferReports.map(x=>`<tr><td>${stockEscape(x.transfer_date||'')}</td><td>${stockEscape(stockItems.find(i=>i.id===x.item_id)?.item_name||'Unknown')}</td><td>${stockEscape(stockLocations.find(l=>l.id===x.source_location_id)?.location_name||'')}</td><td>${stockEscape(stockLocations.find(l=>l.id===x.destination_location_id)?.location_name||'')}</td><td class="text-right font-black">${stockFmt(x.qty)}</td><td>${stockEscape([x.reference_no,x.note].filter(Boolean).join(' · ')||'—')}</td></tr>`).join(''):'<tr><td colspan="6" class="text-center text-slate-400">No transfer reports entered.</td></tr>';
         }
         async function stockSaveOpeningBalance(){
-            const item=document.getElementById('stock-opening-item')?.value;
-            const location=document.getElementById('stock-opening-location')?.value;
-            const qtyRaw=String(document.getElementById('stock-opening-qty')?.value??'').trim();
-            const qty=Number(qtyRaw);
-            const effectiveDate=document.getElementById('stock-opening-date')?.value||new Date().toISOString().slice(0,10);
-            const note=document.getElementById('stock-opening-note')?.value.trim()||null;
-            if(!item||!location||qtyRaw===''||!Number.isFinite(qty)||qty<0){stockSetStatus('stock-opening-balance-status','Product, ENUO/HGAO Location နဲ့ Qty (0 သို့မဟုတ် အပေါင်း) ကို ဖြည့်ပါ။');return;}
-            const loc=stockLocations.find(x=>x.id===location);
-            if(String(loc?.location_name||'').trim().toUpperCase()!=='HGAO'){stockSetStatus('stock-opening-balance-status','Manual Opening Balance ကို HGAO အတွက်သာ ထည့်နိုင်ပါတယ်။');return;}
-            const {data,error}=await dashboardSupabase.rpc('stock_save_opening_balance',{p_item_id:item,p_location_id:location,p_qty:qty,p_effective_date:effectiveDate,p_note:note});
-            if(error){stockSetStatus('stock-opening-balance-status',error.message);return;}
-            stockSetStatus('stock-opening-balance-status','Opening Balance saved / updated. Change history recorded.',true);
-            document.getElementById('stock-opening-qty').value='';document.getElementById('stock-opening-note').value='';
-            await stockLoadOpeningTransferData();
+            stockSetStatus('stock-opening-balance-status','HGAO Manual Opening Balance ကို အသုံးမပြုပါ။ ENUO → HGAO Transfer Report ကိုသာ အသုံးပြုပါ။');
         }
         async function stockSaveTransferReport(){
             const item=document.getElementById('stock-transfer-report-item')?.value;
@@ -6537,7 +6526,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
         }
         async function stockSaveMonthlyClosing(){
             const input=document.getElementById('stock-closing-month');if(!input?.value){stockSetStatus('stock-closing-status','Closing month ရွေးပါ။');return;}
-            if(!stockControlByItem.size||!stockControlReady){stockSetStatus('stock-closing-status','Source data / CPE mapping / HGAO Opening Balance ကို အရင်ပြည့်စုံအောင်လုပ်ပါ။ Overview ရှိ warning ကိုစစ်ပါ။');return;}
+            if(!stockControlByItem.size||!stockControlReady){stockSetStatus('stock-closing-status','Source data / CPE mapping / ENUO → HGAO Transfer records ကို အရင်စစ်ဆေးပါ။ Overview ရှိ warning ကိုစစ်ပါ။');return;}
             const [year,month]=input.value.split('-').map(Number);const monthKey=`${year}-${String(month).padStart(2,'0')}-01`;
             if(!confirm(`${input.value} အတွက် calculated month-end balance ကို Snapshot အဖြစ် သိမ်းမှာ သေချာပါသလား?`))return;
             const locationId=name=>stockLocations.find(x=>String(x.location_name||'').trim().toUpperCase()===name)?.id;
@@ -6575,7 +6564,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 ['YGN Main ERP Snapshot',c.mainSnapshot],
                 ['YGN Main Current Balance',c.mainCurrent],
                 ['ENUO = YGN Main Current − HGAO Current',c.enuoCurrent],
-                ['HGAO Opening − Inbound + Transfer In',c.hgaoCurrent],
+                ['HGAO Transfer In − Inbound',c.hgaoCurrent],
                 ['MDY Current Balance',c.mdyCurrent]
             ].map(([name,qty])=>`<tr><td class="p-2">${stockEscape(name)}</td><td class="p-2 text-right font-black">${stockFmt(qty)}</td></tr>`).join(''):'<tr><td class="p-2">No calculated balance</td></tr>';
             const txs=stockTransactions.filter(t=>t.item_id===itemId).slice(0,40);
@@ -6638,6 +6627,41 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 ||stockItems.find(item=>normalize(item.item_name)===normalize(raw))
                 ||null;
         }
+        async function stockEnsureErpCatalogProducts(erpRows){
+            const candidates = new Map();
+            for (const row of erpRows) {
+                const raw = String(row.item || '').trim();
+                const match = raw.match(/^\[([^\]]+)\]\s*(.*)$/);
+                if (!match) continue;
+                const sku = match[1].trim().toUpperCase();
+                const itemName = match[2].trim();
+                if (sku && itemName && !stockItems.some(x => String(x.sku || '').trim().toUpperCase() === sku)) {
+                    if (!candidates.has(sku)) candidates.set(sku, itemName);
+                }
+            }
+            if (!candidates.size) return;
+            if (!stockIsAdmin) throw new Error('ERP File ထဲမှာ Catalog မရှိသေးတဲ့ Product SKU တွေ့ပါတယ်။ Admin Account နဲ့ Preview လုပ်ပါ။');
+            for (const [sku, itemName] of candidates) {
+                const { data: existing, error: lookupError } = await dashboardSupabase.from('stock_items')
+                    .select('id,item_name,sku,is_active').eq('sku', sku).limit(1);
+                if (lookupError) throw lookupError;
+                if (existing && existing.length) {
+                    if (!existing[0].is_active) {
+                        const { error: activateError } = await dashboardSupabase.from('stock_items')
+                            .update({ is_active: true }).eq('id', existing[0].id);
+                        if (activateError) throw activateError;
+                    }
+                } else {
+                    const { error: insertError } = await dashboardSupabase.from('stock_items').insert({
+                        item_name: itemName, sku, category: 'CPE', tracking_type: 'serial', unit: 'pcs',
+                        is_active: true, created_by: dashboardActiveUserId
+                    });
+                    if (insertError) throw insertError;
+                }
+            }
+            await stockLoadAll();
+        }
+
         async function stockPreviewOpeningFile(){
             const file=document.getElementById('stock-opening-file').files[0];if(!file){alert('YGN or MDY ERP Excel file ရွေးပါ။');return;}
             const confirmBtn=document.getElementById('stock-opening-confirm');confirmBtn.disabled=true;
@@ -6650,6 +6674,7 @@ body.screenshot-mode #screenshot-mode-toggle:hover,body.screenshot-mode #screens
                 const allSerialRows=raw.map((r,i)=>({row:i+2,item:get(r,'Product'),serial:get(r,'Lot/Serial Number'),cid:get(r,'MAC Address/CID')}));
                 const isSummaryRow=x=>!x.item&&(/^\s*\[.+\].*\(\d+\)\s*$/.test(x.serial||'')||/^\s*HTYM\/Ygn CPE provision\s*\(\d+\)\s*$/i.test(x.serial||'')||/^\s*MDYM\/MDY CPE Re-provision\s*\(\d+\)\s*$/i.test(x.serial||''));
                 const summaryRows=allSerialRows.filter(isSummaryRow);const serials=allSerialRows.filter(x=>!isSummaryRow(x));
+                await stockEnsureErpCatalogProducts(serials);
                 const missingSerial=serials.filter(x=>!x.item||!x.serial);
                 const catalogMissing=serials.filter(x=>x.item&&!stockResolveErpCatalogProduct(x.item));
                 serials.forEach(x=>{x.catalogItem=stockResolveErpCatalogProduct(x.item);});
@@ -7629,7 +7654,7 @@ The newest batch of ANY status for every source is protected. Processing, failed
 
         window.addEventListener('DOMContentLoaded', async () => {
             try {
-                if (localStorage.getItem('premiumSidebarHidden') === '1') togglePremiumSidebar(true);
+                togglePremiumSidebar(false);
             } catch (e) {}
             // Surface callback errors (expired/invalid recovery links) without exposing tokens.
             const callbackParams = new URLSearchParams(window.location.search);
